@@ -115,7 +115,7 @@ struct German: LetterTemplates {
 
             Eine Verlängerung müssen Sie nach Art. 12 Abs. 3 DSGVO mit der Komplexität und der Anzahl der Anträge begründen. Falls das noch nicht geschehen ist, holen Sie es bitte nach. Ich erwarte Ihre Antwort innerhalb der verlängerten Frist.
             """
-        case .confirmed, .acknowledgement, .other: """
+        case .confirmed, .acknowledgement, .asksToConfirm, .other: """
             vielen Dank für Ihre Nachricht zu meinem Antrag vom \(requestedOn).
 
 

@@ -115,7 +115,7 @@ struct English: LetterTemplates {
 
             Under Article 12(3) GDPR an extension needs reasons: the complexity and the number of the requests. If you have not given them yet, please do so. I expect your answer within the extended period.
             """
-        case .confirmed, .acknowledgement, .other: """
+        case .confirmed, .acknowledgement, .asksToConfirm, .other: """
             Thank you for your message about my request of \(requestedOn).
 
 

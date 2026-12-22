@@ -124,6 +124,7 @@ struct ScreenshotTests {
         .ofCase("case-uncertain-mail", "Pixelkeep", .deadlines),
         .ofCase("case-data-arrived", "Fotofant", .deadlines),
         .ofCase("case-not-sorted", "Musikmolch", .deadlines),
+        .ofCase("case-confirm-address", "Rezeptico", .deadlines),
         .ofCase("case-closed", "Tripvella", .deadlines),
         .ofCase("case-with-authority", "Reisekauz", .deadlines),
     ]

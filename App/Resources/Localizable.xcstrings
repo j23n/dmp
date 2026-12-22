@@ -1210,6 +1210,17 @@
         }
       }
     },
+    "Asks you to confirm your address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bittet dich, deine Adresse zu bestätigen"
+          }
+        }
+      }
+    },
     "Authority" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3022,6 +3033,17 @@
         }
       }
     },
+    "I’ve opened the link" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe den Link geöffnet"
+          }
+        }
+      }
+    },
     "just now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3671,6 +3693,17 @@
         }
       }
     },
+    "Not the company’s own website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht die eigene Website der Firma"
+          }
+        }
+      }
+    },
     "Note for yourself" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3873,6 +3906,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Mail wird geöffnet"
+          }
+        }
+      }
+    },
+    "Opening their link shows that the request came from you. Check where it leads first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Öffnen des Links zeigst du, dass die Anfrage von dir kommt. Sieh vorher nach, wohin er führt."
           }
         }
       }
@@ -5270,6 +5314,17 @@
         }
       }
     },
+    "The app found no link in the mail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App hat in der Mail keinen Link gefunden"
+          }
+        }
+      }
+    },
     "The app found this privacy contact" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5376,6 +5431,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hierhin ging die Mail der Firma"
+          }
+        }
+      }
+    },
+    "The company’s website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Website der Firma"
           }
         }
       }
@@ -5743,6 +5809,17 @@
         }
       }
     },
+    "They asked you to confirm your address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben dich gebeten, deine Adresse zu bestätigen"
+          }
+        }
+      }
+    },
     "They can extend once" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5875,6 +5952,17 @@
         }
       }
     },
+    "They sent a link to open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben einen Link zum Öffnen geschickt"
+          }
+        }
+      }
+    },
     "They sent me my data" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5937,6 +6025,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sie schicken dich woandershin"
+          }
+        }
+      }
+    },
+    "They want you to confirm your address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du sollst deine Adresse bestätigen"
           }
         }
       }

@@ -48,6 +48,7 @@ struct StepView: View {
         case .confirmOutcome(let id):
             if item.right == .erasure { erased(id) } else { dataArrived(id) }
         case .confirmExtension(let id): moreTime(id)
+        case .answer(let id, .asksToConfirm): confirmAddress(id)
         case .answer(let id, let kind): answer(id, kind)
         case .wait(let day): waiting(until: day)
         case .checkMailbox:
@@ -140,6 +141,18 @@ struct StepView: View {
                 DayLabels(start: Text(verbatim: start.shortDay), middle: Text("\(first.shortDay) was the first date"), end: Text(verbatim: later.shortDay))
             }
         }
+    }
+
+    /// Opening the link is up to the person: the app only shows where it leads.
+    @ViewBuilder private func confirmAddress(_ id: CaseMail.ID) -> some View {
+        quote(id)
+        Headline("They want you to confirm your address")
+        Prose("Opening their link shows that the request came from you. Check where it leads first.")
+        LinkList(item: item, mailID: id)
+        Button("I’ve opened the link") { actions.change { try await model.center.markHandled(id, in: item.id) } }.buttonStyle(.main)
+        mailLink(id)
+        sorted(id)
+        Button("Write an answer") { actions.write(.answer, answering: id) }.buttonStyle(.text)
     }
 
     @ViewBuilder private func answer(_ id: CaseMail.ID, _ kind: ReplyKind) -> some View {

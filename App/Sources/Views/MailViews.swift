@@ -23,7 +23,11 @@ struct MailView: View {
             } footer: {
                 if case .answer(let id, let kind) = model.step(of: item), id == mailID {
                     let actions = CaseActions(model: model, navigator: navigator, item: item)
-                    Button(actions.answerTitle(kind)) { actions.write(.answer, answering: id) }.buttonStyle(.main)
+                    if kind == .asksToConfirm {
+                        LinkList(item: item, mailID: id)
+                    } else {
+                        Button(actions.answerTitle(kind)) { actions.write(.answer, answering: id) }.buttonStyle(.main)
+                    }
                 }
             }
         } else {
@@ -82,6 +86,41 @@ struct MailText: View {
         case .person: Text("Sorted by you. Tap to change.")
         case nil: Text("Tap to choose.")
         }
+    }
+}
+
+/// The websites a mail's links lead to, for the person to open one.
+struct LinkList: View {
+    @Environment(AppModel.self) private var model
+    let item: PrivacyCase
+    let mailID: CaseMail.ID
+    @State private var links: [MIMEMessage.Link]?
+
+    var body: some View {
+        RuledList {
+            if let links, !links.isEmpty {
+                ForEach(links, id: \.self) { link in
+                    SwiftUI.Link(destination: link.url) {
+                        Row(Text(verbatim: link.url.host() ?? link.url.absoluteString), isTheirs(link) ? Text("The company’s website") : Text("Not the company’s own website"), opens: true)
+                    }
+                    .buttonStyle(.row)
+                }
+            } else if links != nil {
+                Row(Text("The app found no link in the mail"))
+            } else {
+                Busy(text: "Opening the mail")
+            }
+        }
+        .task(id: mailID) {
+            let all = await model.center.contents(of: mailID, in: item.id)?.links ?? []
+            let fitting = all.filter(\.asksToConfirm)
+            links = Array((fitting.isEmpty ? all : fitting).prefix(4))
+        }
+    }
+
+    private func isTheirs(_ link: MIMEMessage.Link) -> Bool {
+        guard let host = link.url.host()?.lowercased() else { return false }
+        return item.company.mailDomains.contains { host == $0 || host.hasSuffix(".\($0)") }
     }
 }
 
@@ -149,7 +188,7 @@ struct LabelView: View {
                 Prose("Pick what fits.", isQuiet: true)
             }
             RuledList {
-                ForEach([ReplyKind.confirmed, .asksForIdentity, .pointsToForm, .announcesExtension, .refuses, .acknowledgement, .other], id: \.self) { kind in
+                ForEach([ReplyKind.confirmed, .asksForIdentity, .asksToConfirm, .pointsToForm, .announcesExtension, .refuses, .acknowledgement, .other], id: \.self) { kind in
                     ChoiceRow(title: Text(verbatim: kind.title), detail: Text(verbatim: kind.explanation), isOn: mail?.replyKind == kind) {
                         Task {
                             await model.perform { try await model.center.label(mailID, in: caseID, as: kind) }

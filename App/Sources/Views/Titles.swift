@@ -38,6 +38,7 @@ extension ReplyKind {
         case .confirmed: String(localized: "It’s done")
         case .acknowledgement: String(localized: "Automatic acknowledgement")
         case .asksForIdentity: String(localized: "Asks for ID or details")
+        case .asksToConfirm: String(localized: "Asks you to confirm your address")
         case .pointsToForm: String(localized: "Points to a form")
         case .announcesExtension: String(localized: "Needs more time")
         case .refuses: String(localized: "Refuses, or erases only part")
@@ -53,6 +54,7 @@ extension ReplyKind {
         case .confirmed: String(localized: "They erased or sent your data")
         case .acknowledgement: String(localized: "Only says your mail arrived")
         case .asksForIdentity: String(localized: "They want to know more about you")
+        case .asksToConfirm: String(localized: "They sent a link to open")
         case .pointsToForm: String(localized: "They want you to ask somewhere else")
         case .announcesExtension: String(localized: "They announce a later date")
         case .refuses: String(localized: "They keep some or all of it")
@@ -75,6 +77,7 @@ extension CaseMail {
             case .confirmed: item.right == .erasure ? String(localized: "They say it’s all erased") : String(localized: "They sent your data")
             case .acknowledgement: String(localized: "Automatic acknowledgement")
             case .asksForIdentity: String(localized: "They asked for ID")
+            case .asksToConfirm: String(localized: "They asked you to confirm your address")
             case .pointsToForm: String(localized: "They pointed to a form")
             case .announcesExtension: String(localized: "They asked for more time")
             case .refuses: String(localized: "They want to keep data")
@@ -141,6 +144,7 @@ enum StepText {
         case .answer(_, let kind):
             switch kind {
             case .asksForIdentity: String(localized: "Asks for ID or details")
+            case .asksToConfirm: String(localized: "Asks you to confirm your address")
             case .pointsToForm: String(localized: "Points to a form")
             case .refuses: String(localized: "Wants to keep part of your data")
             default: String(localized: "They wrote to you")

@@ -409,7 +409,8 @@ public actor RequestCenter {
         case .bounce(let original):
             mail.kind = .bounce
             mail.inReplyTo = original
-        case .reply where message.isAutomaticReply:
+        // A machine also sends the link that confirms an address, and that one waits for the person.
+        case .reply where message.isAutomaticReply && !message.links.contains(where: \.asksToConfirm):
             mail.replyKind = .acknowledgement
             mail.labeledBy = .rule
         case .reply: break

@@ -8,6 +8,8 @@ public enum ReplyKind: String, Codable, CaseIterable, Sendable {
     case acknowledgement
     /// Asks for an ID copy or more details.
     case asksForIdentity
+    /// Asks to open a link, which shows that the address and the request are the person's.
+    case asksToConfirm
     /// Points to a form or a self-service page.
     case pointsToForm
     /// Announces that it needs more time.

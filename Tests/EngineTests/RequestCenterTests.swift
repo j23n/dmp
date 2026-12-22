@@ -202,6 +202,17 @@ struct RequestCenterTests {
         #expect(try await step(item.id) == .wait(until: calendar.date(from: DateComponents(year: 2026, month: 10, day: 15))!))
     }
 
+    @Test func anAutomaticMailWithALinkToConfirmWaitsForThePerson() async throws {
+        let item = try await sendRequest()
+        let head = "From: a@spotify.com\nIn-Reply-To: <\(item.mails[0].messageID)>\nAuto-Submitted: auto-replied\nSubject: Re: x"
+        await mailbox.receive("\(head)\nMessage-ID: <r1@spotify.com>\n\nWe got it. See https://spotify.com/help")
+        await mailbox.receive("\(head)\nMessage-ID: <r2@spotify.com>\n\nPlease open https://spotify.com/verify?id=5")
+        try await center.check()
+        let mails = try #require(try await store.privacyCase(item.id)?.mails)
+        #expect(mails.first { $0.messageID == "r1@spotify.com" }?.replyKind == .acknowledgement)
+        #expect(mails.first { $0.messageID == "r2@spotify.com" }?.replyKind == .asksForIdentity)
+    }
+
     @Test func aCompanyThatAnsweredGetsNoReminder() async throws {
         let item = try await sendRequest()
         clock.advance(days: 31)

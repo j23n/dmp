@@ -116,6 +116,25 @@ struct MIMETests {
         #expect(mail.text == "Dear Ada,\nyour data & account were erased.\nBest regards")
     }
 
+    @Test func findsTheLinksInHTML() {
+        let mail = message("""
+        Content-Type: text/html; charset=utf-8
+
+        <p><A class="button" HREF="https://shop.example/r?a=1&amp;b=2">Confirm <b>my</b>
+        address</A> <a href='https://shop.example/privacy'>https://shop.example/privacy</a>
+        <a href="mailto:x@shop.example">Mail</a> <a href="javascript:x()">Run</a> <a href="/start">Start</a></p>
+        """)
+        #expect(mail.links.map(\.url.absoluteString) == ["https://shop.example/r?a=1&b=2", "https://shop.example/privacy"])
+        #expect(mail.links.map(\.label) == ["Confirm my address", nil])
+        #expect(mail.links.map(\.asksToConfirm) == [true, false])
+    }
+
+    @Test func findsTheLinksInPlainText() {
+        let mail = message("Subject: x\n\nBitte hier: https://shop.example/bestaetigen?id=5. Danke (http://shop.example/hilfe).\n\nAm 22.12.2026 um 10:08 schrieb Ada:\n> https://old.example")
+        #expect(mail.links.map(\.url.absoluteString) == ["https://shop.example/bestaetigen?id=5", "http://shop.example/hilfe"])
+        #expect(mail.links.map(\.asksToConfirm) == [true, false])
+    }
+
     @Test func leavesOutTheQuotedMail() {
         let english = message("Subject: x\n\nWe erased it.\n\nOn Tue, 22 Dec 2026 at 10:08, Ada <ada@example.org>\nwrote:\n> Please erase\n> my data")
         #expect(english.newText == "We erased it.")

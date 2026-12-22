@@ -164,6 +164,38 @@ public struct MIMEMessage: Sendable {
         return result.isEmpty ? text : result
     }
 
+    /// A link in the mail's text.
+    public struct Link: Hashable, Sendable {
+        public var url: URL
+        /// What the mail shows for it, when that isn't the address itself.
+        public var label: String?
+
+        /// Made to confirm an address or a request, by its words.
+        public var asksToConfirm: Bool {
+            "\(url.absoluteString) \(label ?? "")".range(of: "confirm|verif|bestätig|bestaetig", options: [.regularExpression, .caseInsensitive]) != nil
+        }
+    }
+
+    /// The links of the mail to websites, without the ones in the quoted mail.
+    public var links: [Link] {
+        var links: [Link] = []
+        func add(_ address: String, _ label: String?) {
+            guard let url = URL(string: address), ["https", "http"].contains(url.scheme?.lowercased()), url.host()?.isEmpty == false,
+                  !links.contains(where: { $0.url == url }) else { return }
+            links.append(Link(url: url, label: label))
+        }
+        // The HTML first: only there a link has a label.
+        for part in allParts where part.type == "text/html" && Self.filename(of: part) == nil {
+            for link in HTMLText.links(in: CharacterSetDecoder.decode(part.body, charset: part.parameters["charset"])) { add(link.address, link.label) }
+        }
+        for match in newText.matches(of: #/https?://[^\s<>"]+/#.ignoresCase()) {
+            var address = String(match.output)
+            while let last = address.last, ".,;:!?)]}'”’".contains(last) { address.removeLast() }
+            add(address, nil)
+        }
+        return links
+    }
+
     public var attachments: [Attachment] {
         allParts.compactMap { part in
             guard part.children.isEmpty, let filename = Self.filename(of: part) else { return nil }

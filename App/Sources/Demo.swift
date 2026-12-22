@@ -260,6 +260,13 @@ private struct DemoWriter {
         try write("Musikmolch", reference: "PR-7QTB3RZ", sent: -9, [
             Step(day: -4, subject: "Your message", text: "Hello Alex,\n\nwe forwarded your message to the right team.\n\nMusikmolch"),
         ])
+        try write("Rezeptico", "rezepte@alex.example", reference: "PR-5LFX8WC", sent: -3, [
+            Step(
+                day: -3, label: .asksToConfirm, subject: "Please confirm your request",
+                text: "Hello Alex,\n\nplease confirm your email address so that we can start: https://rezeptico.example/confirm?request=1\n\nRezeptico",
+                quote: "please confirm your email address so that we can start", highlight: "confirm your email address"
+            ),
+        ])
         try write("Tripvella", "alex+trips@example.org", reference: "PR-7KM4XQD", sent: -34, outcome: .init(kind: .erased, date: day(-20)), [
             Step(day: -20, label: .confirmed, subject: "Your data has been erased", text: "Hello Alex,\n\nwe erased your account and all data in it.\n\nTripvella"),
         ])
