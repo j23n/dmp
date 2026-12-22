@@ -104,6 +104,24 @@ targets:
     dependencies:
       - target: Deletemeplease
 
+  # Keeps each screen as a picture (`make screenshots`, README.md). They run inside the app and draw its
+  # windows themselves, so there is no UI automation.
+  DeletemepleaseScreenTests:
+    type: bundle.unit-test
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: App/ScreenTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).screentests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Deletemeplease.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Deletemeplease"
+        BUNDLE_LOADER: $(TEST_HOST)
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - target: Deletemeplease
+
 schemes:
   Deletemeplease:
     build:
@@ -118,5 +136,6 @@ schemes:
       config: Debug
       targets:
         - DeletemepleaseTests
+        - DeletemepleaseScreenTests
     archive:
       config: Release

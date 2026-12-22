@@ -1,4 +1,6 @@
-# The shared Linux and macOS jobs (j23n/apple-ci), which run `make ci-linux` and `make ci-macos`.
+# The shared Linux and macOS jobs (j23n/apple-ci), which run `make ci-linux` and `make ci-macos`, and
+# the pictures of each screen (`make screenshots`), which are only taken when someone asks: by hand with
+# "Take screenshots" ticked, or on a pull request labeled ci:screenshots.
 name: CI
 
 on:
@@ -6,6 +8,11 @@ on:
   pull_request:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Take screenshots
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,3 +29,13 @@ jobs:
       apt-packages: dovecot-imapd
   macos:
     uses: j23n/apple-ci/.github/workflows/macos.yml@main
+  screenshots:
+    if: github.event_name == 'pull_request' || inputs.screenshots
+    uses: j23n/apple-ci/.github/workflows/macos.yml@main
+    with:
+      name: macOS · screenshots (Mac, iPhone and iPad Simulators)
+      run: make screenshots
+      artifact-name: screenshots
+      artifact-path: .build/screenshots
+      pull-request-label: ci:screenshots
+      timeout-minutes: 90

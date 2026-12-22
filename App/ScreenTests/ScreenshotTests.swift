@@ -1,0 +1,145 @@
+import Model
+import SwiftUI
+import Testing
+@testable import Deletemeplease
+
+/// Each screen with the demo's made-up companies, kept as a picture (`ScreenCapture`) for a person or an
+/// agent to look at and compare with the design. One at a time: they share the screen.
+@MainActor
+@Suite(.serialized)
+struct ScreenshotTests {
+    /// Opens the app at a screen.
+    private struct Shot: Sendable, CustomTestStringConvertible {
+        let name: String
+        var moment = DemoLibrary.Moment.firstAnswers
+        /// Goes to the screen, once the demo is loaded.
+        let open: @MainActor @Sendable (Navigator, AppModel) async throws -> Void
+        var testDescription: String { name }
+
+        init(_ name: String, _ moment: DemoLibrary.Moment = .firstAnswers, open: @escaping @MainActor @Sendable (Navigator, AppModel) async throws -> Void) {
+            self.name = name
+            self.moment = moment
+            self.open = open
+        }
+
+        /// The screen of a case, with more screens on top.
+        static func ofCase(_ name: String, _ company: String, _ moment: DemoLibrary.Moment = .firstAnswers, then more: (@MainActor @Sendable (PrivacyCase) throws -> Screen)? = nil) -> Shot {
+            Shot(name, moment) { navigator, model in
+                let item = try model.demoCase(company)
+                navigator.go(to: .cases, [.privacyCase(item.id)] + (try more.map { [try $0(item)] } ?? []))
+            }
+        }
+    }
+
+    @Test(arguments: setup + queue + cases + deadlines + settings)
+    private func screen(_ shot: Shot) async throws {
+        let model = try DemoLibrary.model(shot.moment), navigator = Navigator()
+        await model.reload()
+        try await shot.open(navigator, model)
+        try await ScreenCapture.keep(RootView().environment(model).environment(navigator), named: shot.name, size: CGSize(width: 1280, height: 800), settle: .seconds(1)) {
+            model.isLoaded
+        }
+        #expect(model.problem == nil)
+    }
+
+    private static let setup: [Shot] = [
+        Shot("welcome", .start) { _, _ in },
+        Shot("provider", .start) { navigator, _ in navigator.startSetup() },
+        Shot("sign-in", .start) { navigator, _ in
+            navigator.startSetup()
+            navigator.open(.signIn(provider: "gmail", account: nil))
+        },
+        Shot("your-details") { navigator, _ in
+            navigator.startSetup()
+            navigator.path = [.yourDetails]
+        },
+        Shot("watched-folder") { navigator, _ in
+            navigator.startSetup()
+            navigator.path = [.watchedFolder]
+        },
+    ]
+
+    private static let queue: [Shot] = [
+        Shot("queue", .firstRequests) { _, _ in },
+        Shot("queue-unclear-mail", .deadlines) { _, _ in },
+        Shot("add-companies", .firstRequests) { navigator, _ in navigator.go(to: .queue, [.addCompanies]) },
+        Shot("imported", .firstRequests) { navigator, _ in navigator.go(to: .queue, [.imported(ImportSummary(withContact: 41, withoutContact: 12, kept: 11))]) },
+        Shot("sort", .firstRequests) { navigator, _ in navigator.go(to: .queue, [.sort(kept: false)]) },
+        Shot("search", .firstRequests) { navigator, _ in navigator.go(to: .queue, [.search]) },
+        Shot("company-filed-mail", .firstRequests) { navigator, model in navigator.go(to: .queue, [.company(try model.demoItem("Kaufnest").id)]) },
+        Shot("company-contact", .firstRequests) { navigator, model in navigator.go(to: .queue, [.company(try model.demoItem("Forumwald").id)]) },
+        Shot("keep-warning", .firstRequests) { navigator, model in
+            let id = try model.demoItem("Musterbank").id
+            navigator.go(to: .queue, [.company(id)])
+            navigator.question = .eraseSensitive(id)
+        },
+        Shot("review", .firstRequests) { navigator, model in
+            await model.startReview(Set(model.ready.map(\.id)))
+            navigator.go(to: .queue, [.review])
+        },
+        Shot("letter", .firstRequests) { navigator, model in
+            await model.startReview(Set(model.ready.map(\.id)))
+            navigator.go(to: .queue, [.review, .letter(try model.demoItem("Tripvella").id)])
+        },
+        Shot("confirm", .firstRequests) { navigator, model in
+            await model.startReview(Set(model.ready.map(\.id)))
+            navigator.go(to: .queue, [.review])
+            navigator.question = .send
+        },
+        Shot("sent") { navigator, _ in navigator.go(to: .queue, [.sent(7)]) },
+    ]
+
+    private static let cases: [Shot] = [
+        Shot("cases") { navigator, _ in navigator.go(to: .cases) },
+        .ofCase("case-waiting", "Gymnari"),
+        .ofCase("case-asks-for-id", "Tripvella"),
+        .ofCase("case-done", "Kaufnest"),
+        .ofCase("case-refusal", "Ticketlark"),
+        .ofCase("case-extension", "Streamhollow"),
+        .ofCase("case-bounce", "Forumwald"),
+        .ofCase("mail", "Tripvella") { .mail($0.id, try $0.demoReply()) },
+        .ofCase("label", "Tripvella") { .label($0.id, try $0.demoReply()) },
+        .ofCase("draft", "Tripvella") { .draft($0.id, .answer, answering: try $0.demoReply()) },
+        .ofCase("mark-by-hand", "Gymnari") { .markByHand($0.id) },
+        Shot("delete-case") { navigator, model in
+            let id = try model.demoCase("Gymnari").id
+            navigator.go(to: .cases, [.privacyCase(id)])
+            navigator.question = .deleteCase(id)
+        },
+    ]
+
+    private static let deadlines: [Shot] = [
+        Shot("cases-later", .deadlines) { navigator, _ in navigator.go(to: .cases) },
+        .ofCase("case-overdue", "Gymnari", .deadlines),
+        .ofCase("reminder", "Gymnari", .deadlines) { .draft($0.id, .reminder, answering: nil) },
+        .ofCase("case-final-notice", "Streamhollow", .deadlines),
+        .ofCase("case-complaint", "Ridehop", .deadlines),
+        .ofCase("complaint-file", "Ridehop", .deadlines) { .complaint($0.id) },
+        .ofCase("case-alias-refused", "Kaufnest", .deadlines),
+        .ofCase("case-send-unsure", "Ticketlark", .deadlines),
+        .ofCase("case-uncertain-mail", "Pixelkeep", .deadlines),
+        .ofCase("case-data-arrived", "Fotofant", .deadlines),
+        .ofCase("case-not-sorted", "Musikmolch", .deadlines),
+        .ofCase("case-closed", "Tripvella", .deadlines),
+        .ofCase("case-with-authority", "Reisekauz", .deadlines),
+    ]
+
+    private static let settings: [Shot] = [
+        Shot("settings") { navigator, _ in navigator.go(to: .settings) },
+        Shot("mailbox") { navigator, model in navigator.go(to: .settings, [.mailbox(try #require(model.accounts.first).id)]) },
+        Shot("disconnect") { navigator, model in
+            let id = try #require(model.accounts.first).id
+            navigator.go(to: .settings, [.mailbox(id)])
+            navigator.question = .disconnect(id)
+        },
+    ]
+}
+
+private extension AppModel {
+    func demoItem(_ name: String) throws -> QueueItem { try #require(queue.first { $0.companyName == name }) }
+    func demoCase(_ name: String) throws -> PrivacyCase { try #require(cases.first { $0.company.name == name }) }
+}
+
+private extension PrivacyCase {
+    func demoReply() throws -> CaseMail.ID { try #require(mails.first { $0.kind == .reply }).id }
+}

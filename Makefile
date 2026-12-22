@@ -11,11 +11,16 @@ PLATFORMS := ios mac
 SWIFT_PACKAGES := .
 # On the Mac, signed to run locally without the entitlements an app without a profile can't have.
 TEST_APP_PLATFORMS := mac
-TEST_APP_FLAGS := CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO
+TEST_APP_FLAGS := -only-testing:DeletemepleaseTests CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO
 
 include .apple-ci/apple.mk
 
-.PHONY: help bootstrap test test-mail check-strings ci-linux ci-macos clean
+RESULTS ?= $(CURDIR)/.build/results
+SCREENSHOTS ?= $(CURDIR)/.build/screenshots
+SCREENSHOT_SCRIPT := .github/scripts/screenshots.py
+SCREEN_TESTS := DeletemepleaseScreenTests
+
+.PHONY: help bootstrap test test-mail check-strings screenshots ci-linux ci-macos clean
 
 help:
 	@echo "make bootstrap    XcodeGen and the Xcode project"
@@ -24,6 +29,7 @@ help:
 	@echo "make test-mail    the whole flow against a local mail server (needs Dovecot)"
 	@echo "make build        the app for the iOS Simulator and the Mac, unsigned"
 	@echo "make test-app     the app's own tests on the Mac"
+	@echo "make screenshots  each screen on the Mac and the iPhone and iPad simulators, in .build/screenshots"
 	@echo "make ci-linux | ci-macos   what CI runs"
 
 bootstrap: tools project
@@ -41,6 +47,26 @@ check-strings:
 ci-linux: check-strings test test-mail
 
 ci-macos: test build test-app
+
+# The screen tests on the Mac and on the newest iPhone and iPad simulators, booted while the Mac's run
+# builds. On the Mac the app runs without its sandbox, so the tests can write their pictures.
+SCREEN_TEST = $(XCODEBUILD) $(XCODEBUILD_FLAGS) test -project $(XCODEPROJ) -scheme $(SCHEME) -only-testing:$(SCREEN_TESTS) \
+	-derivedDataPath $(DERIVED_DATA)
+
+screenshots: project
+	@mkdir -p $(RESULTS)
+	@rm -rf $(RESULTS)/*.xcresult $(SCREENSHOTS)
+	@status=0; \
+	iphone=$$(python3 $(SCREENSHOT_SCRIPT) pick-iphone) && xcrun simctl boot "$$iphone" || true; \
+	ipad=$$(python3 $(SCREENSHOT_SCRIPT) pick-ipad) && xcrun simctl boot "$$ipad" || true; \
+	export TEST_RUNNER_SCREENSHOTS_DIR='$(SCREENSHOTS)'; \
+	$(SCREEN_TEST) -destination 'platform=macOS' -resultBundlePath $(RESULTS)/mac.xcresult \
+	  $(SIGNED_LOCALLY) CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO || status=1; \
+	$(SCREEN_TEST) -destination "platform=iOS Simulator,id=$$iphone" -resultBundlePath $(RESULTS)/iphone.xcresult $(UNSIGNED) || status=1; \
+	$(SCREEN_TEST) -destination "platform=iOS Simulator,id=$$ipad" -resultBundlePath $(RESULTS)/ipad.xcresult $(UNSIGNED) || status=1; \
+	python3 $(SCREENSHOT_SCRIPT) print $(SCREENSHOTS) || status=1; \
+	python3 $(SCREENSHOT_SCRIPT) failures $(RESULTS) || status=1; \
+	exit $$status
 
 clean:
 	rm -rf $(XCODEPROJ) .build
