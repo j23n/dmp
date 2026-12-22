@@ -2,6 +2,9 @@ import SwiftUI
 #if os(iOS)
 import BackgroundTasks
 #endif
+#if FEEDBACK
+import FeedbackKit
+#endif
 
 @main
 struct DeletemepleaseApp: App {
@@ -22,6 +25,9 @@ struct DeletemepleaseApp: App {
             switch model {
             case .success(let model):
                 RootView().environment(model).task { await start(model) }
+                    #if FEEDBACK
+                    .feedbackRedaction(Feedback.center)
+                    #endif
             case .failure(let error):
                 ContentUnavailableView("The app can't open its files", systemImage: "externaldrive.badge.xmark", description: Text(error.localizedDescription))
             }
@@ -33,6 +39,9 @@ struct DeletemepleaseApp: App {
             if phase == .background { Self.scheduleRefresh() }
             #endif
         }
+        #if FEEDBACK
+        .commands { FeedbackCommands(center: Feedback.center) }
+        #endif
         #if os(iOS)
         .backgroundTask(.appRefresh(Self.refreshID)) { await refresh() }
         #endif

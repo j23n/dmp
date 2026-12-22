@@ -26,6 +26,11 @@ settings:
 packages:
   DeletemepleaseKit:
     path: .
+  # In-app feedback (README.md, "Feedback"), compiled in only with the FEEDBACK condition (Debug
+  # builds, below). Pinned to the commit of j23n/feedbackkit the other apps use.
+  FeedbackKit:
+    url: https://github.com/j23n/feedbackkit
+    revision: 47902b322188462f383aafab00494d66de59e48c
 
 targets:
   Deletemeplease:
@@ -52,6 +57,9 @@ targets:
         INFOPLIST_FILE: App/Config/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        # Only the system's own encryption: TLS to the mail server and the company's website.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
@@ -59,7 +67,13 @@ targets:
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
         # The build number script reads .git.
         ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+      configs:
+        # In-app feedback in the builds you run from Xcode, never in an archive.
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) FEEDBACK
     dependencies:
+      - package: FeedbackKit
+        product: FeedbackKit
       - package: DeletemepleaseKit
         product: Model
       - package: DeletemepleaseKit

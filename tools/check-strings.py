@@ -13,7 +13,7 @@ CATALOG = ROOT / "App/Resources/Localizable.xcstrings"
 # Strings that look like a text but aren't shown, or aren't translated, such as a mailbox folder's name.
 NOT_TEXT = {"Library", "Helvetica", "Privacy requests", "%@: %@", "%@: %@\n", "%@.refresh", "%@ %@.pdf"}
 # Made-up names, and what the model reads.
-SKIPPED_FILES = {"Demo.swift", "OnDeviceLabeler.swift"}
+SKIPPED_FILES = {"Demo.swift", "Feedback.swift", "OnDeviceLabeler.swift"}
 
 
 def literals(source):

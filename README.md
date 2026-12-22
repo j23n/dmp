@@ -16,7 +16,7 @@ Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Outlook.com doesn't work at all, because it takes no passwords.
 - iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
-- Public holidays in deadlines, an app icon, and payment.
+- Public holidays in deadlines, a final app icon, and payment.
 
 ## Getting started
 
@@ -30,6 +30,17 @@ open Deletemeplease.xcodeproj
 To run it on your own devices, set your team first with `make signing TEAM=ABCDE12345`. To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
 
 [CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
+
+## Releases
+
+Pushing a tag such as `v0.1.0` on a commit on `main` builds the app for the iPhone, iPad and Mac, signs it and uploads it to TestFlight (`.github/workflows/testflight.yml`; [apple-ci's README](https://github.com/j23n/apple-ci#testflight) has the one-time setup). Only the owner can start it. Run it by hand first (Actions › TestFlight › Run workflow): that checks the signing without uploading.
+
+The bundle ID, `com.j23n.deletemeplease`, can't change once the app is in App Store Connect. The icon is a placeholder.
+
+## Feedback
+
+- **Builds run from Xcode** (Debug) have [FeedbackKit](https://github.com/j23n/feedbackkit): shake the iPhone or iPad, take a screenshot, or pick Help › Send Feedback…. The report goes to a private inbox, j23n/feedback. Its screenshot shows only the layout: all text and images are hidden, since most screens show mail.
+- **TestFlight builds** (Release) have none of that and send nothing. Testers send feedback through TestFlight, and the inbox imports it from App Store Connect. A tester's TestFlight screenshot isn't redacted, so ask testers to leave out screens with their mail.
 
 ## Website
 
