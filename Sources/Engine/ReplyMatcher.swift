@@ -22,7 +22,7 @@ public enum ReplyMatcher {
         let id = identifier(of: header)
         let sender = header.from?.address.lowercased() ?? ""
         return watches.contains { watch in
-            guard !watch.knownMessageIDs.contains(id) else { return false }
+            guard !watch.knownMessageIDs.contains(id), !watch.ownAddresses.contains(sender) else { return false }
             if isTied(header, to: watch) { return true }
             if sender.hasPrefix("mailer-daemon@") || sender.hasPrefix("postmaster@") { return true }
             return comes(header, from: watch) && !header.isBulk
@@ -32,7 +32,8 @@ public enum ReplyMatcher {
     /// The case a whole mail belongs to, or nil.
     public static func match(_ message: MIMEMessage, among watches: [CaseWatch]) -> Match? {
         let id = identifier(of: message)
-        let open = watches.filter { !$0.knownMessageIDs.contains(id) }
+        let sender = message.from?.address.lowercased() ?? ""
+        let open = watches.filter { !$0.knownMessageIDs.contains(id) && !$0.ownAddresses.contains(sender) }
 
         if message.isDeliveryFailure {
             let failed = message.undeliveredMessageIDs

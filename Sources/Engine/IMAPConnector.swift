@@ -98,7 +98,8 @@ public struct IMAPConnector: MailConnector {
         }
         // Servers compare days in their own time zone, so the search starts a day early.
         let since = (watches.map(\.since).min() ?? .distantPast).addingTimeInterval(-86400)
-        var all: [SearchCriteria] = [.since(since), .any(alternatives)]
+        // A folder with all mail also holds drafts.
+        var all: [SearchCriteria] = [.since(since), .notDraft, .any(alternatives)]
         if let number { all.insert(.numbered(from: number), at: 0) }
         return .and(all)
     }

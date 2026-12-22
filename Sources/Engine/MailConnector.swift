@@ -12,12 +12,14 @@ public struct CaseWatch: Hashable, Sendable {
     public var domains: Set<String>
     /// The addresses requests went to, which a delivery failure names.
     public var recipients: Set<String>
+    /// The person's own addresses. What they write to the company themselves is no reply.
+    public var ownAddresses: Set<String>
     public var since: Date
     /// Mail that is saved already or was dismissed.
     public var knownMessageIDs: Set<String>
 
     /// Nil until something went out: before that there is nothing to look for.
-    public init?(_ item: PrivacyCase) {
+    public init?(_ item: PrivacyCase, mailbox: String? = nil) {
         let sent = item.mails.filter { $0.isOutgoing && ($0.delivery == .sent || $0.delivery == .sending) }
         guard let first = sent.map(\.date).min() else { return nil }
         caseID = item.id
@@ -25,6 +27,8 @@ public struct CaseWatch: Hashable, Sendable {
         sentMessageIDs = Set(sent.map(\.messageID))
         domains = item.company.mailDomains
         recipients = Set(sent.map { $0.to.lowercased() })
+        // Someone who tries the app out sends a request to themselves, and then their mail is the reply.
+        ownAddresses = Set((sent.map(\.from) + [mailbox].compactMap(\.self)).map { $0.lowercased() }).subtracting(recipients)
         since = first
         knownMessageIDs = Set(item.mails.map(\.messageID)).union(item.dismissedMessageIDs)
     }

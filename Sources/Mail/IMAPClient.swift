@@ -354,6 +354,8 @@ public indirect enum SearchCriteria: Sendable {
     case text(String)
     /// Numbered this or higher.
     case numbered(from: UInt32)
+    /// Not a mail that is still being written.
+    case notDraft
     case and([SearchCriteria])
     case or(SearchCriteria, SearchCriteria)
 
@@ -374,6 +376,7 @@ public indirect enum SearchCriteria: Sendable {
         case .header(let name, let value): [.text("HEADER \(name) "), .string(value)]
         case .text(let text): [.text("TEXT "), .string(text)]
         case .numbered(let number): [.text("UID \(number):*")]
+        case .notDraft: [.text("UNDRAFT")]
         case .and(let list): [.text("(")] + list.map(\.pieces).joined(separator: [.text(" ")]) + [.text(")")]
         case .or(let left, let right): [.text("OR ")] + left.pieces + [.text(" ")] + right.pieces
         }

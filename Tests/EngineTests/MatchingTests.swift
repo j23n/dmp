@@ -48,6 +48,28 @@ struct ReplyMatcherTests {
         #expect(ReplyMatcher.match(message("From: x@example.org\nMessage-ID: <r@x>\nIn-Reply-To: <one@me.net>\n\nHi"), among: known) == nil)
     }
 
+    @Test func whatThePersonWritesIsNoReply() {
+        let own = message("From: Ada <Ada@me.net>\nMessage-ID: <r@x>\nIn-Reply-To: <one@me.net>\nSubject: PR-AAAAAAA\n\nHi")
+        #expect(ReplyMatcher.match(own, among: watches) == nil)
+        #expect(!ReplyMatcher.isCandidate(own, for: watches))
+        // Unless the request went to the person, who tries the app out.
+        var toOneself = watches[0]
+        toOneself.ownAddresses = []
+        #expect(ReplyMatcher.match(own, among: [toOneself])?.kind == .reply)
+    }
+
+    @Test func aRequestToOneselfHasNoOwnAddress() {
+        func watch(to recipient: String) -> CaseWatch? {
+            CaseWatch(PrivacyCase(
+                reference: "PR-AAAAAAA", company: .init(name: "Example", domain: "example.org", email: recipient), right: .erasure, language: .english,
+                requester: .init(fullName: "Ada", accountEmails: []), mailboxID: UUID(), createdAt: Self.sent,
+                mails: [.init(kind: .request, delivery: .sent, messageID: "one@me.net", from: "alias@me.net", to: recipient, subject: "", date: Self.sent)]
+            ), mailbox: "ada@me.net")
+        }
+        #expect(watch(to: "privacy@example.org")?.ownAddresses == ["alias@me.net", "ada@me.net"])
+        #expect(watch(to: "Ada@me.net")?.ownAddresses == ["alias@me.net"])
+    }
+
     @Test func givesMailWithoutAnIDTheSameOneEveryTime() {
         let raw = "From: a@b.cd\nSubject: x\nDate: Wed, 23 Dec 2026 10:00:00 +0000\n\nHi"
         #expect(ReplyMatcher.identifier(of: message(raw)) == ReplyMatcher.identifier(of: message(raw)))

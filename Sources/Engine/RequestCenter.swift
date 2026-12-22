@@ -367,7 +367,7 @@ public actor RequestCenter {
         // A passed deadline leads to a reminder, so before it nothing may be overlooked.
         let isDue = open.contains { $0.nextStep(now: started, rules: rules) == .checkMailbox }
         let cursors = thorough || isDue ? [:] : account.replyCursors
-        let watches = open.compactMap { CaseWatch($0) }
+        let watches = open.compactMap { CaseWatch($0, mailbox: account.address) }
         let result = try await connector.findMail(for: watches, cursors: cursors)
 
         for found in result.mails {

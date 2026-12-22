@@ -42,9 +42,9 @@ struct WholeFlowTests {
         return client
     }
 
-    func put(_ raw: String, in folder: String) async throws {
+    func put(_ raw: String, in folder: String, flags: String = "()") async throws {
         let client = try await mailbox()
-        try await client.append(Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8), to: folder, date: .now, flags: "()")
+        try await client.append(Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8), to: folder, date: .now, flags: flags)
         await client.signOut()
     }
 
@@ -98,6 +98,10 @@ struct WholeFlowTests {
         // Not about the case: a newsletter, and mail from someone else.
         try await put("\(sender)Message-ID: <d-\(id)>\nList-Unsubscribe: <x>\nSubject: Offers\n\nBuy.", in: "INBOX")
         try await put("From: bob@friends.test.org\nMessage-ID: <e-\(id)>\nSubject: Lunch\n\nToday?", in: "INBOX")
+
+        // Written by the person in a mail program: sent, and still a draft.
+        try await put("From: \(Self.address)\nMessage-ID: <f-\(id)>\nIn-Reply-To: <\(id)>\nSubject: Re: Request\n\nI already did.", in: "INBOX")
+        try await put("\(sender)Message-ID: <g-\(id)>\nIn-Reply-To: <\(id)>\nSubject: Re: Request\n\nWe need", in: "INBOX", flags: "(\\Draft)")
 
         #expect(try await center.check().updatedCases == [item.id])
         let found = try #require(try await store.privacyCase(item.id))
