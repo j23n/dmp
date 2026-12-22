@@ -38,14 +38,16 @@ Dependencies only point the way the table says. The library modules use Foundati
 ## Design
 
 - `App/Sources/Design/` holds every color, type style and control. Screens use those, never the system's own colors, fonts or button styles.
-- Dark on white, and light only. **Yellow means that something needs the person,** or marks the words of a reply that matter. Nothing is red, not even a late case.
-- Company names and headlines are Archivo at weight 740, text is 400, buttons and row titles 650. Section heads are small and grey, so names stay the loudest thing on a screen. A headline has no period.
-- Hairlines open, divide and close a list. Buttons have 12 pt corners, fields 10. No cards or shadows.
-- **Company names are always shown in full.** The app deletes the person's data, not the company. A black bar only ever covers something about the person: with `Erased`, what a company confirmed it erased, and in the welcome text. A case that closes another way gets no bar, and time fills in grey.
-- `Text(marked:)`, `Text(covered:)` and `Text(quote:highlight:)` only show their marks in a view with `drawsMarks()`.
+- Dark on light, and light only. **Yellow means that something needs the person,** on one card per screen at most. Nothing is red, not even a late case.
+- **A screen asks one question.** A case starts with its `QuestionCard`: the question, one short explanation, one dark button and one or two quiet ones. It's white when the case only waits or is closed. Choices that are seldom needed are behind "Something else". The timeline (`TimelineCard`) is folded.
+- White cards stand on a gray page. `ListCard` puts the lines between its rows. No shadows, except behind a panel on a wide screen.
+- The text is the system's font. `TypeStyle` has a size for touch screens and a smaller one for the Mac, `Metric` the same for spacing and buttons. A headline has no period.
+- **Company names are always shown in full.** The app deletes the person's data, not the company. A black bar only ever covers something about the person: `ErasedRow` in a case that a company confirmed as erased, and the welcome text.
+- Texts state the fact. No slogans, no jokes, and nothing that explains the obvious.
 - A screen has at most one dark button: what the person most likely wants next.
+- `App/Sources/Mac/` holds what only the Mac has: the queue as a table with an inspector, the review, the panels over the queue, the form for a mailbox, and the settings window.
 - `Navigator` holds where the person is. Screens open others through it and never keep a path of their own.
-- `\.isWide` says whether there is room for columns: always on a Mac, and on an iPad that isn't sharing its screen.
+- `\.isWide` says whether there is room for a sidebar: always on a Mac, and on an iPad that isn't sharing its screen.
 
 ## Rules the app promises people
 

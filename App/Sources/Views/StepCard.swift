@@ -320,7 +320,7 @@ struct StepCard: View {
 
     private func closed(_ kind: CaseOutcome.Kind) -> some View {
         let (question, explanation): (Text, Text?) = switch kind {
-        case .erased: (Text("They erased your data"), days.map { Text("It took them \($0) days.") })
+        case .erased: (Text("They erased your data"), days.map { days in Text("It took them \(days) days.") })
         case .complaintFiled: (Text("Your complaint is with the authority"), Text("The authority writes to you about the result. This can take months."))
         case .dataReceived: (Text("You have your data"), Text("The company still has your account. You can ask it to erase everything at any time."))
         case .refusalAccepted: (Text("They kept part of your data"), Text("You accepted their reasons."))

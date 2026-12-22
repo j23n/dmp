@@ -42,10 +42,8 @@ The bundle ID, `com.j23n.deletemeplease`, can't change once the app is in App St
 - **Builds run from Xcode** (Debug) have [FeedbackKit](https://github.com/j23n/feedbackkit): shake the iPhone or iPad, take a screenshot, or pick Help › Send Feedback…. The report goes to a private inbox, j23n/feedback. Its screenshot shows only the layout: all text and images are hidden, since most screens show mail.
 - **TestFlight builds** (Release) have none of that and send nothing. Testers send feedback through TestFlight, and the inbox imports it from App Store Connect. A tester's TestFlight screenshot isn't redacted, so ask testers to leave out screens with their mail.
 
-## Company data and font
+## Company data
 
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
-
-The headlines are set in [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License (`App/Resources/Fonts/Archivo-OFL.txt`).
 
 This app helps people exercise their rights. It doesn't give legal advice.
