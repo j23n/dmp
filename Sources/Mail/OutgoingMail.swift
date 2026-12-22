@@ -83,4 +83,8 @@ public enum MailError: Error, Hashable, Sendable {
     case noSuchFolder(String)
     /// The connection didn't become encrypted, so nothing was sent.
     case notEncrypted
+    /// The device doesn't trust the server's certificate, such as one the server made itself.
+    case untrustedCertificate
+    /// The two sides didn't agree on encryption, mostly because the port expects the other kind.
+    case encryptionFailed
 }

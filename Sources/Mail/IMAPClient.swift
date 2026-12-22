@@ -27,6 +27,26 @@ public struct MailFolder: Hashable, Sendable {
     }
 
     public var isInbox: Bool { name.uppercased() == "INBOX" }
+
+    /// Where a folder of this name can be, the plain name first. Some servers only allow folders below
+    /// others: Proton Mail Bridge below `Folders`, some below the inbox.
+    static func places(for name: String, among folders: [MailFolder]) -> [String] {
+        let parents = folders.filter { folder in
+            let isTop = folder.delimiter.map { !folder.name.contains($0) } ?? true
+            return isTop && folder.name != "[Gmail]" && (!folder.isSelectable || folder.isInbox || folder.name == "Folders")
+        }
+        let rank = { (folder: MailFolder) in folder.name == "Folders" ? 0 : folder.isInbox ? 2 : folder.name == "Labels" ? 3 : 1 }
+        let prefixes = parents.sorted { rank($0) < rank($1) }.map { $0.name + ($0.delimiter ?? "/") }
+        return [name] + (prefixes.contains { name.hasPrefix($0) } ? [] : prefixes.map { $0 + name })
+    }
+
+    /// The name without the parent folder a server insists on.
+    public static func plainName(_ name: String) -> String {
+        for prefix in ["Folders/", "Labels/", "INBOX/", "INBOX."] where name.hasPrefix(prefix) && name.count > prefix.count {
+            return String(name.dropFirst(prefix.count))
+        }
+        return name
+    }
 }
 
 /// An open folder.
@@ -117,6 +137,24 @@ public actor IMAPClient {
         try await command([.text("CREATE "), .folder(name)])
         // Many mail programs only show subscribed folders.
         _ = try? await command([.text("SUBSCRIBE "), .folder(name)])
+    }
+
+    /// The full name of the folder with this name. It's created when it isn't there, below another folder
+    /// if the server insists.
+    public func folder(named name: String) async throws -> String {
+        let folders = try await folders()
+        let places = MailFolder.places(for: name, among: folders)
+        if let place = places.first(where: { place in folders.contains { $0.name == place && $0.isSelectable } }) { return place }
+        var refusal: MailError?
+        for place in places {
+            do {
+                try await createFolder(place)
+                return place
+            } catch MailError.refused(let reason) {
+                refusal = refusal ?? .refused(reason)
+            }
+        }
+        throw refusal ?? .noSuchFolder(name)
     }
 
     /// Opens a folder without the right to change anything in it.

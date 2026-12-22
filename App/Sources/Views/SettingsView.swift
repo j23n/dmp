@@ -100,12 +100,12 @@ struct MailboxView: View {
                 Text(verbatim: account.address).type(.display(30)).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 Block("Collect companies") {
                     RuledList {
-                        MenuRow(title: Text("Watched folder"), value: account.watchedFolder ?? String(localized: "Off")) {
+                        MenuRow(title: Text("Watched folder"), value: account.watchedFolder.map(MailFolder.plainName) ?? String(localized: "Off")) {
                             Button("Off") { Task { await model.watch(nil, of: account) } }
                             ForEach(choices(account), id: \.self) { folder in Button(folder) { Task { await model.watch(folder, of: account) } } }
                         }
                         if account.watchedFolder == nil {
-                            Button("Create a folder for it") { navigator.open(.watchedFolder) }.buttonStyle(.underlined).padding(.vertical, 4)
+                            Button("Create a folder for it") { navigator.open(.watchedFolder(account.id)) }.buttonStyle(.underlined).padding(.vertical, 4)
                         }
                     }
                     if let failure { Text(marked: failure).type(.note) }

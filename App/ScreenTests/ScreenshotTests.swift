@@ -59,7 +59,7 @@ struct ScreenshotTests {
         },
         Shot("watched-folder") { navigator, _ in
             navigator.startSetup()
-            navigator.path = [.watchedFolder]
+            navigator.path = [.watchedFolder(nil)]
         },
     ]
 

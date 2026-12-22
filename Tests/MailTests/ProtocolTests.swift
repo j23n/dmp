@@ -91,6 +91,23 @@ struct IMAPTests {
     }
 }
 
+struct FolderPlaceTests {
+    @Test func aBridgeKeepsFoldersBelowAParent() {
+        let folders = [MailFolder(name: "INBOX"), MailFolder(name: "Labels", isSelectable: false), MailFolder(name: "Folders", isSelectable: false), MailFolder(name: "Folders/Trips")]
+        #expect(MailFolder.places(for: "Remove me", among: folders) == ["Remove me", "Folders/Remove me", "INBOX/Remove me", "Labels/Remove me"])
+        #expect(MailFolder.places(for: "Labels/x", among: folders) == ["Labels/x"])
+    }
+
+    @Test func someServersKeepEverythingBelowTheInbox() {
+        #expect(MailFolder.places(for: "a", among: [MailFolder(name: "INBOX", delimiter: ".")]) == ["a", "INBOX.a"])
+    }
+
+    @Test(arguments: [("Folders/Remove me", "Remove me"), ("INBOX.a", "a"), ("Archive/2026", "Archive/2026"), ("Folders/", "Folders/")])
+    func showsThePlainName(name: String, plain: String) {
+        #expect(MailFolder.plainName(name) == plain)
+    }
+}
+
 struct IMAPUpgradeTests {
     @Test func upgradesToTLS() throws {
         var handshake = STARTTLSHandshake(.imap)

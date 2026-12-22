@@ -273,7 +273,7 @@ private struct DemoWriter {
 struct DemoConnector: MailConnector, Outbox {
     func verify() async throws {}
     func folders() async throws -> [MailFolder] { [MailFolder(name: "INBOX"), MailFolder(name: "Remove me")] }
-    func createFolder(_ name: String) async throws {}
+    func folder(named name: String) async throws -> String { name }
     func findMail(for watches: [CaseWatch], cursors: [String: FolderCursor]) async throws -> (mails: [FoundMail], cursors: [String: FolderCursor]) { ([], cursors) }
     func filedMail(in folder: String, after cursor: FolderCursor?) async throws -> (mails: [Data], cursor: FolderCursor) { ([], .init(validity: 1, next: 1)) }
     func file(messageIDs: Set<String>, into folder: String) async throws {}

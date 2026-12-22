@@ -24,8 +24,8 @@ public struct IMAPConnector: MailConnector {
         try await withClient { try await $0.folders() }
     }
 
-    public func createFolder(_ name: String) async throws {
-        try await withClient { try await $0.createFolder(name) }
+    public func folder(named name: String) async throws -> String {
+        try await withClient { try await $0.folder(named: name) }
     }
 
     // MARK: Finding mail
@@ -125,8 +125,7 @@ public struct IMAPConnector: MailConnector {
 
     public func file(messageIDs: Set<String>, into folder: String) async throws {
         try await withClient { client in
-            if try await !client.folders().contains(where: { $0.name == folder }) { try await client.createFolder(folder) }
-            try await client.move(messageIDs: messageIDs, from: "INBOX", to: folder)
+            try await client.move(messageIDs: messageIDs, from: "INBOX", to: try await client.folder(named: folder))
         }
     }
 

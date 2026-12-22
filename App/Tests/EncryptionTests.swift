@@ -23,6 +23,16 @@ struct EncryptionTests {
         #expect(commands.count == 1)
         #expect(commands.first?.hasPrefix(command) == true)
     }
+
+    @Test func aPortWithoutTLSIsNamedAsTheReason() async throws {
+        let server = try PlainMailServer(greeting: "220 mail.example.com ESMTP\r\n", answer: "500 what\r\n")
+        let port = try await server.start()
+        defer { server.stop() }
+
+        await #expect(throws: MailError.encryptionFailed) {
+            _ = try await NetworkStreamOpener(timeout: .seconds(10)).open(host: "127.0.0.1", port: port, security: .tls)
+        }
+    }
 }
 
 /// Greets, and answers without offering encryption.

@@ -12,7 +12,8 @@ enum Screen: Hashable {
     /// The provider's ID in `MailProvider`, or nil for any other one. With an account, it signs in again.
     case signIn(provider: String?, account: MailAccount.ID?)
     case yourDetails
-    case watchedFolder
+    /// Without an account, for the mailbox that was connected last.
+    case watchedFolder(MailAccount.ID?)
 
     // Finding companies and writing to them.
     case addCompanies

@@ -1,4 +1,5 @@
 import Directory
+import Mail
 import Model
 import SwiftUI
 import UniformTypeIdentifiers
@@ -10,7 +11,7 @@ struct AddCompaniesView: View {
     @State private var isImporting = false
     @State private var failure: String?
 
-    private var watchedFolder: String? { model.accounts.lazy.compactMap(\.watchedFolder).first }
+    private var watchedFolder: String? { model.accounts.lazy.compactMap(\.watchedFolder).first.map(MailFolder.plainName) }
 
     var body: some View {
         Page(.back) {
@@ -36,7 +37,7 @@ struct AddCompaniesView: View {
                 if let watchedFolder {
                     Row(Text("Move a mail into “\(watchedFolder)”"), Text("From any mail program, whenever one annoys you"))
                 } else {
-                    Button { navigator.open(.watchedFolder) } label: {
+                    Button { navigator.open(.watchedFolder(nil)) } label: {
                         Row(Text("Collect companies from your mail"), Text("Set up a folder for them in your mailbox"), opens: true)
                     }
                     .buttonStyle(.row)

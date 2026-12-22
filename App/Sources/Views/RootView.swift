@@ -118,7 +118,7 @@ struct ScreenView: View {
         case .provider: ProviderView()
         case .signIn(let provider, let account): SignInView(providerID: provider, accountID: account)
         case .yourDetails: YourDetailsView()
-        case .watchedFolder: WatchedFolderView()
+        case .watchedFolder(let id): WatchedFolderView(accountID: id)
         case .addCompanies: AddCompaniesView()
         case .imported(let summary): ImportedView(summary: summary)
         case .sort(let kept): SortView(startsWithKept: kept)

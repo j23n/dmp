@@ -149,7 +149,7 @@ struct SignInView: View {
             if showsServers {
                 ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $incoming)
                 ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
-                Note("Any port works. TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.").padding(.vertical, 12)
+                Note("Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.").padding(.vertical, 12)
             } else {
                 Button("Change servers and ports") { changeServers() }.buttonStyle(.underlined).padding(.vertical, 4)
             }
@@ -286,7 +286,7 @@ private struct ServerFields: View {
         }
     }
 
-    private static func name(_ security: MailAccount.Security) -> String { security == .tls ? "TLS" : "STARTTLS" }
+    private static func name(_ security: MailAccount.Security) -> String { security == .tls ? "SSL/TLS" : "STARTTLS" }
 }
 
 /// The person's name and what fills in when a request names nothing else.
@@ -354,7 +354,7 @@ struct YourDetailsView: View {
         settings.letterLanguage = language
         Task {
             await model.save(settings)
-            if navigator.isSettingUp { navigator.open(.watchedFolder) } else { navigator.back() }
+            if navigator.isSettingUp { navigator.open(.watchedFolder(nil)) } else { navigator.back() }
         }
     }
 }
@@ -390,10 +390,14 @@ struct LetterLanguageRow: View {
 struct WatchedFolderView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
+    let accountID: MailAccount.ID?
+    /// The folders the person has already.
+    @State private var existing: [String] = []
     @State private var name = String(localized: "Remove me")
     @State private var isWorking = false
     @State private var failure: String?
 
+    private var account: MailAccount? { model.accounts.first { $0.id == accountID } ?? model.accounts.last }
     private var folder: String { name.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
@@ -414,6 +418,13 @@ struct WatchedFolderView: View {
                 }
                 Note("In Gmail this is a label. Moving mail there sends nothing: you decide in the app first.")
                 if let failure { Text(marked: failure).type(.body) }
+                if !existing.isEmpty {
+                    RuledList {
+                        MenuRow(title: Text("Or use a folder you have"), value: String(localized: "Choose")) {
+                            ForEach(existing, id: \.self) { folder in Button(folder) { use(folder) } }
+                        }
+                    }
+                }
             }
         } footer: {
             if isWorking {
@@ -422,6 +433,10 @@ struct WatchedFolderView: View {
                 Button("Create the folder") { create() }.buttonStyle(.main).disabled(folder.isEmpty)
                 Button("Not now") { goOn() }.buttonStyle(.underlined)
             }
+        }
+        .task {
+            guard let account, !model.isDemo else { return }
+            existing = ((try? await model.folders(of: account)) ?? []).filter { $0.role == nil && !$0.isInbox }.map(\.name)
         }
     }
 
@@ -437,7 +452,7 @@ struct WatchedFolderView: View {
     }
 
     private func create() {
-        guard let account = model.accounts.last else { return goOn() }
+        guard let account else { return goOn() }
         isWorking = true
         failure = nil
         Task {
@@ -448,6 +463,14 @@ struct WatchedFolderView: View {
             } catch {
                 failure = ErrorText.describe(error)
             }
+        }
+    }
+
+    private func use(_ folder: String) {
+        guard let account else { return }
+        Task {
+            await model.watch(folder, of: account)
+            goOn()
         }
     }
 

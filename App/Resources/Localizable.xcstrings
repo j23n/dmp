@@ -1130,13 +1130,13 @@
         }
       }
     },
-    "Any port works. TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption." : {
+    "Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Port geht. TLS verschlüsselt von Anfang an, STARTTLS gleich nach dem Verbinden. Die App meldet sich nie unverschlüsselt an."
+            "value" : "Jeder Port geht. SSL/TLS verschlüsselt von Anfang an, STARTTLS gleich nach dem Verbinden. Die App meldet sich nie unverschlüsselt an."
           }
         }
       }
@@ -3987,6 +3987,17 @@
         }
       }
     },
+    "Or use a folder you have" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder einen vorhandenen Ordner nehmen"
+          }
+        }
+      }
+    },
     "Or use your main address" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5457,6 +5468,17 @@
         }
       }
     },
+    "The mail server and the app didn’t agree on encryption. SSL/TLS and STARTTLS usually have different ports." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mailserver und App konnten sich nicht auf eine Verschlüsselung einigen. SSL/TLS und STARTTLS haben meist verschiedene Ports."
+          }
+        }
+      }
+    },
     "The mail server answered in a way the app doesn't understand." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6025,6 +6047,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Firma ist nicht mehr in der Warteschlange."
+          }
+        }
+      }
+    },
+    "This device doesn’t trust the mail server’s certificate. If it’s your own server or a program on this Mac, add its certificate to the keychain and trust it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät vertraut dem Zertifikat des Mailservers nicht. Wenn es dein eigener Server oder ein Programm auf diesem Mac ist, füg das Zertifikat zum Schlüsselbund hinzu und vertrau ihm dort."
           }
         }
       }

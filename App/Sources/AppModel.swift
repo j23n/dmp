@@ -131,15 +131,10 @@ final class AppModel {
         return try await IMAPConnector(account: account, password: password, opener: NetworkStreamOpener()).folders().filter(\.isSelectable)
     }
 
-    func createFolder(_ name: String, in account: MailAccount) async throws {
-        guard let password = Keychain.password(for: account.id) else { throw RequestError.missingPassword(account.address) }
-        try await IMAPConnector(account: account, password: password, opener: NetworkStreamOpener()).createFolder(name)
-    }
-
-    /// Creates the folder unless it's there already, and watches it.
+    /// Watches the folder with this name, which is created when it isn't there.
     func watchNewFolder(_ name: String, in account: MailAccount) async throws {
-        if try await !folders(of: account).contains(where: { $0.name == name }) { try await createFolder(name, in: account) }
-        await watch(name, of: account)
+        guard let password = Keychain.password(for: account.id) else { throw RequestError.missingPassword(account.address) }
+        await watch(try await IMAPConnector(account: account, password: password, opener: NetworkStreamOpener()).folder(named: name), of: account)
     }
 
     func watch(_ folder: String?, of account: MailAccount) async {
@@ -195,7 +190,7 @@ final class AppModel {
     var authority: Authority? { authorities.count == 1 ? authorities.first : authorities.first { $0.id == settings.authorityID } }
 
     /// The name of the folder that puts companies into the queue.
-    var watchedFolder: String { accounts.lazy.compactMap(\.watchedFolder).first ?? String(localized: "Remove me") }
+    var watchedFolder: String { accounts.lazy.compactMap(\.watchedFolder).first.map(MailFolder.plainName) ?? String(localized: "Remove me") }
 
     /// Adds the company behind a filed mail, or ignores the mail.
     func resolve(_ mail: UnclearMail, as item: QueueItem?) async { await perform { try await center.resolve(mail, as: item) } }

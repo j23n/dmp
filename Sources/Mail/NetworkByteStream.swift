@@ -1,6 +1,7 @@
 #if canImport(Network)
 import Foundation
 import Network
+import Security
 
 /// Opens encrypted connections with Apple's networking. The system checks the server's certificate, and
 /// there's no way to connect without encryption.
@@ -56,20 +57,29 @@ final class NetworkByteStream: ByteStream {
             for await state in states {
                 switch state {
                 case .ready: return
-                case .failed(.posix(STARTTLSFramer.failure)), .waiting(.posix(STARTTLSFramer.failure)):
-                    self.connection.cancel()
-                    throw MailError.notEncrypted
-                case .failed(let error): throw MailError.cannotConnect(error.localizedDescription)
+                case .failed(let error): throw Self.mailError(error)
                 // Waiting means the system retries by itself, such as without a network. The person is
                 // told at once instead.
                 case .waiting(let error):
                     self.connection.cancel()
-                    throw MailError.cannotConnect(error.localizedDescription)
+                    throw Self.mailError(error)
                 case .cancelled: throw MailError.timedOut
                 default: continue
                 }
             }
             throw MailError.disconnected
+        }
+    }
+
+    private static let certificateErrors: Set<OSStatus> = [
+        errSSLBadCert, errSSLXCertChainInvalid, errSSLUnknownRootCert, errSSLNoRootCert, errSSLCertExpired, errSSLCertNotYetValid, errSSLHostNameMismatch,
+    ]
+
+    private static func mailError(_ error: NWError) -> MailError {
+        switch error {
+        case .posix(STARTTLSFramer.failure): .notEncrypted
+        case .tls(let status): certificateErrors.contains(status) ? .untrustedCertificate : .encryptionFailed
+        default: .cannotConnect(error.localizedDescription)
         }
     }
 

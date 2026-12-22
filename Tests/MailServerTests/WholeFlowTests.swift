@@ -143,7 +143,7 @@ struct WholeFlowTests {
     @Test func theWatchedFolderFillsTheQueue() async throws {
         let folder = "Löschen \(UUID().uuidString.prefix(6))"
         let center = center
-        try await connector.createFolder(folder)
+        #expect(try await connector.folder(named: folder) == folder)
         try await store.updateAccount(account.id) { $0.watchedFolder = folder }
         #expect(try await center.check().newQueueItems == 0)
 

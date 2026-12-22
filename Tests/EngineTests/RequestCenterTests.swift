@@ -20,7 +20,7 @@ actor FakeMailbox: MailConnector, Outbox {
 
     func verify() {}
     func folders() -> [MailFolder] { [] }
-    func createFolder(_ name: String) {}
+    func folder(named name: String) -> String { name }
     func findMail(for watches: [CaseWatch], cursors: [String: FolderCursor]) -> (mails: [FoundMail], cursors: [String: FolderCursor]) {
         searches.append(cursors)
         return (inbox.map { FoundMail(data: $0) }, ["INBOX": .init(validity: 1, next: UInt32(inbox.count + 1))])

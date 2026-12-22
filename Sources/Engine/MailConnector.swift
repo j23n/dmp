@@ -46,7 +46,8 @@ public protocol MailConnector: Sendable {
     /// Signs in for reading and for sending, and changes nothing.
     func verify() async throws
     func folders() async throws -> [MailFolder]
-    func createFolder(_ name: String) async throws
+    /// The full name of the folder with this name, which is created when it isn't there.
+    func folder(named name: String) async throws -> String
 
     /// Finds mail that may belong to the watched cases, in every folder: archived, spam and trash
     /// included. With cursors, only what is new since then.
