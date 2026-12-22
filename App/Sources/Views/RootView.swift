@@ -124,6 +124,8 @@ struct ScreenView: View {
         case .sort(let kept): SortView(startsWithKept: kept)
         case .search: SearchView()
         case .company(let id): CompanyView(id: id)
+        case .contact(let id): ContactView(id: id)
+        case .request(let id): RequestView(id: id)
         case .review: ReviewView()
         case .letter(let id): LetterView(id: id)
         case .sending: SendingView()

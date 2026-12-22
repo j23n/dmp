@@ -334,7 +334,7 @@ private struct BounceView: View {
                     if let found {
                         if found.isEmpty { Row(Text("None found"), Text("Look for “privacy” on their website, and type the address here.")) }
                         ForEach(found.prefix(4), id: \.self) { contact in
-                            ChoiceRow(title: Text(verbatim: contact.email), detail: Text("Found on \(CompanyView.short(contact.page))"), isOn: !isTyping && chosen == contact.email) {
+                            ChoiceRow(title: Text(verbatim: contact.email), detail: Text("Found on \(ContactView.short(contact.page))"), isOn: !isTyping && chosen == contact.email) {
                                 chosen = contact.email
                                 isTyping = false
                             }

@@ -20,7 +20,10 @@ enum Screen: Hashable {
     case imported(ImportSummary)
     case sort(kept: Bool)
     case search
+    /// The privacy contact while it's missing, then the request.
     case company(QueueItem.ID)
+    case contact(QueueItem.ID)
+    case request(QueueItem.ID)
     case review
     case letter(QueueItem.ID)
     case sending
