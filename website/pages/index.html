@@ -1,0 +1,83 @@
+<section class="wrap section hero">
+<div class="stack">
+<h1>Get companies to delete your data</h1>
+<p>Deletemeplease sends erasure requests from your own mailbox and tracks the replies. It’s an app for iPhone, iPad and Mac, and {{status}}.</p>
+<div class="buttons">{{hero_buttons}}</div>
+</div>
+<figure class="example">
+<div class="phone"><img src="assets/screens/cases.png" width="402" height="874" alt="The list of cases on an iPhone. First comes a question: Tripvella asks for a copy of your ID, and you can answer without it. Below are four more companies that need an answer."></div>
+<figcaption>{{screens_note}}</figcaption>
+</figure>
+</section>
+
+<section class="wrap how" id="how">
+<h2>How it works</h2>
+<div class="step columns">
+<div class="stack"><h3>1. Add the companies</h3><p class="grey">Import the logins saved in your browser or password manager, search the list, or move a company’s mail into a folder in your mail program. Then choose what each company should do.</p></div>
+<div class="phone cut"><img src="assets/screens/sort.png" width="402" height="874" loading="lazy" alt="The list of companies, each with a choice: erase, see first or keep."></div>
+</div>
+<div class="step columns">
+<div class="stack"><h3>2. Read and approve each letter</h3><p class="grey">You see the whole letter first, in English or German. It goes out from the address that company knows, even if that’s an alias.</p></div>
+<div class="phone cut"><img src="assets/screens/letter.png" width="402" height="874" loading="lazy" alt="The erasure request to Tripvella, with its address, the language and the full text."></div>
+</div>
+<div class="step columns">
+<div class="stack"><h3>3. Wait for the answer</h3><p class="grey">A company has one month to answer. The app finds the reply in your mailbox and tells you what to do next.</p></div>
+<div class="phone cut"><img src="assets/screens/answer.png" width="402" height="874" loading="lazy" alt="A case: Kaufnest says that your data is erased and that it keeps invoices. You can close the case or say that something is missing."></div>
+</div>
+<div class="step columns">
+<div class="stack"><h3>4. Follow up if they don’t answer</h3><p class="grey">The app prepares a reminder after one month and a final notice two weeks later. If nothing helps, it puts everything into one file for your data protection authority.</p></div>
+<div class="phone cut"><img src="assets/screens/complaint.png" width="402" height="874" loading="lazy" alt="Ridehop’s answer is 49 days late: you can complain to your data protection authority, which is free."></div>
+</div>
+</section>
+
+<section class="wrap section stack">
+<h2>On the Mac</h2>
+<p class="narrow grey">The sidebar shows which companies need an answer from you, and how long the others still have.</p>
+<img class="window" src="assets/screens/mac.png" width="1100" height="760" loading="lazy" alt="The Mac app. The sidebar lists five companies that need you and two that still have 24 days. Next to it is the case of Tripvella, which asks for a copy of your ID.">
+</section>
+
+<section class="filled">
+<div class="wrap section columns">
+<div class="stack">
+<h2>Look up a company</h2>
+<p>Each of the {{company_count}} pages has the privacy contact, the steps and a letter you can copy. It’s free and works without the app.</p>
+</div>
+<div class="stack">
+<form id="lookup" class="fields" action="companies/">
+<div class="field wide"><label class="label" for="search">Company or website</label><input id="search" type="search" placeholder="spotify.com" autocomplete="off"></div>
+<button class="button">Search</button>
+</form>
+<ul class="rows">
+{{examples}}
+</ul>
+<p><a class="link" href="companies/">All companies</a></p>
+</div>
+</div>
+</section>
+
+<section class="wrap section columns">
+<div class="stack">
+<h2>Where your data goes</h2>
+<p class="grey">The app works without an account and without our servers.</p>
+</div>
+<dl class="rows facts">
+<div><dt>Your mail, password and cases</dt><dd>Stay on your device.</dd></div>
+<div><dt>The letters you approve</dt><dd>Go from your mailbox to the company.</dd></div>
+<div><dt>Your visit to this website</dt><dd>No cookies and no tracking. GitHub hosts the site and logs IP addresses. <a href="privacy/">Privacy</a></dd></div>
+{{waitlist_row}}
+</dl>
+</section>
+
+<section class="wrap section columns">
+<h2>Questions</h2>
+<div>
+<details open><summary>Does a company have to delete my data?</summary><p>Usually, if you no longer use its service. It can keep what the law tells it to keep, such as invoices. It has to say what it keeps and for how long.</p></details>
+<details><summary>Can they ask for my ID?</summary><p>Only if they have reasonable doubts about who you are. The app writes the answer for you.</p></details>
+<details><summary>How do I get the app?</summary><p>{{how_to_get}}</p></details>
+<details><summary>Can I see the code?</summary><p>Yes, it’s <a href="{{repository}}">on GitHub</a>.</p></details>
+<details><summary>Does it work with my mailbox?</summary><p>Gmail, iCloud and most providers with IMAP work. Gmail needs an app password. Outlook.com doesn’t work yet.</p></details>
+<details><summary>Is there an Android or Windows version?</summary><p>No. You can still use the <a href="companies/">company pages</a> and copy the letter from there.</p></details>
+</div>
+</section>
+
+{{get}}

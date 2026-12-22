@@ -1,0 +1,44 @@
+# Builds the website (`make website`) and deploys it to GitHub Pages, on pushes to main that change it.
+# Needs Settings › Pages › Source set to GitHub Actions once (README.md, "Website").
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - tools/build-website.py
+      - Sources/Directory/Resources/**
+      - Sources/Letters/**
+      - .github/workflows/website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A running one finishes, so the site is never half updated.
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: make website WEBSITE_FLAGS='--url ${{ steps.pages.outputs.base_url }}/'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .build/website
+      - id: deployment
+        uses: actions/deploy-pages@v5
