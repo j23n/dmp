@@ -71,8 +71,10 @@ struct MacQueue: View {
                         ForEach(items) { row($0) }
                         Note("Move with the arrow keys and press E, S or K. A company you leave blank gets no mail.").padding(.horizontal, 20).padding(.vertical, 14)
                     } header: {
-                        line(address: Text("Your address there")) {
+                        line {
                             Text("Company")
+                        } address: {
+                            Text("Your address there")
                         } choices: {
                             ForEach(MarkChoices.marks, id: \.self) { Text(verbatim: $0.shortTitle).lineLimit(1).frame(width: Self.choiceWidth) }
                         }
@@ -98,8 +100,10 @@ struct MacQueue: View {
     }
 
     private func row(_ item: QueueItem) -> some View {
-        line(address: Text(verbatim: model.sender(for: item)?.named ?? "")) {
-            Text(verbatim: item.companyName).type(.name).lineLimit(1)
+        line {
+            Text(verbatim: item.companyName).type(.name)
+        } address: {
+            Text(verbatim: model.sender(for: item)?.named ?? "").type(TypeStyle(13, mac: 13)).foregroundStyle(.quiet)
         } choices: {
             MarkChoices(item: item, width: Self.choiceWidth)
         }
@@ -116,10 +120,10 @@ struct MacQueue: View {
         .accessibilityAddTraits(selected == item.id ? .isSelected : [])
     }
 
-    private func line(address: Text, @ViewBuilder name: () -> some View, @ViewBuilder choices: () -> some View) -> some View {
+    private func line(@ViewBuilder name: () -> some View, @ViewBuilder address: () -> some View, @ViewBuilder choices: () -> some View) -> some View {
         HStack(spacing: 12) {
-            name().frame(maxWidth: showsAddress ? 150 : .infinity, alignment: .leading)
-            if showsAddress { address.type(TypeStyle(13, mac: 13)).foregroundStyle(.quiet).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }
+            name().lineLimit(1).frame(maxWidth: showsAddress ? 150 : .infinity, alignment: .leading)
+            if showsAddress { address().lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }
             HStack(spacing: 0) { choices() }
         }
         .padding(.leading, 24)
@@ -307,7 +311,7 @@ private struct Inspector: View {
     }
 
     private func change(_ change: (inout QueueItem) -> Void) {
-        guard var item = model.queue.first(where: { $0.id == item.id }) else { return }
+        guard var item = model.queue.first(where: { $0.id == self.item.id }) else { return }
         change(&item)
         Task { [item] in await model.update(item) }
     }

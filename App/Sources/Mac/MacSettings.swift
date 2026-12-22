@@ -1,4 +1,5 @@
 #if os(macOS)
+import Directory
 #if FEEDBACK
 import FeedbackKit
 #endif

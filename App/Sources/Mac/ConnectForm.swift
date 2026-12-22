@@ -1,4 +1,5 @@
 #if os(macOS)
+import Engine
 import Mail
 import Model
 import SwiftUI

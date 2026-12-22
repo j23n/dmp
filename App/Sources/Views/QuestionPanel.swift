@@ -2,6 +2,14 @@ import Directory
 import Model
 import SwiftUI
 
+private enum PanelSize {
+    #if os(macOS)
+    static let width: CGFloat = 440, corner: CGFloat = 12, margin: CGFloat = 24
+    #else
+    static let width: CGFloat = 460, corner: CGFloat = 26, margin: CGFloat = 20
+    #endif
+}
+
 /// What covers the screen until it's dealt with: from below on a phone, in the middle of a wide screen.
 struct Panel<Content: View>: View {
     @Environment(\.isWide) private var isWide
@@ -11,12 +19,6 @@ struct Panel<Content: View>: View {
     var close: (() -> Void)?
     @ViewBuilder let content: Content
 
-    #if os(macOS)
-    private static let width: CGFloat = 440, corner: CGFloat = 12, margin: CGFloat = 24
-    #else
-    private static let width: CGFloat = 460, corner: CGFloat = 26, margin: CGFloat = 20
-    #endif
-
     var body: some View {
         ZStack(alignment: isWide ? .center : .bottom) {
             Rectangle().fill(.ink).opacity(isWide ? 0.28 : 0.42).ignoresSafeArea().onTapGesture { close?() }.accessibilityHidden(true)
@@ -24,9 +26,9 @@ struct Panel<Content: View>: View {
                 panel
                 ScrollView { panel }
             }
-            .frame(maxWidth: isWide ? (isForm ? 620 : Self.width) : .infinity)
+            .frame(maxWidth: isWide ? (isForm ? 620 : PanelSize.width) : .infinity)
             .background {
-                UnevenRoundedRectangle(topLeadingRadius: Self.corner, bottomLeadingRadius: isWide ? Self.corner : 0, bottomTrailingRadius: isWide ? Self.corner : 0, topTrailingRadius: Self.corner)
+                UnevenRoundedRectangle(topLeadingRadius: PanelSize.corner, bottomLeadingRadius: isWide ? PanelSize.corner : 0, bottomTrailingRadius: isWide ? PanelSize.corner : 0, topTrailingRadius: PanelSize.corner)
                     .fill(.paper).shadow(color: .ink.opacity(isWide ? 0.28 : 0), radius: 25, y: 18).ignoresSafeArea(edges: isWide ? [] : .bottom)
             }
             .padding(isWide ? 20 : 0)
@@ -40,7 +42,7 @@ struct Panel<Content: View>: View {
     private var panel: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Self.margin)
+            .padding(.horizontal, PanelSize.margin)
             .padding(.vertical, 24)
     }
 }
