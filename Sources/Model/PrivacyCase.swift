@@ -8,6 +8,8 @@ public enum ReplyKind: String, Codable, CaseIterable, Sendable {
     case acknowledgement
     /// Asks for an ID copy or more details.
     case asksForIdentity
+    /// Asks to open a link, which shows that the address and the request are the person's.
+    case asksToConfirm
     /// Points to a form or a self-service page.
     case pointsToForm
     /// Announces that it needs more time.
@@ -68,6 +70,10 @@ public struct CaseMail: Codable, Identifiable, Hashable, Sendable {
     public var foundInSpam: Bool
     public var replyKind: ReplyKind?
     public var labeledBy: Labeler?
+    /// The sentence of a reply that says what the company wants, word for word.
+    public var quote: String?
+    /// The part of `quote` that matters most.
+    public var highlight: String?
     /// When the person dealt with this reply, by answering or by saying nothing is needed.
     public var handledAt: Date?
     /// Why sending failed.
@@ -87,6 +93,8 @@ public struct CaseMail: Codable, Identifiable, Hashable, Sendable {
         foundInSpam: Bool = false,
         replyKind: ReplyKind? = nil,
         labeledBy: Labeler? = nil,
+        quote: String? = nil,
+        highlight: String? = nil,
         handledAt: Date? = nil,
         failure: String? = nil
     ) {
@@ -103,6 +111,8 @@ public struct CaseMail: Codable, Identifiable, Hashable, Sendable {
         self.foundInSpam = foundInSpam
         self.replyKind = replyKind
         self.labeledBy = labeledBy
+        self.quote = quote
+        self.highlight = highlight
         self.handledAt = handledAt
         self.failure = failure
     }
@@ -112,6 +122,22 @@ public struct CaseMail: Codable, Identifiable, Hashable, Sendable {
         case .request, .reminder, .finalNotice, .answer: true
         case .reply, .bounce: false
         }
+    }
+}
+
+/// Something the person noted by hand, such as a letter or a call the mailbox doesn't show.
+public struct CaseNote: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var date: Date
+    public var text: String
+    /// Whether a photo is saved with the case (`LibraryStore.photoURL`).
+    public var hasPhoto: Bool
+
+    public init(id: UUID = UUID(), date: Date, text: String, hasPhoto: Bool = false) {
+        self.id = id
+        self.date = date
+        self.text = text
+        self.hasPhoto = hasPhoto
     }
 }
 
@@ -155,6 +181,12 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
     public var mails: [CaseMail]
     /// Months the company added to its deadline: at most two (Article 12(3) GDPR).
     public var extensionMonths: Int
+    /// More time the person gave the company, beyond what it has by law.
+    public var graceUntil: Date?
+    /// What the person noted by hand.
+    public var notes: [CaseNote]
+    /// The queue entry it came from, until the request is out: then an unsent request can go back.
+    public var queueItem: QueueItem?
     public var outcome: CaseOutcome?
     /// The last time the whole mailbox was searched for this case.
     public var lastCheckedAt: Date?
@@ -173,6 +205,9 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
         createdAt: Date,
         mails: [CaseMail] = [],
         extensionMonths: Int = 0,
+        graceUntil: Date? = nil,
+        notes: [CaseNote] = [],
+        queueItem: QueueItem? = nil,
         outcome: CaseOutcome? = nil,
         lastCheckedAt: Date? = nil,
         dismissedMessageIDs: Set<String> = []
@@ -188,6 +223,9 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.mails = mails
         self.extensionMonths = extensionMonths
+        self.graceUntil = graceUntil
+        self.notes = notes
+        self.queueItem = queueItem
         self.outcome = outcome
         self.lastCheckedAt = lastCheckedAt
         self.dismissedMessageIDs = dismissedMessageIDs
@@ -208,6 +246,17 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
 
     public func lastSent(_ kind: CaseMail.Kind) -> CaseMail? {
         mails.last { $0.kind == kind && $0.delivery == .sent }
+    }
+
+    /// Marks a reply as dealt with, and with it what the company wrote before: its latest word counts.
+    /// A mail that says none of the usual things settles only itself.
+    public mutating func settle(_ id: CaseMail.ID, at date: Date) {
+        guard let index = mails.firstIndex(where: { $0.id == id }) else { return }
+        mails[index].handledAt = date
+        guard let kind = mails[index].replyKind, kind != .other, kind != .acknowledgement else { return }
+        for earlier in mails[..<index].indices where mails[earlier].kind == .reply && !mails[earlier].needsConfirmation && mails[earlier].handledAt == nil {
+            mails[earlier].handledAt = date
+        }
     }
 
     public subscript(mail id: CaseMail.ID) -> CaseMail? {

@@ -1,28 +1,47 @@
 import SwiftUI
 
+/// The first screen: a text about someone, with the person taken out of it.
 struct WelcomeView: View {
-    @State private var isConnecting = false
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Text("Get your data out of companies you no longer use").font(.largeTitle.bold())
-                point("envelope", "The app sends requests from your own mailbox and tracks the replies until a company has settled yours.")
-                point("lock", "Your mail, your password and your cases stay on this device. There is no server in between.")
-                point("eye", "Your provider can only grant access to the whole mailbox. The app searches it for replies to your requests and reads the folder you choose, nothing else.")
-                point("hand.raised", "Nothing is sent without your approval, and the app never deletes mail.")
-                Button("Connect your mailbox") { isConnecting = true }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+        Page {
+            Card(needsYou: true) { story.type(.story).textRenderer(CoverRenderer()).accessibilityHidden(true) }.padding(.top, 20)
+        } footer: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Take it all back.").type(.welcome).accessibilityAddTraits(.isHeader)
+                Prose("The app sends erasure requests from your own mailbox and tracks the replies.")
+                Text("Your mail and password stay on this device. Nothing is sent without your approval.").type(.detail).foregroundStyle(.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                Actions { Button("Connect your mailbox") { navigator.startSetup() }.buttonStyle(.main) }
             }
-            .padding(24)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .sheet(isPresented: $isConnecting) { ConnectMailboxView() }
     }
 
-    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        Label { Text(text) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
+    private var story: Text {
+        Text("\(Text(covered: 9)), born \(Text(covered: 7)), lives at \(Text(covered: 13)). Bought running shoes in size \(Text(covered: 2)), slept in \(Text(covered: 4)) twice, stopped the gym in \(Text(covered: 4)). Still on file with companies you forgot.")
+    }
+}
+
+private struct Cover: TextAttribute {}
+
+private extension Text {
+    /// A black bar as wide as this many letters.
+    init(covered letters: Int) { self = Text(verbatim: String(repeating: "m", count: letters)).customAttribute(Cover()) }
+}
+
+/// Draws a black bar in place of the covered letters.
+private struct CoverRenderer: TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            for run in line {
+                if run[Cover.self] != nil {
+                    context.fill(Path(roundedRect: run.typographicBounds.rect.insetBy(dx: 0, dy: 1), cornerRadius: 3), with: .color(.ink))
+                } else {
+                    context.draw(run)
+                }
+            }
+        }
     }
 }

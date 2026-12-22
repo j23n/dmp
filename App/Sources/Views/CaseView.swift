@@ -2,107 +2,145 @@ import Engine
 import Model
 import SwiftUI
 
-/// One case: what to do now, and everything that happened.
+/// One case: the question it has for the person, the company's mail, and what happened so far.
 struct CaseView: View {
-    enum Sheet: Identifiable {
-        case compose(Draft)
-        case complaint
-        case mail(CaseMail)
-
-        var id: String {
-            switch self {
-            case .compose(let draft): "compose-\(draft.kind.rawValue)"
-            case .complaint: "complaint"
-            case .mail(let mail): mail.id.uuidString
-            }
-        }
-    }
-
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
+    @Environment(Navigator.self) private var navigator
+    @Environment(\.isWide) private var isWide
     let id: PrivacyCase.ID
-    @State private var sheet: Sheet?
-    @State private var isDeleting = false
 
     var body: some View {
         if let item = model.cases.first(where: { $0.id == id }) {
-            content(item)
+            let step = model.step(of: item)
+            Page(way: isWide ? nil : .to("Cases"), title: barTitle(item), refresh: { await model.check() }) {
+                if isWide {
+                    ShareLink(item: model.folder(of: item)) { IconLabel(symbol: "square.and.arrow.up") }
+                        .buttonStyle(.row).accessibilityLabel("Share this case").help("Share this case")
+                }
+                CaseMenu(item: item, step: step)
+            } content: {
+                StepCard(item: item, step: step)
+                below(step, item)
+                if item.outcome?.kind == .erased { ErasedData(item: item) }
+                HappenedCard(item: item, step: step)
+            } footer: {
+                EmptyView()
+            }
         } else {
-            ContentUnavailableView("This case is gone", systemImage: "folder")
+            Page(isWide ? nil : .to("Cases")) { QuestionCard(question: Text("This case is gone"), needsYou: false) { EmptyView() } }
         }
     }
 
-    private func content(_ item: PrivacyCase) -> some View {
-        List {
-            Section { NextStepView(item: item, step: model.step(of: item)) { sheet = $0 } }
-            Section("Mail") {
-                ForEach(item.mails) { mail in
-                    Button { sheet = .mail(mail) } label: { row(mail) }.buttonStyle(.plain)
-                }
-            }
-            Section("Request") {
-                LabeledContent("Right", value: item.right.title)
-                LabeledContent("Privacy contact", value: item.company.email)
-                LabeledContent("Reference", value: item.reference)
-                if let day = item.currentLastDay(rules: model.rules), item.isOpen {
-                    LabeledContent("Answer due", value: day.formatted(date: .long, time: .omitted))
-                }
-                if let checked = item.lastCheckedAt {
-                    LabeledContent("Mailbox checked", value: checked.formatted(.relative(presentation: .named)))
-                }
-            }
-        }
-        .navigationTitle(item.company.name)
-        .refreshable { await model.check() }
-        .toolbar {
-            ToolbarItem { CheckButton() }
-            ToolbarItem {
-                Menu("More", systemImage: "ellipsis") {
-                    if item.isOpen {
-                        Menu("Mark as") {
-                            ForEach(CaseOutcome.Kind.all(for: item.right), id: \.self) { kind in
-                                Button(kind.title) { Task { await model.perform { try await model.center.close(item.id, as: kind) } } }
-                            }
-                        }
-                    } else {
-                        Button("Reopen") { Task { await model.perform { try await model.center.reopen(item.id) } } }
-                    }
-                    Button("Complaint file") { sheet = .complaint }
-                    Divider()
-                    Button("Delete case", role: .destructive) { isDeleting = true }
-                }
-            }
-        }
-        .confirmationDialog("Delete this case?", isPresented: $isDeleting, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                Task {
-                    await model.deleteCase(item)
-                    dismiss()
-                }
-            }
-        } message: {
-            Text("The app's copies of its mails are deleted too. Your mailbox stays as it is.")
-        }
-        .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .compose(let draft): ComposeView(item: item, draft: draft)
-            case .complaint: ComplaintView(item: item)
-            case .mail(let mail): MailView(item: item, mail: mail)
-            }
+    /// The Mac names the company in the bar, and the other screens on the card.
+    private func barTitle(_ item: PrivacyCase) -> String? {
+        #if os(macOS)
+        item.company.name
+        #else
+        nil
+        #endif
+    }
+
+    /// What the question is about, right below it.
+    @ViewBuilder private func below(_ step: NextStep, _ item: PrivacyCase) -> some View {
+        switch step {
+        case .resolveSending(let id):
+            if let mail = item[mail: id], mail.delivery == .failed { refusalNotes(mail, item) }
+        case .confirmOutcome(let id) where item.right == .access:
+            AttachmentCard(item: item, mailID: id) { if let mail = item[mail: id] { TheirMail(item: item, mail: mail) } }
+        case .prepareComplaint: AuthorityCard()
+        default:
+            if let mail = step.mail(in: item) { TheirMail(item: item, mail: mail) }
         }
     }
 
-    private func row(_ mail: CaseMail) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Image(systemName: mail.symbol).foregroundStyle(.secondary).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(mail.title)
-                Text(mail.subject).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer()
-            Text(mail.delivery == .queued ? String(localized: "Waiting") : mail.date.formatted(date: .abbreviated, time: .omitted))
-                .font(.caption).foregroundStyle(.secondary)
+    @ViewBuilder private func refusalNotes(_ mail: CaseMail, _ item: PrivacyCase) -> some View {
+        if let failure = mail.failure { Note("Its answer: \(failure)") }
+        if let alias = item.senderAddress, let main = model.accounts.first(where: { $0.id == item.mailboxID })?.address {
+            Note("If you send from \(main), the letter still names \(alias). \(item.company.name) will see your main address and may ask if it’s really you.")
         }
-        .contentShape(.rect)
+    }
+}
+
+/// Everything that is seldom needed.
+private struct CaseMenu: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    let item: PrivacyCase
+    let step: NextStep
+
+    /// The latest reply, whose kind the person can change.
+    private var reply: CaseMail? { item.mails.last { $0.kind == .reply && !$0.needsConfirmation } }
+
+    var body: some View {
+        let actions = CaseActions(model: model, navigator: navigator, item: item)
+        Menu {
+            switch step {
+            case .confirmExtension(let id): Button("They need only one more month") { actions.extend(by: 1, because: id) }
+            case .confirmOutcome(let id) where item.right == .access: Button("Something is missing") { actions.write(.answer, answering: id) }
+            case .prepareComplaint: Button("Give them another week") { actions.giveMoreTime() }
+            default: EmptyView()
+            }
+            if item.isOpen {
+                Button("They answered another way") { actions.open(.markByHand(item.id)) }
+                if let reply { Button("Change how their mail is sorted") { actions.open(.label(item.id, reply.id)) } }
+            } else {
+                Button("Reopen this case") { actions.change { try await model.center.reopen(item.id) } }
+            }
+            Button("Complaint file") { actions.open(.complaint(item.id)) }
+            Divider()
+            Button("Delete this case", role: .destructive) { navigator.question = .deleteCase(item.id) }
+        } label: {
+            IconLabel(symbol: "ellipsis")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.row)
+        .menuIndicator(.hidden)
+        .accessibilityLabel("More actions")
+        .help("More actions")
+    }
+}
+
+/// What the company had about the person, under black bars.
+private struct ErasedData: View {
+    @Environment(AppModel.self) private var model
+    let item: PrivacyCase
+
+    var body: some View {
+        Block("What they had") {
+            ListCard {
+                ErasedRow(label: "Your name", text: item.requester.fullName)
+                ErasedRow(label: "Your address", text: model.address(in: item))
+                ErasedRow(label: "Your customer account", text: item.requester.customerNumber ?? "12345678")
+                if let note = item.outcome?.note, !note.isEmpty { ValueRow(label: "Your note", value: note) }
+            }
+        }
+    }
+}
+
+/// "What happened": the steps of the case, and the details a company would ask for.
+private struct HappenedCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    let item: PrivacyCase
+    let step: NextStep
+
+    var body: some View {
+        let timeline = CaseTimeline(item: item, step: step, rules: model.rules)
+        TimelineCard(
+            title: "What happened", detail: timeline.summary,
+            steps: timeline.steps(photo: { model.photoURL(of: $0, in: item) }, open: { navigator.open(.mail(item.id, $0)) }),
+            isOpen: Binding { navigator.openTimeline == item.id } set: { navigator.openTimeline = $0 ? item.id : nil }
+        ) {
+            ValueRow(label: "Your address there", value: model.address(in: item), isCompact: true)
+            ValueRow(label: "Sent to", value: item.company.email, isCompact: true)
+            ValueRow(label: "Reference", value: item.reference, isCompact: true)
+        }
+    }
+}
+
+extension AppModel {
+    /// The address the company knows the person by.
+    func address(in item: PrivacyCase) -> String {
+        item.requester.accountEmails.first ?? item.senderAddress ?? accounts.first { $0.id == item.mailboxID }?.address ?? ""
     }
 }

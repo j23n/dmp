@@ -27,6 +27,8 @@ enum ErrorText {
         case .moveUnsupported: String(localized: "This mail server can't move mail, so requests stay in the inbox.")
         case .noSuchFolder(let name): String(localized: "There is no folder named “\(name)” in the mailbox.")
         case .notEncrypted: String(localized: "The mail server doesn't offer an encrypted connection, so nothing was sent.")
+        case .untrustedCertificate: String(localized: "This device doesn’t trust the mail server’s certificate. If it’s your own server or a program on this Mac, add its certificate to the keychain and trust it there.")
+        case .encryptionFailed: String(localized: "The mail server and the app didn’t agree on encryption. SSL/TLS and STARTTLS usually have different ports.")
         }
     }
 

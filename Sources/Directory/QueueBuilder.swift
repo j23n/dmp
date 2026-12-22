@@ -46,7 +46,11 @@ public struct QueueBuilder: Sendable {
 
     /// One entry per company for a password export.
     public func items(for accounts: [PasswordExport.Account], now: Date) -> [QueueItem] {
-        accounts.map { item(forDomain: $0.domain, source: .passwordExport, accountEmails: $0.emails, now: now) }
+        accounts.map { account in
+            var item = item(forDomain: account.domain, source: .passwordExport, accountEmails: account.emails, now: now)
+            item.customerNumber = account.userName
+            return item
+        }
     }
 
     /// Adds entries to a queue. A company that is already there isn't added again, but keeps the
@@ -62,6 +66,7 @@ public struct QueueBuilder: Sendable {
             for email in item.accountEmails where !result[index].accountEmails.contains(where: { $0.caseInsensitiveCompare(email) == .orderedSame }) {
                 result[index].accountEmails.append(email)
             }
+            result[index].customerNumber = result[index].customerNumber ?? item.customerNumber
             // Filing a mail says "remove me", unless a choice is made already.
             if item.source == .filedMail, result[index].mark == .undecided { result[index].mark = item.mark }
             result[index].filedSubject = result[index].filedSubject ?? item.filedSubject

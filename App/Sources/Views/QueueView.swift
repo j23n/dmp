@@ -1,123 +1,81 @@
+import Directory
 import Model
 import SwiftUI
 
+#if os(iOS)
 /// Companies the person found but hasn't written to yet.
 struct QueueView: View {
     @Environment(AppModel.self) private var model
-    @State private var isAdding = false
-    @State private var isReviewing = false
-    @State private var edited: QueueItem?
+    @Environment(Navigator.self) private var navigator
 
-    private var ready: [QueueItem] { model.queue.filter(\.isReadyToSend) }
-    private var missingContact: [QueueItem] { model.queue.filter { $0.mark.right != nil && !$0.isReadyToSend } }
-    private var undecided: [QueueItem] { model.queue.filter { $0.mark == .undecided } }
-    private var kept: [QueueItem] { model.queue.filter { $0.mark == .keep } }
+    private var filed: [QueueItem] { model.ready.filter { $0.source == .filedMail } }
+    private var others: [QueueItem] { model.ready.filter { $0.source != .filedMail } }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if !model.unclearFiledMails.isEmpty { unclearMails }
-                section("Ready to send", ready)
-                section("Privacy contact missing", missingContact)
-                section("Your choice", undecided)
-                section("Kept", kept)
-            }
-            .overlay {
-                if model.queue.isEmpty, model.unclearFiledMails.isEmpty {
-                    ContentUnavailableView {
-                        Label("No companies yet", systemImage: "tray")
-                    } description: {
-                        Text("Add companies here, or move their mail into your watched folder.")
-                    } actions: {
-                        Button("Add companies") { isAdding = true }.buttonStyle(.borderedProminent)
+        Page(refresh: { await model.check() }) {
+            QueueActions()
+        } content: {
+            ScreenTitle("Queue")
+            QueueProblems()
+            if model.queue.isEmpty {
+                if model.unclearMails.isEmpty { EmptyQueue() }
+            } else {
+                if !filed.isEmpty {
+                    Block("From your “\(model.watchedFolder)” folder") {
+                        rows(filed)
                     }
                 }
-            }
-            .navigationTitle("Queue")
-            .refreshable { await model.check() }
-            .toolbar {
-                ToolbarItem { CheckButton() }
-                ToolbarItem { Button("Add companies", systemImage: "plus") { isAdding = true } }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Review \(ready.count)") { isReviewing = true }
-                        .disabled(ready.isEmpty)
-                        .buttonStyle(.borderedProminent)
+                if !others.isEmpty { Block("Ready to send") { rows(others) } }
+                if !model.withoutContact.isEmpty { Block("Privacy contact missing") { rows(model.withoutContact) } }
+                ListCard {
+                    if !model.undecided.isEmpty { more(Text("\(model.undecided.count) companies to decide"), kept: false) }
+                    if !model.kept.isEmpty { more(Text("\(model.kept.count) companies kept"), kept: true) }
+                    if model.undecided.isEmpty, model.kept.isEmpty { more(Text("All companies as a list"), kept: false) }
                 }
             }
-            .sheet(isPresented: $isAdding) { AddCompaniesView() }
-            .sheet(isPresented: $isReviewing) { ReviewView(ids: Set(ready.map(\.id))) }
-            .sheet(item: $edited) { QueueItemView(item: $0) }
-        }
-    }
-
-    private var unclearMails: some View {
-        Section {
-            ForEach(Array(model.unclearFiledMails.enumerated()), id: \.offset) { _, subject in
-                Text(subject.isEmpty ? String(localized: "No subject") : subject)
-            }
-            Button("Dismiss") { model.clearUnclearFiledMails() }
-        } header: {
-            Text("Filed mail without a company")
         } footer: {
-            Text("These mails come from a private address. Add the company by hand.")
+            if !model.ready.isEmpty { ReviewButton() }
         }
+        .task { await model.findContacts(for: model.withoutContact) }
     }
 
-    @ViewBuilder private func section(_ title: LocalizedStringKey, _ items: [QueueItem]) -> some View {
-        if !items.isEmpty {
-            Section(title) {
-                ForEach(items) { item in
-                    QueueRow(item: item) { edited = item }
+    private func rows(_ items: [QueueItem]) -> some View {
+        ListCard {
+            ForEach(items) { item in
+                Button { navigator.open(.company(item.id)) } label: {
+                    Row(title: Text(verbatim: item.companyName), detail: detail(of: item), opens: true, isName: true) { Chip(text: Text(verbatim: item.mark.shortTitle)) }
                 }
-                .onDelete { offsets in
-                    let ids = Set(offsets.map { items[$0].id })
-                    Task { await model.remove(ids) }
-                }
+                .buttonStyle(.row)
+                .contextMenu { Button("Remove from the queue", role: .destructive) { Task { await model.remove([item.id]) } } }
             }
         }
     }
+
+    private func detail(of item: QueueItem) -> Text {
+        if item.isReadyToSend { return Text("as \(model.sender(for: item)?.named ?? "")") }
+        return switch model.contactSearches[item.id] {
+        case nil: Text(verbatim: item.domain)
+        case .running: Text("Looking on their website")
+        case .found(let contacts): contacts.isEmpty ? Text("None found on their website") : Text("Found one. Check it first.")
+        }
+    }
+
+    private func more(_ title: Text, kept: Bool) -> some View {
+        Button { navigator.open(.sort(kept: kept)) } label: { Row(title, opens: true) }.buttonStyle(.row)
+    }
 }
 
-private struct QueueRow: View {
-    @Environment(AppModel.self) private var model
-    let item: QueueItem
-    let edit: () -> Void
+/// Checking the mailbox and adding companies.
+struct QueueActions: View {
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        HStack {
-            Button(action: edit) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(item.companyName)
-                        if item.isSensitive {
-                            Image(systemName: "exclamationmark.shield").foregroundStyle(.orange)
-                                .accessibilityLabel("Erasure can do harm here")
-                        }
-                    }
-                    Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            Picker("What you want", selection: Binding { item.mark } set: { mark in
-                var changed = item
-                changed.mark = mark
-                Task { await model.update(changed) }
-            }) {
-                ForEach(QueueItem.Mark.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .labelsHidden()
-            .fixedSize()
-        }
-        .contextMenu { Button("Remove from the queue", systemImage: "trash", role: .destructive) { Task { await model.remove([item.id]) } } }
-    }
-
-    private var detail: String {
-        if let subject = item.filedSubject, !subject.isEmpty { return String(localized: "Filed: \(subject)") }
-        return item.contactEmail ?? item.domain
+        CheckButton()
+        IconButton(title: "Add companies", symbol: "plus") { navigator.open(.addCompanies) }
     }
 }
+
+#endif
 
 /// Checks the mailbox now, and shows that a check or sending is under way.
 struct CheckButton: View {
@@ -125,10 +83,97 @@ struct CheckButton: View {
 
     var body: some View {
         if model.isChecking || model.isSending {
-            ProgressView().controlSize(.small)
+            ProgressView().controlSize(.small).tint(.ink).frame(width: Metric.target, height: Metric.target)
         } else {
-            Button("Check the mailbox", systemImage: "arrow.clockwise") { Task { await model.check() } }
-                .keyboardShortcut("r")
+            IconButton(title: "Check the mailbox now", symbol: "arrow.clockwise") { Task { await model.check() } }.keyboardShortcut("r")
+        }
+    }
+}
+
+struct ReviewButton: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    var body: some View {
+        Button("Review \(model.ready.count) requests") {
+            let ids = Set(model.ready.map(\.id))
+            Task {
+                await model.startReview(ids)
+                navigator.open(.review)
+            }
+        }
+        .buttonStyle(.main)
+        .disabled(model.ready.isEmpty)
+    }
+}
+
+struct EmptyQueue: View {
+    @Environment(Navigator.self) private var navigator
+
+    var body: some View {
+        QuestionCard(question: Text("The queue is empty"), explanation: Text("Add companies, or move one of their mails into your watched folder."), needsYou: false) {
+            Actions { Button("Add companies") { navigator.open(.addCompanies) }.buttonStyle(.main) }
+        }
+    }
+}
+
+/// Filed mails that need the person, above the queue itself.
+struct QueueProblems: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let mail = model.unclearMails.first { UnclearMailView(mail: mail).id(mail.id) }
+    }
+}
+
+/// A filed mail whose company the app can't tell.
+private struct UnclearMailView: View {
+    @Environment(AppModel.self) private var model
+    let mail: UnclearMail
+    @State private var text = ""
+    @State private var results: [DirectoryCompany] = []
+
+    private var domain: String? { DomainName.registrable(ofAddress: text) }
+    private var builder: QueueBuilder { QueueBuilder(country: model.settings.countryCode) }
+
+    var body: some View {
+        Block("The app can’t tell who this is from") {
+            Card {
+                Text(verbatim: "“\(mail.subject)”").type(.cardTitle)
+                Prose("The sender’s address doesn’t name the company, for example because a mailing service sent it.", isQuiet: true)
+                FieldBox(label: "Which company is it?") {
+                    TextField(text: $text, prompt: Text("Company or website")) { EmptyView() }.typedExactly()
+                }
+                ForEach(results.prefix(3)) { company in
+                    Button { add(builder.item(for: company, source: .filedMail, now: .now)) } label: {
+                        Row(name: company.displayName, Text(verbatim: company.domains.first ?? ""), opens: true)
+                    }
+                    .buttonStyle(.row)
+                }
+                Actions {
+                    Button("Add to the queue") {
+                        if let domain { add(builder.item(forDomain: domain, source: .filedMail, now: .now)) }
+                    }
+                    .buttonStyle(.main)
+                    .disabled(domain == nil)
+                    Button("Ignore this mail") { Task { await model.resolve(mail, as: nil) } }.buttonStyle(.text)
+                }
+            }
+            Note("The mail stays in your “\(model.watchedFolder)” folder. The app changes nothing there.")
+        }
+        .companySearch(text, country: model.settings.countryCode, results: $results)
+    }
+
+    private func add(_ item: QueueItem) { Task { await model.resolve(mail, as: item) } }
+}
+
+extension View {
+    /// Searches the directory while the person types.
+    func companySearch(_ text: String, country: String, results: Binding<[DirectoryCompany]>) -> some View {
+        task(id: text) {
+            // Typing goes on while the last search would still run.
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            results.wrappedValue = await Task.detached { CompanyDirectory.bundled.search(text, country: country) }.value
         }
     }
 }

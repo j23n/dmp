@@ -8,7 +8,7 @@ import Storage
 /// Labels a reply. In the app this is Apple's on-device model; without one the person picks the label.
 public protocol ReplyLabeler: Sendable {
     /// Nil when the model can't say.
-    func label(subject: String, text: String, right: PrivacyRight) async -> ReplyKind?
+    func read(subject: String, text: String, right: PrivacyRight) async -> ReplyReading?
 }
 
 /// A request written and shown to the person, but not approved yet.
@@ -33,8 +33,8 @@ public struct CheckReport: Hashable, Sendable {
     /// Cases that got new mail.
     public var updatedCases: Set<PrivacyCase.ID> = []
     public var newQueueItems = 0
-    /// Subjects of filed mails without a company to find.
-    public var unclearFiledMails: [String] = []
+    /// Filed mails without a company to find.
+    public var unclearFiledMails: [UnclearMail] = []
     /// What went wrong, by mailbox address.
     public var problems: [String: MailError] = [:]
 
@@ -67,6 +67,7 @@ public actor RequestCenter {
     public nonisolated let rules: DeadlineRules
 
     private var isSending = false
+    private var isStopping = false
     private var isChecking = false
 
     public init(
@@ -108,38 +109,39 @@ public actor RequestCenter {
 
     // MARK: Requests
 
+    /// The person named the company behind a filed mail, or ignores the mail.
+    public func resolve(_ mail: UnclearMail, as item: QueueItem?) async throws {
+        if var item {
+            item.mark = item.isSensitive ? .undecided : .erase
+            item.filedSubject = mail.subject
+            item.deliveredTo = mail.deliveredTo
+            item.mailboxID = mail.mailboxID
+            if let address = mail.deliveredTo { item.accountEmails = [address] }
+            try await enqueue([item])
+        }
+        try await store.save(try await store.unclearMails().filter { $0.id != mail.id })
+    }
+
     /// Writes the requests for these entries. Nothing is saved or sent.
-    public func prepare(_ ids: Set<QueueItem.ID>, mailbox: MailAccount.ID? = nil) async throws -> [PreparedRequest] {
+    public func prepare(_ ids: Set<QueueItem.ID>) async throws -> [PreparedRequest] {
         let settings = try await store.settings()
         let accounts = try await store.accounts()
-        guard let first = accounts.first else { throw RequestError.noMailbox }
-        let chosen = accounts.first { $0.id == mailbox }
+        guard !accounts.isEmpty else { throw RequestError.noMailbox }
         let name = settings.fullName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw RequestError.missingName }
 
         return try await store.queue().filter { ids.contains($0.id) }.compactMap { item in
             guard let right = item.mark.right else { return nil }
             guard let email = item.contactEmail, EmailAddress.isValid(email) else { throw RequestError.missingContact(item.companyName) }
-            // From the mailbox that got the company's mail, or else the one the company knows.
-            let found = accounts.first { $0.id == item.mailboxID }
-            let known = accounts.first { account in item.accountEmails.contains { $0.caseInsensitiveCompare(account.address) == .orderedSame } }
-            let sender = chosen ?? found ?? known ?? first
-            // An alias goes out as itself: the company knows it, and doesn't learn the real address.
-            let alias = sender.id == item.mailboxID ? item.deliveredTo.flatMap { address in
-                EmailAddress.isValid(address) && address.caseInsensitiveCompare(sender.address) != .orderedSame ? address : nil
-            } : nil
+            guard let sender = RequestSender(for: item, accounts: accounts, settings: settings) else { throw RequestError.noMailbox }
             let privacyCase = PrivacyCase(
                 reference: CaseReference.make(),
                 company: .init(name: item.companyName, domain: item.domain, email: email, directoryID: item.directoryID),
                 right: right,
                 language: item.language ?? settings.letterLanguage,
-                requester: .init(
-                    fullName: name,
-                    accountEmails: item.accountEmails.isEmpty ? [alias ?? sender.address] : item.accountEmails,
-                    customerNumber: item.customerNumber
-                ),
-                mailboxID: sender.id,
-                senderAddress: alias,
+                requester: .init(fullName: name, accountEmails: sender.listed, customerNumber: item.customerNumber),
+                mailboxID: sender.account.id,
+                senderAddress: sender.alias,
                 createdAt: now()
             )
             return PreparedRequest(id: item.id, item: item, privacyCase: privacyCase, letter: writer.request(for: privacyCase))
@@ -155,11 +157,36 @@ public actor RequestCenter {
         return request
     }
 
+    /// The same request with another address of the person. What they changed in the letter is lost.
+    public nonisolated func rewritten(_ request: PreparedRequest, naming address: String, accounts: [MailAccount], settings: AppSettings) -> PreparedRequest {
+        var request = request
+        request.item.chosenAddress = address
+        guard let sender = RequestSender(for: request.item, accounts: accounts, settings: settings) else { return request }
+        request.privacyCase.requester.accountEmails = sender.listed
+        request.privacyCase.mailboxID = sender.account.id
+        request.privacyCase.senderAddress = sender.alias
+        request.letter = writer.request(for: request.privacyCase)
+        return request
+    }
+
+    /// The same request with the person's new name. What they changed in the letter is lost.
+    public nonisolated func rewritten(_ request: PreparedRequest, signedBy name: String) -> PreparedRequest {
+        var request = request
+        request.privacyCase.requester.fullName = name
+        request.letter = writer.request(for: request.privacyCase)
+        return request
+    }
+
     /// Takes the person's approval: each request becomes a case with a mail that waits to go out. Call
     /// `sendQueued` to send them.
     public func approve(_ requests: [PreparedRequest]) async throws {
-        for request in requests {
-            try await enqueue(request.letter, kind: .request, to: request.privacyCase.company.email, in: request.privacyCase, isNew: true)
+        let approved = now()
+        for (index, request) in requests.enumerated() {
+            var privacyCase = request.privacyCase
+            // A second apart, which is as exact as the store is, so that they go out in the order the person saw.
+            privacyCase.createdAt = approved.addingTimeInterval(TimeInterval(index + 1 - requests.count))
+            privacyCase.queueItem = request.item
+            try await enqueue(request.letter, kind: .request, to: privacyCase.company.email, in: privacyCase, isNew: true)
             try await store.updateQueue { $0.removeAll { $0.id == request.id } }
         }
     }
@@ -189,16 +216,19 @@ public actor RequestCenter {
             let answered = reply?.id, date = now()
             try await store.update(item.id) { item in
                 item.mails.append(mail)
-                if let answered { item[mail: answered]?.handledAt = date }
+                if let answered { item.settle(answered, at: date) }
             }
         }
     }
 
     /// Sends every approved mail, one at a time. Returns the problems by mailbox address.
+    /// - Parameter onProgress: Called when a mail starts to go out, and when it's settled.
     @discardableResult
-    public func sendQueued() async throws -> [String: MailError] {
-        guard !isSending else { return [:] }
+    public func sendQueued(onProgress: @escaping @Sendable () async -> Void = {}) async throws -> [String: MailError] {
+        // One batch at a time. A second one waits, since the first doesn't know its mails.
+        while isSending { try await Task.sleep(for: .milliseconds(100)) }
         isSending = true
+        isStopping = false
         defer { isSending = false }
 
         var problems: [String: MailError] = [:]
@@ -210,18 +240,21 @@ public actor RequestCenter {
             var outbox: (any Outbox)?
             for (index, (caseID, mail)) in waiting.enumerated() {
                 do {
-                    if index > 0 { try await Task.sleep(for: pause) }
+                    if index > 0, !isStopping { try await Task.sleep(for: pause) }
+                    if isStopping { break }
                     if outbox == nil { outbox = try await connect(account).openOutbox() }
                     guard let outbox, let data = await store.original(of: mail.id, in: caseID) else { throw MailError.disconnected }
                     let store = store
                     try await outbox.send(data, from: mail.from, to: mail.to, date: mail.date) {
                         // Saved before the mail can have gone out: after a crash it isn't sent twice.
                         try await store.update(caseID) { $0[mail: mail.id]?.delivery = .sending }
+                        await onProgress()
                     }
                     let sentAt = now()
                     try await store.update(caseID) { item in
                         item[mail: mail.id]?.delivery = .sent
                         item[mail: mail.id]?.date = sentAt
+                        item.queueItem = nil
                     }
                 } catch MailError.refused(let reason) {
                     // The server said no to this mail. The next one may be fine.
@@ -235,10 +268,23 @@ public actor RequestCenter {
                     problems[account.address] = Self.mailError(error)
                     break
                 }
+                await onProgress()
             }
             await outbox?.close()
         }
+        if isStopping { try await returnUnsent() }
         return problems
+    }
+
+    /// Lets the mail that is on its way finish, and puts the requests after it back into the queue.
+    public func stopSending() { isStopping = isSending }
+
+    private func returnUnsent() async throws {
+        for item in try await store.cases().cases.reversed() {
+            guard let queueItem = item.queueItem, item.mails.count == 1, item.mails[0].delivery == .queued else { continue }
+            try await store.updateQueue { $0.append(queueItem) }
+            try await store.deleteCase(item.id)
+        }
     }
 
     /// What the person decided about a mail that failed or may not have gone out.
@@ -280,7 +326,10 @@ public actor RequestCenter {
                 item[mail: mailID]?.failure = nil
             }
         case .itWasSent:
-            try await store.update(caseID) { $0[mail: mailID]?.delivery = .sent }
+            try await store.update(caseID) { item in
+                item[mail: mailID]?.delivery = .sent
+                item.queueItem = nil
+            }
         case .discard:
             let item = try await store.update(caseID) { item in
                 // The reply it answered needs an answer again.
@@ -329,7 +378,7 @@ public actor RequestCenter {
         // A passed deadline leads to a reminder, so before it nothing may be overlooked.
         let isDue = open.contains { $0.nextStep(now: started, rules: rules) == .checkMailbox }
         let cursors = thorough || isDue ? [:] : account.replyCursors
-        let watches = open.compactMap(CaseWatch.init)
+        let watches = open.compactMap { CaseWatch($0, mailbox: account.address) }
         let result = try await connector.findMail(for: watches, cursors: cursors)
 
         for found in result.mails {
@@ -371,11 +420,13 @@ public actor RequestCenter {
         case .bounce(let original):
             mail.kind = .bounce
             mail.inReplyTo = original
-        case .reply where message.isAutomaticReply:
+        // A machine also sends the link that confirms an address, and that one waits for the person.
+        case .reply where message.isAutomaticReply && !message.links.contains(where: \.asksToConfirm):
             mail.replyKind = .acknowledgement
             mail.labeledBy = .rule
         case .reply: break
         }
+        if mail.kind == .reply { mail.quote = ReplyReading.opening(of: message.newText) }
         return mail
     }
 
@@ -390,10 +441,13 @@ public actor RequestCenter {
             case .company(var item):
                 if item.deliveredTo != nil { item.mailboxID = account.id }
                 items.append(item)
-            case .unclear(let subject): report.unclearFiledMails.append(subject)
+            case .unclear(let subject, let address):
+                report.unclearFiledMails.append(UnclearMail(subject: subject, deliveredTo: address, mailboxID: account.id))
             }
         }
         report.newQueueItems += try await enqueue(items)
+        let unclear = report.unclearFiledMails.filter { $0.mailboxID == account.id }
+        if !unclear.isEmpty { try await store.save(try await store.unclearMails() + unclear) }
         try await store.updateAccount(account.id) { $0.watchedCursor = filed.cursor }
     }
 
@@ -410,12 +464,16 @@ public actor RequestCenter {
         for item in cases where item.isOpen {
             for mail in item.mails where mail.kind == .reply && mail.replyKind == nil && !mail.needsConfirmation && mail.handledAt == nil {
                 guard let text = await contents(of: mail.id, in: item.id)?.newText,
-                      let kind = await labeler.label(subject: mail.subject, text: text, right: item.right) else { continue }
+                      let reading = await labeler.read(subject: mail.subject, text: text, right: item.right)?.verified(in: text) else { continue }
                 _ = try? await store.update(item.id) { item in
                     // The person may have been faster.
                     guard item[mail: mail.id]?.replyKind == nil else { return }
-                    item[mail: mail.id]?.replyKind = kind
+                    item[mail: mail.id]?.replyKind = reading.kind
                     item[mail: mail.id]?.labeledBy = .model
+                    if let quote = reading.quote {
+                        item[mail: mail.id]?.quote = quote
+                        item[mail: mail.id]?.highlight = reading.highlight
+                    }
                 }
             }
         }
@@ -468,7 +526,7 @@ public actor RequestCenter {
     /// The person says a reply needs no answer.
     public func markHandled(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID) async throws {
         let date = now()
-        try await store.update(caseID) { $0[mail: mailID]?.handledAt = date }
+        try await store.update(caseID) { $0.settle(mailID, at: date) }
     }
 
     /// The company announced that it needs one or two more months.
@@ -476,15 +534,47 @@ public actor RequestCenter {
         let date = now()
         try await store.update(caseID) { item in
             item.extensionMonths = min(max(months, 0), 2)
-            item[mail: mailID]?.handledAt = date
+            item.settle(mailID, at: date)
         }
+    }
+
+    /// Gives the company more time than it has by law, from today or from its last day.
+    public func giveMoreTime(_ caseID: PrivacyCase.ID, days: Int = 7) async throws {
+        let now = now(), rules = rules
+        try await store.update(caseID) { item in
+            let start = max(item.currentLastDay(rules: rules) ?? now, now)
+            let end = rules.calendar.date(byAdding: .day, value: days, to: rules.calendar.startOfDay(for: start)) ?? start
+            item.graceUntil = rules.nextWorkingDay(onOrAfter: end)
+        }
+    }
+
+    /// Keeps something the mailbox doesn't show, such as a letter or a call.
+    public func addNote(_ text: String, photo: Data? = nil, to caseID: PrivacyCase.ID) async throws {
+        let note = CaseNote(date: now(), text: text, hasPhoto: photo != nil)
+        if let photo { try await store.save(photo: photo, of: note.id, in: caseID) }
+        try await store.update(caseID) { $0.notes.append(note) }
+    }
+
+    /// The person has a copy of their data and wants it erased now: closes this case and puts the
+    /// company back into the queue. Returns the new entry.
+    public func eraseAfterAccess(_ caseID: PrivacyCase.ID, because mailID: CaseMail.ID? = nil) async throws -> QueueItem.ID {
+        guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
+        try await close(caseID, as: .dataReceived, because: mailID)
+        let known = item.company.directoryID.flatMap(directory.company(id:))
+        let next = QueueItem(
+            companyName: item.company.name, domain: item.company.domain, contactEmail: item.company.email, directoryID: item.company.directoryID,
+            source: .manual, accountEmails: item.requester.accountEmails, deliveredTo: item.senderAddress, mailboxID: item.mailboxID,
+            customerNumber: item.requester.customerNumber, language: item.language, mark: .erase, isSensitive: known?.isSensitive ?? false, addedAt: now()
+        )
+        try await enqueue([next])
+        return next.id
     }
 
     public func close(_ caseID: PrivacyCase.ID, as kind: CaseOutcome.Kind, note: String? = nil, because mailID: CaseMail.ID? = nil) async throws {
         let date = now()
         try await store.update(caseID) { item in
             item.outcome = CaseOutcome(kind: kind, date: date, note: note)
-            if let mailID { item[mail: mailID]?.handledAt = date }
+            if let mailID { item.settle(mailID, at: date) }
         }
     }
 
@@ -495,7 +585,8 @@ public actor RequestCenter {
     // MARK: Following up
 
     /// The letter for the case's next step, for the person to read and change.
-    public func draft(_ kind: CaseMail.Kind, for caseID: PrivacyCase.ID, answering mailID: CaseMail.ID? = nil) async throws -> Draft {
+    /// With `isBlank`, an answer has only its greeting and its closing, for the person to write their own.
+    public func draft(_ kind: CaseMail.Kind, for caseID: PrivacyCase.ID, answering mailID: CaseMail.ID? = nil, isBlank: Bool = false) async throws -> Draft {
         guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
         switch kind {
         case .reminder: return Draft(kind: kind, letter: writer.reminder(for: item, rules: rules, now: now()), recipient: item.company.email)
@@ -506,7 +597,7 @@ public actor RequestCenter {
             let address = message?.replyTo?.address ?? reply.from
             let canAnswer = EmailAddress.isValid(address) && address.range(of: "no-?_?reply|donotreply|nicht-?antworten", options: [.regularExpression, .caseInsensitive]) == nil
             return Draft(
-                kind: kind, letter: writer.answer(to: reply, kind: reply.replyKind ?? .other, in: item),
+                kind: kind, letter: writer.answer(to: reply, kind: isBlank ? .other : reply.replyKind ?? .other, in: item),
                 answers: mailID, recipient: canAnswer ? address : item.company.email
             )
         case .request, .reply, .bounce: throw RequestError.notFound

@@ -18,8 +18,22 @@ public protocol ByteStreamOpener: Sendable {
 
 public enum MailSecurity: Sendable {
     case tls
-    /// SMTP that upgrades to TLS before anything else is said.
-    case smtpStartTLS
+    /// Starts in plain text and upgrades to TLS before anything else is said.
+    case startTLS(MailService)
+}
+
+/// The two kinds of mail server.
+public enum MailService: Sendable {
+    case imap
+    case smtp
+
+    /// The usual port, which any server can differ from.
+    public func standardPort(startTLS: Bool) -> Int {
+        switch self {
+        case .imap: startTLS ? 143 : 993
+        case .smtp: startTLS ? 587 : 465
+        }
+    }
 }
 
 /// Reads lines and counted bytes from a stream.

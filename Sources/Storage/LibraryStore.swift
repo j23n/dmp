@@ -6,8 +6,10 @@ import Model
 ///     settings.json
 ///     accounts.json          the mailboxes, without passwords
 ///     queue.json             the removal queue
+///     unclear.json           filed mails whose company the person still has to name
 ///     cases/<id>/case.json
 ///     cases/<id>/mail/<mail id>.eml    each mail's complete original
+///     cases/<id>/photo/<note id>.jpg   a photo of a letter
 ///
 /// Files are replaced in one step, so a crash leaves the old version or the new one.
 public actor LibraryStore {
@@ -36,6 +38,9 @@ public actor LibraryStore {
 
     public func queue() throws -> [QueueItem] { try read("queue.json") ?? [] }
     public func save(_ queue: [QueueItem]) throws { try write(queue, "queue.json") }
+
+    public func unclearMails() throws -> [UnclearMail] { try read("unclear.json") ?? [] }
+    public func save(_ mails: [UnclearMail]) throws { try write(mails, "unclear.json") }
 
     // MARK: Cases
 
@@ -111,8 +116,20 @@ public actor LibraryStore {
         if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { try FileManager.default.removeItem(at: url) }
     }
 
+    /// Everything the app keeps about a case.
+    public nonisolated func caseURL(_ id: PrivacyCase.ID) -> URL { folder.appending(path: "cases/\(id.uuidString)", directoryHint: .isDirectory) }
+
     public nonisolated func originalURL(of mail: CaseMail.ID, in id: PrivacyCase.ID) -> URL {
         folder.appending(path: "cases/\(id.uuidString)/mail/\(mail.uuidString).eml")
+    }
+
+    public func save(photo data: Data, of note: CaseNote.ID, in id: PrivacyCase.ID) throws {
+        try FileManager.default.createDirectory(at: folder.appending(path: "\(path(id))/photo"), withIntermediateDirectories: true)
+        try data.write(to: photoURL(of: note, in: id), options: Self.writingOptions)
+    }
+
+    public nonisolated func photoURL(of note: CaseNote.ID, in id: PrivacyCase.ID) -> URL {
+        folder.appending(path: "cases/\(id.uuidString)/photo/\(note.uuidString).jpg")
     }
 
     // MARK: Files

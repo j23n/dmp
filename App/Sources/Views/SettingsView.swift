@@ -6,160 +6,144 @@ import Mail
 import Model
 import SwiftUI
 
+#if os(iOS)
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @State private var settings = AppSettings()
-    @State private var isConnecting = false
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Your full name", text: $settings.fullName).onSubmit(save)
-                    Picker("Country", selection: $settings.countryCode) {
-                        ForEach(Authority.countries, id: \.self) { code in
-                            Text(Locale.current.localizedString(forRegionCode: code) ?? code).tag(code)
-                        }
-                    }
-                    Picker("Language of letters", selection: $settings.letterLanguage) {
-                        ForEach(LetterLanguage.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                } header: {
-                    Text("You")
-                } footer: {
-                    Text("Your country decides which authority a complaint goes to. A letter uses the company's language when the directory knows it.")
-                }
-                Section("Mailboxes") {
+        Page {
+            ScreenTitle("Settings")
+            Block("Mailboxes") {
+                ListCard {
                     ForEach(model.accounts) { account in
-                        NavigationLink(account.address) { MailboxView(id: account.id) }
+                        Button { navigator.open(.mailbox(account.id)) } label: { Row(Text(verbatim: account.address), account.checked, opens: true) }
+                            .buttonStyle(.row)
                     }
-                    Button("Connect a mailbox") { isConnecting = true }
+                    Button { navigator.open(.provider) } label: { model.accounts.isEmpty ? Text("Connect a mailbox") : Text("Connect another mailbox") }
+                        .buttonStyle(.adding)
+                        .padding(.vertical, 4)
                 }
-                Section {
-                    Toggle("Sort replies on this device", isOn: $settings.labelsRepliesOnDevice).disabled(!OnDeviceLabeler.isAvailable)
-                } footer: {
-                    Text(OnDeviceLabeler.isAvailable
-                        ? "Apple's on-device model says what kind of reply a company sent. You can always change it."
-                        : "Apple Intelligence isn't available on this device, so you choose what kind of reply a company sent.")
-                }
-                Section {
-                    ShareLink("Export everything", item: AppModel.libraryFolder)
-                } footer: {
-                    Text("A folder with all cases and the original of every mail. It holds no passwords. Your data isn't synced yet, so this is also your backup.")
-                }
-                Section {
-                    if let source = URL(string: "https://www.datarequests.org/open-source") {
-                        Link("Company data from datarequests.org (CC0)", destination: source)
-                    }
-                } footer: {
-                    Text("This app helps you exercise your rights. It doesn't give legal advice.")
-                }
-                #if FEEDBACK
-                FeedbackSettingsSection(center: Feedback.center)
-                #endif
             }
-            .formStyle(.grouped)
-            .navigationTitle("Settings")
-            .sheet(isPresented: $isConnecting) { ConnectMailboxView() }
-        }
-        .onAppear { settings = model.settings }
-        .onDisappear(perform: save)
-        .onChange(of: model.settings) { _, new in settings = new }
-        .onChange(of: settings) { old, new in
-            // Pickers and toggles save at once, a name when it's finished.
-            if old.fullName == new.fullName { save() }
+            Block("You") {
+                ListCard {
+                    Button { navigator.open(.yourDetails) } label: {
+                        Row(Text("Name and default address"), Text("Aliases come from each mail or login"), opens: true)
+                    }
+                    .buttonStyle(.row)
+                    CountryRow(code: model.settings.countryCode) { code in
+                        change { ($0.countryCode, $0.authorityID) = (code, nil) }
+                    }
+                    LetterLanguageRow(language: model.settings.letterLanguage, detail: Text("Can differ per company")) { language in
+                        change { $0.letterLanguage = language }
+                    }
+                }
+            }
+            Block("Help on this device") {
+                ListCard {
+                    Toggle(isOn: Binding { model.settings.labelsRepliesOnDevice && OnDeviceLabeler.isAvailable } set: { isOn in change { $0.labelsRepliesOnDevice = isOn } }) {
+                        Row(Text("Sort replies"), OnDeviceLabeler.isAvailable
+                            ? Text("Uses Apple’s model on this device. It never writes or sends.")
+                            : Text("Needs Apple Intelligence, which isn’t available here. You sort them yourself."))
+                    }
+                    .toggleStyle(RowToggleStyle())
+                    .disabled(!OnDeviceLabeler.isAvailable)
+                    Toggle(isOn: Binding { model.settings.sendsNotifications } set: { isOn in Task { await model.setNotifications(isOn) } }) {
+                        Row(Text("Notifications"), Text("Replies and deadlines"))
+                    }
+                    .toggleStyle(RowToggleStyle())
+                }
+            }
+            Block("Your data") {
+                ListCard {
+                    ShareLink(item: AppModel.libraryFolder) { Row(Text("Export everything"), Text("All cases and mails in one folder")) }.buttonStyle(.row)
+                }
+                Note("Cases are only on this device, so an export is also your backup. It holds no passwords.")
+            }
+            #if FEEDBACK
+            Card { FeedbackSettingsSection(center: Feedback.center).type(.body) }
+            #endif
+            VStack(alignment: .leading, spacing: 8) {
+                Note("This app helps you use your rights. It doesn’t give legal advice.")
+                if let source = URL(string: "https://www.datarequests.org/open-source") {
+                    Link(destination: source) { Text("Company data from datarequests.org (CC0)").type(.note).underline() }.foregroundStyle(.quiet).padding(.horizontal, 4)
+                }
+            }
         }
     }
 
-    private func save() {
-        var new = settings
-        new.emails = model.settings.emails
-        guard new != model.settings else { return }
-        Task { await model.save(new) }
+    private func change(_ change: (inout AppSettings) -> Void) {
+        var settings = model.settings
+        change(&settings)
+        Task { [settings] in await model.save(settings) }
     }
 }
 
 /// One mailbox: the watched folder, filing, and disconnecting.
-private struct MailboxView: View {
+struct MailboxView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
+    @Environment(Navigator.self) private var navigator
     let id: MailAccount.ID
     @State private var folders: [MailFolder] = []
-    @State private var newFolder = String(localized: "Remove me")
-    @State private var isWorking = true
     @State private var failure: String?
-    @State private var isDisconnecting = false
-
-    private static let filingFolder = "Privacy requests"
 
     var body: some View {
         if let account = model.accounts.first(where: { $0.id == id }) {
-            Form {
-                Section {
-                    Picker("Watched folder", selection: Binding { account.watchedFolder } set: { folder in Task { await model.watch(folder, of: account) } }) {
-                        Text("Off").tag(String?.none)
-                        ForEach(choices(account), id: \.self) { Text($0).tag(String?.some($0)) }
+            Page(.to("Settings")) {
+                ScreenTitle(verbatim: account.address).lineLimit(1).minimumScaleFactor(0.5)
+                Block("Collect companies") {
+                    ListCard {
+                        MenuRow(title: Text("Watched folder"), value: account.watchedFolder.map(MailFolder.plainName) ?? String(localized: "Off")) {
+                            Button("Off") { Task { await model.watch(nil, of: account) } }
+                            ForEach(account.folderNames(among: folders), id: \.self) { folder in Button(folder) { Task { await model.watch(folder, of: account) } } }
+                        }
+                        if account.watchedFolder == nil {
+                            Button("Create a folder for it") { navigator.open(.watchedFolder(account.id)) }.buttonStyle(.underlined).padding(.vertical, 4)
+                        }
                     }
-                    if account.watchedFolder == nil, !isWorking {
-                        TextField("Name", text: $newFolder)
-                        Button("Create this folder and watch it") { create(account) }.disabled(newFolder.trimmingCharacters(in: .whitespaces).isEmpty)
+                    if let failure { Note(Text(verbatim: failure)) }
+                    Note("Move a company’s mail there to add it to your queue.")
+                }
+                Block("Tidy up") {
+                    ListCard {
+                        Toggle(isOn: Binding { account.filingFolder != nil } set: { isOn in
+                            Task { await model.file(into: isOn ? MailAccount.usualFilingFolder : nil, of: account) }
+                        }) {
+                            Row(Text("Move request mail out of the inbox"), Text("Into a folder called “\(MailAccount.usualFilingFolder)”"))
+                        }
+                        .toggleStyle(RowToggleStyle())
                     }
-                    if isWorking { ProgressView() }
-                    if let failure { Text(failure).foregroundStyle(.red) }
-                } footer: {
-                    Text("Move any mail from a company into this folder in your mail program. At the next check the company is in your queue. In Gmail, the folder is a label.")
+                    Note("When this is off, the app only adds what it sends to your Sent folder. It never deletes mail.")
                 }
-                Section {
-                    Toggle("File request mail", isOn: Binding { account.filingFolder != nil } set: { isOn in
-                        Task { await model.file(into: isOn ? Self.filingFolder : nil, of: account) }
-                    })
-                } footer: {
-                    Text("Moves replies to your requests out of the inbox into “\(Self.filingFolder)”, once the app has its copy. When this is off, the app changes nothing in your mailbox except adding sent requests to the Sent folder.")
+                ListCard {
+                    Button { Task { await model.check() } } label: { Row(Text("Check now"), account.checked) }.buttonStyle(.row).disabled(model.isChecking)
+                    Button { navigator.open(.signIn(provider: nil, account: account.id)) } label: {
+                        Row(Text("Password, servers and ports"), Text("When your provider changed something, or doesn’t take the password any more"), opens: true)
+                    }
+                    .buttonStyle(.row)
                 }
-                Section {
-                    Button("Disconnect", role: .destructive) { isDisconnecting = true }
-                } footer: {
-                    Text("Deletes the password from this device. Your cases stay, but the app no longer sees replies.")
-                }
+                Button("Disconnect this mailbox") { navigator.question = .disconnect(account.id) }.buttonStyle(.text)
             }
-            .formStyle(.grouped)
-            .navigationTitle(account.address)
-            .confirmationDialog("Disconnect this mailbox?", isPresented: $isDisconnecting, titleVisibility: .visible) {
-                Button("Disconnect", role: .destructive) {
-                    Task {
-                        await model.disconnect(account)
-                        dismiss()
-                    }
-                }
+            .task {
+                guard !model.isDemo else { return }
+                do { folders = try await model.folders(of: account) } catch { failure = ErrorText.describe(error) }
             }
-            .task { await load(account) }
+        } else {
+            Page(.to("Settings")) { QuestionCard(question: Text("This mailbox is disconnected"), needsYou: false) { EmptyView() } }
         }
     }
+}
+#endif
 
-    /// The folder in use stays a choice even when the list couldn't be loaded.
-    private func choices(_ account: MailAccount) -> [String] {
+extension MailAccount {
+    /// Where request mail goes when the person wants it out of the inbox.
+    static let usualFilingFolder = "Privacy requests"
+
+    var checked: Text { lastCheckedAt.map { Text("Checked \($0.sinceNow)") } ?? Text("Not checked yet") }
+
+    /// The folders to watch. The one in use stays a choice even when the list couldn't be loaded.
+    func folderNames(among folders: [MailFolder]) -> [String] {
         let names = folders.filter { $0.role == nil && !$0.isInbox }.map(\.name)
-        return names + (account.watchedFolder.map { names.contains($0) ? [] : [$0] } ?? [])
-    }
-
-    private func load(_ account: MailAccount) async {
-        isWorking = true
-        defer { isWorking = false }
-        do { folders = try await model.folders(of: account) } catch { failure = ErrorText.describe(error) }
-    }
-
-    private func create(_ account: MailAccount) {
-        let name = newFolder.trimmingCharacters(in: .whitespaces)
-        Task {
-            isWorking = true
-            failure = nil
-            do {
-                if !folders.contains(where: { $0.name == name }) { try await model.createFolder(name, in: account) }
-                await model.watch(name, of: account)
-            } catch {
-                failure = ErrorText.describe(error)
-            }
-            await load(account)
-        }
+        return names + (watchedFolder.map { names.contains($0) ? [] : [$0] } ?? [])
     }
 }

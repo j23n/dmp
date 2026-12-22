@@ -39,13 +39,14 @@ public enum NextStep: Hashable, Sendable {
 
 extension PrivacyCase {
     /// The day the company's current period ends: the deadline, or the grace period after a reminder,
-    /// a final notice or an answer, whichever is later.
+    /// a final notice or an answer, or the time the person gave it, whichever is later.
     public func currentLastDay(rules: DeadlineRules) -> Date? {
         guard let request = deliveredRequest else { return nil }
         var last = rules.lastDay(receivedAt: request.date, extensionMonths: extensionMonths)
         for kind in [CaseMail.Kind.reminder, .finalNotice, .answer] {
             if let mail = lastSent(kind) { last = max(last, rules.graceEnds(after: mail.date)) }
         }
+        if let graceUntil { last = max(last, graceUntil) }
         return last
     }
 
@@ -58,8 +59,9 @@ extension PrivacyCase {
         if mails.contains(where: { $0.isOutgoing && $0.delivery == .queued }) { return .send }
         if let unsure = mails.first(where: { $0.needsConfirmation }) { return .confirmMatch(unsure.id) }
 
-        // A reply can still arrive after a bounce, so replies come first.
-        for reply in mails where reply.kind == .reply && reply.handledAt == nil {
+        // A reply can still arrive after a bounce, so replies come first. The latest one says where things
+        // stand.
+        for reply in mails.reversed() where reply.kind == .reply && reply.handledAt == nil {
             switch reply.replyKind {
             case nil: return .labelReply(reply.id)
             case .acknowledgement: continue

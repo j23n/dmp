@@ -3,7 +3,7 @@
 An app for iPhone, iPad and Mac that gets your data out of companies you no longer use. It sends GDPR requests from your own mailbox and tracks the replies until each company has settled yours. *Deletemeplease* is a working title.
 
 - **Find companies.** Pick from a list of common services, import a password export, or move a company's mail into a watched folder in any mail program. The company is then in your queue.
-- **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it, and it goes out from the address the company knows, even if that's an alias.
+- **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it. It names the address the company knows, taken from its mail or your saved login, and goes out from it even if that's an alias. You can change the address and the language for each company.
 - **Track.** The app finds the replies in your mailbox, keeps a copy of each, and counts the deadline.
 - **Follow up.** It drafts answers to the usual replies, then a reminder, a final notice and a complaint to your data protection authority. You approve each one.
 - **It stays with you.** Your mail, your password and your cases are on your device. There is no server.
@@ -14,7 +14,7 @@ The app changes nothing in your mailbox except adding what it sent to the Sent f
 
 Not built yet:
 
-- Sign-in with Google or Microsoft. Gmail works with an app password. Outlook.com doesn't work at all, because it takes no passwords.
+- Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
 - iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
 - Public holidays in deadlines, a final app icon, and payment.
 

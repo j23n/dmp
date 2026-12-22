@@ -42,9 +42,9 @@ struct WholeFlowTests {
         return client
     }
 
-    func put(_ raw: String, in folder: String) async throws {
+    func put(_ raw: String, in folder: String, flags: String = "()") async throws {
         let client = try await mailbox()
-        try await client.append(Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8), to: folder, date: .now, flags: "()")
+        try await client.append(Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8), to: folder, date: .now, flags: flags)
         await client.signOut()
     }
 
@@ -99,6 +99,10 @@ struct WholeFlowTests {
         try await put("\(sender)Message-ID: <d-\(id)>\nList-Unsubscribe: <x>\nSubject: Offers\n\nBuy.", in: "INBOX")
         try await put("From: bob@friends.test.org\nMessage-ID: <e-\(id)>\nSubject: Lunch\n\nToday?", in: "INBOX")
 
+        // Written by the person in a mail program: sent, and still a draft.
+        try await put("From: \(Self.address)\nMessage-ID: <f-\(id)>\nIn-Reply-To: <\(id)>\nSubject: Re: Request\n\nI already did.", in: "INBOX")
+        try await put("\(sender)Message-ID: <g-\(id)>\nIn-Reply-To: <\(id)>\nSubject: Re: Request\n\nWe need", in: "INBOX", flags: "(\\Draft)")
+
         #expect(try await center.check().updatedCases == [item.id])
         let found = try #require(try await store.privacyCase(item.id))
         #expect(Set(found.mails.map(\.messageID)) == [id, "a-\(id)", "b-\(id)", "c-\(id)"])
@@ -140,10 +144,25 @@ struct WholeFlowTests {
         #expect(try await store.cases().cases.first { $0.company.domain == domain }?.mails[0].delivery == .sending)
     }
 
+    /// Some servers put a copy of what they send into the Sent folder themselves.
+    @Test func keepsOneCopyInTheSentFolder() async throws {
+        let id = OutgoingMail.newMessageID(for: Self.address)
+        try await put("From: \(Self.address)\nMessage-ID: <\(id)>\nSubject: Filed by the server\n\nHi", in: "Sent")
+        let mail = OutgoingMail(from: .init(address: Self.address), to: "privacy@example.org", subject: "Filed by the server", body: "Hi", messageID: id, date: .now)
+        let outbox = try await connector.openOutbox()
+        try await outbox.send(try mail.data(), from: Self.address, to: "privacy@example.org", date: .now) {}
+        await outbox.close()
+
+        let client = try await mailbox()
+        _ = try await client.examine("Sent")
+        #expect(try await client.search(.header("Message-ID", id)).count == 1)
+        await client.signOut()
+    }
+
     @Test func theWatchedFolderFillsTheQueue() async throws {
         let folder = "Löschen \(UUID().uuidString.prefix(6))"
         let center = center
-        try await connector.createFolder(folder)
+        #expect(try await connector.folder(named: folder) == folder)
         try await store.updateAccount(account.id) { $0.watchedFolder = folder }
         #expect(try await center.check().newQueueItems == 0)
 
@@ -151,7 +170,8 @@ struct WholeFlowTests {
         try await put("From: Ada <\(Self.address)>\nTo: \(Self.address)\nMessage-ID: <\(UUID())@x>\nSubject: Fwd: Hi\n\n--- Forwarded ---\nFrom: Netflix <info@netflix.com>\n\nHi", in: folder)
         try await put("From: bob@gmail.com\nMessage-ID: <\(UUID())@x>\nSubject: Lunch\n\nHi", in: folder)
         let report = try await center.check()
-        #expect(report.newQueueItems == 2 && report.unclearFiledMails == ["Lunch"])
+        #expect(report.newQueueItems == 2 && report.unclearFiledMails.map(\.subject) == ["Lunch"])
+        #expect(try await store.unclearMails() == report.unclearFiledMails)
         #expect(Set(try await store.queue().compactMap(\.directoryID)) == ["spotify", "netflix"])
         #expect(try await store.queue().allSatisfy { $0.mark == .erase })
         #expect(try await store.queue().first { $0.directoryID == "spotify" }?.mailboxID == account.id)

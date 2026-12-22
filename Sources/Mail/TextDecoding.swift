@@ -179,6 +179,16 @@ enum HTMLText {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The addresses links lead to, with what they show when that isn't an address.
+    static func links(in html: String) -> [(address: String, label: String?)] {
+        let link = #/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>(.*?)</a\s*>/#.ignoresCase().dotMatchesNewlines()
+        return html.matches(of: link).map { match in
+            let label = plain(String(match.output.3)).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            let address = entities(in: String(match.output.1 ?? match.output.2 ?? "")).trimmingCharacters(in: .whitespacesAndNewlines)
+            return (address, label.isEmpty || label.contains("://") ? nil : label)
+        }
+    }
+
     private static let named: [String: String] = [
         "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ", "auml": "ä", "ouml": "ö", "uuml": "ü",
         "Auml": "Ä", "Ouml": "Ö", "Uuml": "Ü", "szlig": "ß", "eacute": "é", "egrave": "è", "agrave": "à", "ccedil": "ç",

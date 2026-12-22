@@ -24,8 +24,8 @@ public struct IMAPConnector: MailConnector {
         try await withClient { try await $0.folders() }
     }
 
-    public func createFolder(_ name: String) async throws {
-        try await withClient { try await $0.createFolder(name) }
+    public func folder(named name: String) async throws -> String {
+        try await withClient { try await $0.folder(named: name) }
     }
 
     // MARK: Finding mail
@@ -98,7 +98,8 @@ public struct IMAPConnector: MailConnector {
         }
         // Servers compare days in their own time zone, so the search starts a day early.
         let since = (watches.map(\.since).min() ?? .distantPast).addingTimeInterval(-86400)
-        var all: [SearchCriteria] = [.since(since), .any(alternatives)]
+        // A folder with all mail also holds drafts.
+        var all: [SearchCriteria] = [.since(since), .notDraft, .any(alternatives)]
         if let number { all.insert(.numbered(from: number), at: 0) }
         return .and(all)
     }
@@ -125,8 +126,7 @@ public struct IMAPConnector: MailConnector {
 
     public func file(messageIDs: Set<String>, into folder: String) async throws {
         try await withClient { client in
-            if try await !client.folders().contains(where: { $0.name == folder }) { try await client.createFolder(folder) }
-            try await client.move(messageIDs: messageIDs, from: "INBOX", to: folder)
+            try await client.move(messageIDs: messageIDs, from: "INBOX", to: try await client.folder(named: folder))
         }
     }
 
@@ -157,10 +157,11 @@ public struct IMAPConnector: MailConnector {
     }
 
     private func client(username: String) async throws -> IMAPClient {
-        let stream = try await opener.open(host: account.incoming.host, port: account.incoming.port, security: .tls)
+        let server = account.incoming
+        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .startTLS(.imap))
         let client = IMAPClient(stream: stream)
         do {
-            try await client.signIn(username: username, password: password)
+            try await client.signIn(username: username, password: password, expectsGreeting: server.security == .tls)
         } catch {
             await stream.close()
             throw error
@@ -170,7 +171,7 @@ public struct IMAPConnector: MailConnector {
 
     public func openOutbox() async throws -> any Outbox {
         let server = account.outgoing
-        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .smtpStartTLS)
+        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .startTLS(.smtp))
         let client = SMTPClient(stream: stream)
         do {
             try await client.signIn(username: server.username, password: password, expectsGreeting: server.security == .tls)
@@ -199,7 +200,11 @@ struct SMTPOutbox: Outbox {
         // own.
         guard let imap = try? await connector.signedInClient() else { return }
         if let folders = try? await imap.folders(), let sent = folders.first(where: { $0.role == .sent }) ?? folders.first(where: Self.looksLikeSent) {
-            try? await imap.append(message, to: sent.name, date: date)
+            // Some servers have filed it themselves by now.
+            let id = MIMEMessage(message).messageID
+            _ = try? await imap.examine(sent.name)
+            let filed = if let id { (try? await imap.search(.header("Message-ID", id))) ?? [] } else { [UInt32]() }
+            if filed.isEmpty { try? await imap.append(message, to: sent.name, date: date) }
         }
         await imap.signOut()
     }
