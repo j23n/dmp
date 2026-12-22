@@ -4,3 +4,5 @@ Deletemeplease.xcodeproj/
 Signing.xcconfig
 .DS_Store
 __pycache__/
+*.log
+screenshots.zip
