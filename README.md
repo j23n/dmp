@@ -31,6 +31,23 @@ To run it on your own devices, set your team first with `make signing TEAM=ABCDE
 
 [CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
 
+## Website
+
+`make website` builds the site into `.build/website`, with a page for each company. To look at it:
+
+```sh
+make website
+python3 -m http.server -d .build/website
+```
+
+A push to `main` that changes the site deploys it to GitHub Pages (`.github/workflows/website.yml`). That needs *Settings › Pages › Source* set to *GitHub Actions* once.
+
+[website/settings.json](website/settings.json) turns parts of the site on:
+
+- `testflight`: the public TestFlight link, `https://testflight.apple.com/join/…`.
+- `waitlist`: the form that collects addresses, since GitHub Pages can't store any. `action` is the address the form posts to, `field` the name of its email field (Keila's is `contact[email]`), `service` the service's name, and `privacy` its privacy policy. The service has to send a confirmation mail. The site says that you delete an address when its owner leaves the list, and all of them once the app is out.
+- `imprint`: your name, the lines of your postal address, and an email address. They are public, here and on the site.
+
 ## Company data
 
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
