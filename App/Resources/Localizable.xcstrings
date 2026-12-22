@@ -1,0 +1,2506 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ has no privacy contact yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ fehlt noch der Datenschutzkontakt."
+          }
+        }
+      }
+    },
+    "%@ is out of time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Frist für %@ ist abgelaufen"
+          }
+        }
+      }
+    },
+    "%@ only allows its own sign-in page, which the app doesn't support yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ erlaubt nur die eigene Anmeldeseite. Die unterstützt die App noch nicht."
+          }
+        }
+      }
+    },
+    "%@ wants a password made for this app, not your normal one. You create it in your account's security settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verlangt ein eigenes Passwort für diese App, nicht dein normales. Du erstellst es in den Sicherheitseinstellungen deines Kontos."
+          }
+        }
+      }
+    },
+    "%lld cases could not be read.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Fall konnte nicht gelesen werden."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Fälle konnten nicht gelesen werden."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld case could not be read."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cases could not be read."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days left to answer": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch %lld Tag für die Antwort"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch %lld Tage für die Antwort"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day left to answer"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days left to answer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 more month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Monat mehr"
+          }
+        }
+      }
+    },
+    "2 more months": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Monate mehr"
+          }
+        }
+      }
+    },
+    "A PDF with a letter, the course of events and every mail of this case. Read it before you file it with the authority. The app doesn't send it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein PDF mit Anschreiben, Verlauf und allen Mails dieses Falls. Lies es, bevor du es bei der Behörde einreichst. Die App verschickt es nicht."
+          }
+        }
+      }
+    },
+    "A case starts when you send a request from the queue.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Fall beginnt, wenn du eine Anfrage aus der Liste sendest."
+          }
+        }
+      }
+    },
+    "A company can add up to two months when a request is complex. It has to give you the reason.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei komplexen Anfragen kann eine Firma die Frist um bis zu zwei Monate verlängern. Sie muss dir den Grund nennen."
+          }
+        }
+      }
+    },
+    "A folder with all cases and the original of every mail. It holds no passwords. Your data isn't synced yet, so this is also your backup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ordner mit allen Fällen und dem Original jeder Mail. Passwörter sind nicht enthalten. Deine Daten werden noch nicht synchronisiert, das ist also auch deine Sicherung."
+          }
+        }
+      }
+    },
+    "Accept the refusal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablehnung akzeptieren"
+          }
+        }
+      }
+    },
+    "Access (Article 15)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auskunft (Artikel 15)"
+          }
+        }
+      }
+    },
+    "Add %@ by hand": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ von Hand hinzufügen"
+          }
+        }
+      }
+    },
+    "Add %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hinzufügen"
+          }
+        }
+      }
+    },
+    "Add companies": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmen hinzufügen"
+          }
+        }
+      }
+    },
+    "Add companies here, or move their mail into your watched folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge hier Firmen hinzu oder verschiebe ihre Mails in deinen überwachten Ordner."
+          }
+        }
+      }
+    },
+    "Addresses you used there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adressen, die du dort benutzt hast"
+          }
+        }
+      }
+    },
+    "Answer due": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort fällig"
+          }
+        }
+      }
+    },
+    "App password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Passwort"
+          }
+        }
+      }
+    },
+    "Apple Intelligence isn't available on this device, so you choose what kind of reply a company sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence ist auf diesem Gerät nicht verfügbar. Du wählst selbst, welche Art von Antwort eine Firma geschickt hat."
+          }
+        }
+      }
+    },
+    "Apple's on-device model says what kind of reply a company sent. You can always change it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apples Modell auf dem Gerät erkennt, welche Art von Antwort eine Firma geschickt hat. Du kannst das immer ändern."
+          }
+        }
+      }
+    },
+    "As in the settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in den Einstellungen"
+          }
+        }
+      }
+    },
+    "Ask for the reason": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Grund fragen"
+          }
+        }
+      }
+    },
+    "Asks for ID or details": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlangt Ausweis oder Angaben"
+          }
+        }
+      }
+    },
+    "Authority": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behörde"
+          }
+        }
+      }
+    },
+    "Automatic acknowledgement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische Eingangsbestätigung"
+          }
+        }
+      }
+    },
+    "Before you send a reminder, the app makes sure there is no reply.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bevor du eine Erinnerung sendest, sieht die App nach, ob wirklich keine Antwort da ist."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Cases": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fälle"
+          }
+        }
+      }
+    },
+    "Check the address: a company doesn't have to act on a request sent to a wrong one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die Adresse: Auf eine Anfrage an eine falsche Adresse muss eine Firma nicht reagieren."
+          }
+        }
+      }
+    },
+    "Check the mailbox": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postfach prüfen"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswählen"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        }
+      }
+    },
+    "Closed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossen"
+          }
+        }
+      }
+    },
+    "Closed on %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossen am %@."
+          }
+        }
+      }
+    },
+    "Common services": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekannte Dienste"
+          }
+        }
+      }
+    },
+    "Companies need it to find your data. It goes into every request.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmen brauchen ihn, um deine Daten zu finden. Er steht in jeder Anfrage."
+          }
+        }
+      }
+    },
+    "Company": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma"
+          }
+        }
+      }
+    },
+    "Company data from datarequests.org (CC0)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmendaten von datenanfragen.de (CC0)"
+          }
+        }
+      }
+    },
+    "Company or website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma oder Website"
+          }
+        }
+      }
+    },
+    "Complaint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschwerde"
+          }
+        }
+      }
+    },
+    "Complaint file": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschwerdeunterlagen"
+          }
+        }
+      }
+    },
+    "Complaint filed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschwerde eingereicht"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden"
+          }
+        }
+      }
+    },
+    "Connect a mailbox": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postfach verbinden"
+          }
+        }
+      }
+    },
+    "Connect a mailbox first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde zuerst ein Postfach."
+          }
+        }
+      }
+    },
+    "Connect your mailbox": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postfach verbinden"
+          }
+        }
+      }
+    },
+    "Country": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land"
+          }
+        }
+      }
+    },
+    "Create an app password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Passwort erstellen"
+          }
+        }
+      }
+    },
+    "Create this folder and watch it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Ordner anlegen und überwachen"
+          }
+        }
+      }
+    },
+    "Customer number, if you have one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kundennummer, falls vorhanden"
+          }
+        }
+      }
+    },
+    "Data erased": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten gelöscht"
+          }
+        }
+      }
+    },
+    "Data received": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten erhalten"
+          }
+        }
+      }
+    },
+    "Deadline passed, checking the mailbox": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frist abgelaufen, Postfach wird geprüft"
+          }
+        }
+      }
+    },
+    "Decide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entscheiden"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        }
+      }
+    },
+    "Delete case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall löschen"
+          }
+        }
+      }
+    },
+    "Delete this case?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Fall löschen?"
+          }
+        }
+      }
+    },
+    "Deletes the password from this device. Your cases stay, but the app no longer sees replies.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht das Passwort von diesem Gerät. Deine Fälle bleiben, aber die App sieht keine Antworten mehr."
+          }
+        }
+      }
+    },
+    "Delivery failed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustellung fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Discard it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen"
+          }
+        }
+      }
+    },
+    "Disconnect this mailbox?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Postfach trennen?"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        }
+      }
+    },
+    "Does this mail belong here?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört diese Mail hierher?"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Englisch"
+          }
+        }
+      }
+    },
+    "Enter your name in the settings first. Companies need it to find your data.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage zuerst in den Einstellungen deinen Namen ein. Firmen brauchen ihn, um deine Daten zu finden."
+          }
+        }
+      }
+    },
+    "Erase my data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten löschen"
+          }
+        }
+      }
+    },
+    "Erase my data: %@. A company can't undo this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten löschen: %@. Eine Firma kann das nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "Erasure (Article 17)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschung (Artikel 17)"
+          }
+        }
+      }
+    },
+    "Erasure can do harm here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Löschung kann hier schaden"
+          }
+        }
+      }
+    },
+    "Erasure can do harm here, for example to a running contract, a bank account or your mail. It can't be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Löschung kann hier schaden, zum Beispiel bei einem laufenden Vertrag, einem Bankkonto oder deinen E-Mails. Sie lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "Erasure can do harm here. Make sure no contract, money or mail depends on this account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Löschung kann hier schaden. Stell sicher, dass kein Vertrag, kein Geld und keine E-Mails an diesem Konto hängen."
+          }
+        }
+      }
+    },
+    "Export everything": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles exportieren"
+          }
+        }
+      }
+    },
+    "Export your logins as a CSV file from your password manager or browser. The app keeps the websites and your mail addresses, and skips passwords and notes. Delete the file afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportiere deine Zugänge als CSV-Datei aus deinem Passwortmanager oder Browser. Die App behält die Websites und deine E-Mail-Adressen und überspringt Passwörter und Notizen. Lösche die Datei danach."
+          }
+        }
+      }
+    },
+    "File request mail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfrage-Mails ablegen"
+          }
+        }
+      }
+    },
+    "Filed mail without a company": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelegte Mails ohne Firma"
+          }
+        }
+      }
+    },
+    "Filed: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelegt: %@"
+          }
+        }
+      }
+    },
+    "Find it on the company's website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Website der Firma suchen"
+          }
+        }
+      }
+    },
+    "Found %lld websites and added %lld.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Websites gefunden, %2$lld hinzugefügt."
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von"
+          }
+        }
+      }
+    },
+    "From %@ to %@\n%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von %1$@ an %2$@\n%3$@"
+          }
+        }
+      }
+    },
+    "German": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deutsch"
+          }
+        }
+      }
+    },
+    "Germany has one authority per state. Choose the one where you live.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Deutschland hat jedes Bundesland eine eigene Behörde. Wähle die an deinem Wohnort."
+          }
+        }
+      }
+    },
+    "Get your data out of companies you no longer use": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hol deine Daten aus Firmen, die du nicht mehr nutzt"
+          }
+        }
+      }
+    },
+    "How the company finds you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie die Firma dich findet"
+          }
+        }
+      }
+    },
+    "I filed the complaint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe die Beschwerde eingereicht"
+          }
+        }
+      }
+    },
+    "I have my data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe meine Daten"
+          }
+        }
+      }
+    },
+    "IMAP server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IMAP-Server"
+          }
+        }
+      }
+    },
+    "Import a password export": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort-Export importieren"
+          }
+        }
+      }
+    },
+    "It belongs here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört hierher"
+          }
+        }
+      }
+    },
+    "It goes out as soon as there is a connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie geht raus, sobald eine Verbindung besteht."
+          }
+        }
+      }
+    },
+    "It says something else": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es steht etwas anderes drin"
+          }
+        }
+      }
+    },
+    "It was sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie wurde gesendet"
+          }
+        }
+      }
+    },
+    "It's done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist erledigt"
+          }
+        }
+      }
+    },
+    "Keep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        }
+      }
+    },
+    "Kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        }
+      }
+    },
+    "Language of letters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache der Briefe"
+          }
+        }
+      }
+    },
+    "Language of the letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache des Briefs"
+          }
+        }
+      }
+    },
+    "Last day to answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Tag für die Antwort"
+          }
+        }
+      }
+    },
+    "Letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brief"
+          }
+        }
+      }
+    },
+    "Mail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mails"
+          }
+        }
+      }
+    },
+    "Mail address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail-Adresse"
+          }
+        }
+      }
+    },
+    "Mail to %@ came back. Look for the right address in the company's privacy notice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mail an %@ kam zurück. Such die richtige Adresse in der Datenschutzerklärung der Firma."
+          }
+        }
+      }
+    },
+    "Mailbox checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postfach geprüft"
+          }
+        }
+      }
+    },
+    "Mailboxes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postfächer"
+          }
+        }
+      }
+    },
+    "Mark as": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markieren als"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      }
+    },
+    "Move any mail from a company into this folder in your mail program. At the next check the company is in your queue. In Gmail, the folder is a label.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschiebe in deinem Mailprogramm eine beliebige Mail einer Firma in diesen Ordner. Bei der nächsten Prüfung steht die Firma in deiner Liste. In Gmail ist der Ordner ein Label."
+          }
+        }
+      }
+    },
+    "Moves replies to your requests out of the inbox into “%@”, once the app has its copy. When this is off, the app changes nothing in your mailbox except adding sent requests to the Sent folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschiebt Antworten auf deine Anfragen aus dem Posteingang nach „%@“, sobald die App ihre Kopie hat. Ist das aus, ändert die App nichts in deinem Postfach, außer gesendete Anfragen im Gesendet-Ordner abzulegen."
+          }
+        }
+      }
+    },
+    "My data is erased": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten sind gelöscht"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Needs more time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht mehr Zeit"
+          }
+        }
+      }
+    },
+    "Needs you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist dran"
+          }
+        }
+      }
+    },
+    "New mail in this case just arrived, so nothing was sent. Read it first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Fall ist gerade eine neue Mail eingetroffen. Deshalb wurde nichts gesendet. Lies sie zuerst."
+          }
+        }
+      }
+    },
+    "New mail in your case with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Mail in deinem Fall mit %@"
+          }
+        }
+      }
+    },
+    "New reply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Antwort"
+          }
+        }
+      }
+    },
+    "No address found on %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Adresse auf %@ gefunden."
+          }
+        }
+      }
+    },
+    "No answer needed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort nötig"
+          }
+        }
+      }
+    },
+    "No cases yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Fälle"
+          }
+        }
+      }
+    },
+    "No companies yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Firmen"
+          }
+        }
+      }
+    },
+    "No connection to the mail server: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum Mailserver: %@"
+          }
+        }
+      }
+    },
+    "No subject": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Betreff"
+          }
+        }
+      }
+    },
+    "Not this time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesmal nicht"
+          }
+        }
+      }
+    },
+    "Nothing is sent without your approval, and the app never deletes mail.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne deine Zustimmung wird nichts gesendet, und die App löscht nie Mails."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        }
+      }
+    },
+    "Only takes requests through a form": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimmt Anfragen nur über ein Formular an"
+          }
+        }
+      }
+    },
+    "Open its website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website öffnen"
+          }
+        }
+      }
+    },
+    "Overdue: complain to the authority": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig: bei der Behörde beschweren"
+          }
+        }
+      }
+    },
+    "Overdue: send a final notice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig: letzte Aufforderung senden"
+          }
+        }
+      }
+    },
+    "Overdue: send a reminder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig: Erinnerung senden"
+          }
+        }
+      }
+    },
+    "Page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
+    "Points to a form": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verweist auf ein Formular"
+          }
+        }
+      }
+    },
+    "Prepare the complaint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschwerde vorbereiten"
+          }
+        }
+      }
+    },
+    "Privacy contact": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzkontakt"
+          }
+        }
+      }
+    },
+    "Privacy contact missing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzkontakt fehlt"
+          }
+        }
+      }
+    },
+    "Queue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
+          }
+        }
+      }
+    },
+    "Read the mail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mail lesen"
+          }
+        }
+      }
+    },
+    "Read the reply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort lesen"
+          }
+        }
+      }
+    },
+    "Read the reply and decide whether it needs an answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lies die Antwort und entscheide, ob du reagieren musst."
+          }
+        }
+      }
+    },
+    "Ready to send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit zum Senden"
+          }
+        }
+      }
+    },
+    "Reference": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeichen"
+          }
+        }
+      }
+    },
+    "Refusal accepted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablehnung akzeptiert"
+          }
+        }
+      }
+    },
+    "Refuses, or erases only part": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehnt ab oder löscht nur teilweise"
+          }
+        }
+      }
+    },
+    "Remove from the queue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus der Liste entfernen"
+          }
+        }
+      }
+    },
+    "Remove me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten löschen"
+          }
+        }
+      }
+    },
+    "Reopen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder öffnen"
+          }
+        }
+      }
+    },
+    "Reply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort"
+          }
+        }
+      }
+    },
+    "Request": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfrage"
+          }
+        }
+      }
+    },
+    "Review": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen"
+          }
+        }
+      }
+    },
+    "Review %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld prüfen"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recht"
+          }
+        }
+      }
+    },
+    "SMTP encryption": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMTP-Verschlüsselung"
+          }
+        }
+      }
+    },
+    "SMTP server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMTP-Server"
+          }
+        }
+      }
+    },
+    "STARTTLS, port 587": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STARTTLS, Port 587"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "See my data first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst meine Daten ansehen"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden"
+          }
+        }
+      }
+    },
+    "Send %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld senden"
+          }
+        }
+      }
+    },
+    "Send %lld requests": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Anfrage senden"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Anfragen senden"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Send %lld request"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Send %lld requests"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Send it again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal senden"
+          }
+        }
+      }
+    },
+    "Send it there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dorthin senden"
+          }
+        }
+      }
+    },
+    "Send me my data: %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mir meine Daten schicken: %@."
+          }
+        }
+      }
+    },
+    "Send now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt senden"
+          }
+        }
+      }
+    },
+    "Send these requests?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfragen senden?"
+          }
+        }
+      }
+    },
+    "Sending needs a look": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Versand braucht einen Blick"
+          }
+        }
+      }
+    },
+    "Separate several addresses with commas. Without one, the request names the address it's sent from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenne mehrere Adressen mit Kommas. Ohne Angabe nennt die Anfrage die Adresse, von der sie kommt."
+          }
+        }
+      }
+    },
+    "Servers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Share the complaint file": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschwerdeunterlagen teilen"
+          }
+        }
+      }
+    },
+    "Share the original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original teilen"
+          }
+        }
+      }
+    },
+    "Something else": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas anderes"
+          }
+        }
+      }
+    },
+    "Sort replies on this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten auf diesem Gerät einordnen"
+          }
+        }
+      }
+    },
+    "Sorted by the on-device model. Check that it's right.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Modell auf dem Gerät eingeordnet. Prüfe, ob es stimmt."
+          }
+        }
+      }
+    },
+    "Subject": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betreff"
+          }
+        }
+      }
+    },
+    "Switch on IMAP in %@'s mail settings first. With two-factor sign-in you also need an app password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte zuerst IMAP in den E-Mail-Einstellungen von %@ ein. Mit Zwei-Faktor-Anmeldung brauchst du außerdem ein App-Passwort."
+          }
+        }
+      }
+    },
+    "TLS, port 465": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS, Port 465"
+          }
+        }
+      }
+    },
+    "That didn't work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat nicht geklappt"
+          }
+        }
+      }
+    },
+    "The address didn't work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse hat nicht funktioniert"
+          }
+        }
+      }
+    },
+    "The app can't open its files": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App kann ihre Dateien nicht öffnen"
+          }
+        }
+      }
+    },
+    "The app sends requests from your own mailbox and tracks the replies until a company has settled yours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App sendet Anfragen aus deinem eigenen Postfach und verfolgt die Antworten, bis eine Firma deine erledigt hat."
+          }
+        }
+      }
+    },
+    "The app's copies of its mails are deleted too. Your mailbox stays as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch die Kopien der Mails in der App werden gelöscht. Dein Postfach bleibt, wie es ist."
+          }
+        }
+      }
+    },
+    "The app's copy of this mail is missing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopie dieser Mail in der App fehlt."
+          }
+        }
+      }
+    },
+    "The company didn't react to your reminder either.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch auf deine Erinnerung hat die Firma nicht reagiert."
+          }
+        }
+      }
+    },
+    "The company has to give reasons. The draft asks for them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Firma muss Gründe nennen. Der Entwurf fragt danach."
+          }
+        }
+      }
+    },
+    "The company has until %@. The app watches for its reply and tells you when time is up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Firma hat bis zum %@ Zeit. Die App achtet auf die Antwort und meldet sich, wenn die Frist abläuft."
+          }
+        }
+      }
+    },
+    "The company is out of time, and your request is not settled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Frist der Firma ist vorbei, und deine Anfrage ist nicht erledigt."
+          }
+        }
+      }
+    },
+    "The company needs more time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Firma braucht mehr Zeit"
+          }
+        }
+      }
+    },
+    "The company says it's done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Firma sagt, es ist erledigt"
+          }
+        }
+      }
+    },
+    "The company's own form": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formular der Firma"
+          }
+        }
+      }
+    },
+    "The connection broke while the mail was on its way, so it may have gone out. Look into your Sent folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung brach ab, während die Mail unterwegs war. Vielleicht ist sie angekommen. Sieh in deinem Gesendet-Ordner nach."
+          }
+        }
+      }
+    },
+    "The deadline for your request has passed. Open the app to check for a reply and send a reminder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Frist für deine Anfrage ist vorbei. Öffne die App, um nach einer Antwort zu sehen und eine Erinnerung zu senden."
+          }
+        }
+      }
+    },
+    "The mail server answered in a way the app doesn't understand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat eine Antwort geschickt, die die App nicht versteht."
+          }
+        }
+      }
+    },
+    "The mail server closed the connection. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat die Verbindung beendet. Versuche es gleich noch einmal."
+          }
+        }
+      }
+    },
+    "The mail server didn't answer in time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat nicht rechtzeitig geantwortet."
+          }
+        }
+      }
+    },
+    "The mail server doesn't offer an encrypted connection, so nothing was sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver bietet keine verschlüsselte Verbindung an. Es wurde nichts gesendet."
+          }
+        }
+      }
+    },
+    "The mail server refused it: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat sie abgelehnt: %@"
+          }
+        }
+      }
+    },
+    "The mail server refused the sign-in. Check the address and the password. Many providers want an app password or have IMAP switched off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat die Anmeldung abgelehnt. Prüfe Adresse und Passwort. Viele Anbieter verlangen ein App-Passwort oder haben IMAP ausgeschaltet."
+          }
+        }
+      }
+    },
+    "The mail server refused: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mailserver hat abgelehnt: %@"
+          }
+        }
+      }
+    },
+    "The password for %@ is missing on this device. Connect the mailbox again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort für %@ fehlt auf diesem Gerät. Verbinde das Postfach noch einmal."
+          }
+        }
+      }
+    },
+    "The password stays in this device's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort bleibt im Schlüsselbund dieses Geräts."
+          }
+        }
+      }
+    },
+    "There is no folder named “%@” in the mailbox.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Postfach gibt es keinen Ordner „%@“."
+          }
+        }
+      }
+    },
+    "These mails come from a private address. Add the company by hand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Mails kommen von einer privaten Adresse. Füge die Firma von Hand hinzu."
+          }
+        }
+      }
+    },
+    "This app helps you exercise your rights. It doesn't give legal advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App hilft dir, deine Rechte auszuüben. Sie gibt keine Rechtsberatung."
+          }
+        }
+      }
+    },
+    "This case is gone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Fall gibt es nicht mehr"
+          }
+        }
+      }
+    },
+    "This case no longer exists.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Fall gibt es nicht mehr."
+          }
+        }
+      }
+    },
+    "This file has no column with web addresses. Export your passwords as a CSV file and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei hat keine Spalte mit Webadressen. Exportiere deine Passwörter als CSV-Datei und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "This mail server can't move mail, so requests stay in the inbox.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mailserver kann keine Mails verschieben. Anfragen bleiben deshalb im Posteingang."
+          }
+        }
+      }
+    },
+    "This was in your spam folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Mail lag in deinem Spam-Ordner."
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An"
+          }
+        }
+      }
+    },
+    "Under way": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet"
+          }
+        }
+      }
+    },
+    "Waiting to be sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf den Versand"
+          }
+        }
+      }
+    },
+    "Watched folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überwachter Ordner"
+          }
+        }
+      }
+    },
+    "Website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website"
+          }
+        }
+      }
+    },
+    "What does the company say?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was sagt die Firma?"
+          }
+        }
+      }
+    },
+    "What you want": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du willst"
+          }
+        }
+      }
+    },
+    "Withdrawn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgezogen"
+          }
+        }
+      }
+    },
+    "Write a final notice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Aufforderung schreiben"
+          }
+        }
+      }
+    },
+    "Write a reminder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung schreiben"
+          }
+        }
+      }
+    },
+    "Write an answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort schreiben"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
+          }
+        }
+      }
+    },
+    "You can complain to your data protection authority for free. The app puts the letter and all mails into one file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst dich kostenlos bei deiner Datenschutzbehörde beschweren. Die App fasst das Anschreiben und alle Mails in einer Datei zusammen."
+          }
+        }
+      }
+    },
+    "You don't have to use a form. The draft says so. If the form is quick, using it may be faster.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du musst kein Formular benutzen. Das steht im Entwurf. Ist das Formular kurz, geht es damit vielleicht schneller."
+          }
+        }
+      }
+    },
+    "You rarely have to send a copy of your ID. The draft offers simpler ways to prove who you are.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Ausweiskopie musst du nur selten schicken. Der Entwurf bietet einfachere Nachweise an."
+          }
+        }
+      }
+    },
+    "Your answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Antwort"
+          }
+        }
+      }
+    },
+    "Your choice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Entscheidung"
+          }
+        }
+      }
+    },
+    "Your country decides which authority a complaint goes to. A letter uses the company's language when the directory knows it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinem Land hängt ab, an welche Behörde eine Beschwerde geht. Ein Brief benutzt die Sprache der Firma, wenn das Verzeichnis sie kennt."
+          }
+        }
+      }
+    },
+    "Your final notice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine letzte Aufforderung"
+          }
+        }
+      }
+    },
+    "Your full name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein vollständiger Name"
+          }
+        }
+      }
+    },
+    "Your mail, your password and your cases stay on this device. There is no server in between.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Mails, dein Passwort und deine Fälle bleiben auf diesem Gerät. Es ist kein Server dazwischen."
+          }
+        }
+      }
+    },
+    "Your provider can only grant access to the whole mailbox. The app searches it for replies to your requests and reads the folder you choose, nothing else.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Anbieter kann nur Zugriff auf das ganze Postfach geben. Die App sucht darin nach Antworten auf deine Anfragen und liest den Ordner, den du auswählst, sonst nichts."
+          }
+        }
+      }
+    },
+    "Your reminder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Erinnerung"
+          }
+        }
+      }
+    },
+    "Your request": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anfrage"
+          }
+        }
+      }
+    },
+    "“%@” came from %@, but doesn't name your request.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ kam von %2$@, nennt deine Anfrage aber nicht."
+          }
+        }
+      }
+    },
+    "“%@” is not a mail address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist keine E-Mail-Adresse."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
