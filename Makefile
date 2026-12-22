@@ -50,13 +50,16 @@ ci-macos: test build test-app
 
 # The screen tests on the Mac and on the newest iPhone and iPad simulators. The iPhone boots while the
 # Mac's run builds, and the iPad once the iPhone is off, so only one simulator runs at a time. On the
-# Mac the app runs without its sandbox, so the tests can write their pictures.
+# Mac the app runs without its sandbox, so the tests can write their pictures. For German pictures:
+# make screenshots SCREENSHOT_LANGUAGE=de SCREENSHOT_REGION=DE
+SCREENSHOT_LANGUAGE ?= en
+SCREENSHOT_REGION ?= GB
 SCREEN_TEST = $(XCODEBUILD) $(XCODEBUILD_FLAGS) test -project $(XCODEPROJ) -scheme $(SCHEME) -only-testing:$(SCREEN_TESTS) \
-	-derivedDataPath $(DERIVED_DATA) -destination-timeout 180
+	-derivedDataPath $(DERIVED_DATA) -destination-timeout 180 -testLanguage $(SCREENSHOT_LANGUAGE) -testRegion $(SCREENSHOT_REGION)
 
 screenshots: project
 	@mkdir -p $(RESULTS)
-	@rm -rf $(RESULTS)/*.xcresult $(SCREENSHOTS)
+	@rm -rf $(RESULTS)/*.xcresult $(SCREENSHOTS) $(SCREENSHOTS).zip
 	@status=0; \
 	iphone=$$(python3 $(SCREENSHOT_SCRIPT) pick-iphone) && xcrun simctl boot "$$iphone" || true; \
 	export TEST_RUNNER_SCREENSHOTS_DIR='$(SCREENSHOTS)'; \
@@ -66,8 +69,9 @@ screenshots: project
 	xcrun simctl shutdown "$$iphone" || true; \
 	ipad=$$(python3 $(SCREENSHOT_SCRIPT) pick-ipad) && xcrun simctl bootstatus "$$ipad" -b || true; \
 	$(SCREEN_TEST) -destination "platform=iOS Simulator,id=$$ipad" -resultBundlePath $(RESULTS)/ipad.xcresult $(UNSIGNED) || status=1; \
-	python3 $(SCREENSHOT_SCRIPT) print $(SCREENSHOTS) || status=1; \
+	[ -z "$$CI" ] || python3 $(SCREENSHOT_SCRIPT) print $(SCREENSHOTS) || status=1; \
 	python3 $(SCREENSHOT_SCRIPT) failures $(RESULTS) || status=1; \
+	(cd $(SCREENSHOTS) && zip -q -r ../screenshots.zip .) && echo "Pictures: .build/screenshots and .build/screenshots.zip"; \
 	exit $$status
 
 clean:
