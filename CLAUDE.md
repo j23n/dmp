@@ -1,0 +1,49 @@
+@.apple-ci/claude/j23n.md
+@.apple-ci/claude/apps.md
+
+# Deletemeplease
+
+Guidance for engineers and AI sessions working in this repository, after the shared j23n rules above. [README.md](README.md) says what the app does and what isn't built yet.
+
+## Build and test
+
+```sh
+make test            # the package's tests (macOS and Linux)
+make test-mail       # the whole flow against a local mail server (needs dovecot-imapd)
+make check-strings   # every text in the app has a German translation
+make build           # the app for the iOS Simulator and the Mac (a Mac only)
+make test-app        # the app's own tests (a Mac only)
+```
+
+- `make test-mail` starts Dovecot and `tools/mail-server/smtp.py` on localhost with a fresh mailbox. The tests in `MailServerTests` are skipped without it.
+- **`App/` builds only on a Mac.** Say so when a change there couldn't be compiled.
+- `-demo` as a launch argument shows made-up cases, in Debug builds only.
+
+## Module map
+
+| Module | What it is | Depends on |
+| --- | --- | --- |
+| `Model` | Queue items, cases and their mails, the settings; the deadlines (`DeadlineRules`) and what a case needs next (`NextStep`) | (none) |
+| `Mail` | IMAP, SMTP and MIME, written by hand. Everything talks to a `ByteStream`; `NetworkByteStream` is the only Apple-only file | Model |
+| `Directory` | The shipped company directory and authorities, domain names, password exports, and finding a privacy contact on a web page | Model |
+| `Letters` | Every letter in English and German, and the complaint | Model |
+| `Storage` | The library folder: plain JSON files, and the original of each mail as `.eml` | Model |
+| `Engine` | `RequestCenter`, which the app talks to: queue, sending, checking the mailbox, matching replies, the watched folder, filing | all of the above |
+| `App/` | The SwiftUI app: screens, keychain, on-device model, notifications, the PDF | all of the above |
+
+Dependencies only point the way the table says. The library modules use Foundation only and have no third-party dependencies.
+
+## Rules the app promises people
+
+- **Nothing leaves the device except through the person's own mailbox.** The one exception is loading a company's own website to find its privacy contact, which the person starts. Add no server, analytics or cloud model.
+- **Nothing is sent without approval.** Every letter comes from a fixed template that the person sees first. The on-device model only says what kind of reply a company sent, and the person can change it.
+- **Never delete mail.** Unless `MailAccount.filingFolder` is set, the app only reads the mailbox, adds sent mail to the Sent folder, and creates the watched folder when asked.
+- **Never send a request twice by accident.** A mail whose connection broke while sending stays `sending` until the person decides (`resolveSending`).
+- **Check the mailbox before saying a company is late.** `NextStep` asks for a check after the deadline, so a reply that is already there counts.
+- **Never fall back to an unencrypted connection.**
+- **Passwords are only in the keychain,** never in the library folder, an export or a log.
+
+## Texts
+
+- The source language is English. A new text needs its German translation in `App/Resources/Localizable.xcstrings`; German uses "du" in the app and "Sie" in letters.
+- Tests, previews and examples use made-up people and `example.org` addresses only.

@@ -1,0 +1,38 @@
+# Deletemeplease
+
+An app for iPhone, iPad and Mac that gets your data out of companies you no longer use. It sends GDPR requests from your own mailbox and tracks the replies until each company has settled yours. *Deletemeplease* is a working title.
+
+- **Find companies.** Pick from a list of common services, import a password export, or move a company's mail into a watched folder in any mail program. The company is then in your queue.
+- **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it, and it goes out from your own address.
+- **Track.** The app finds the replies in your mailbox, keeps a copy of each, and counts the deadline.
+- **Follow up.** It drafts answers to the usual replies, then a reminder, a final notice and a complaint to your data protection authority. You approve each one.
+- **It stays with you.** Your mail, your password and your cases are on your device. There is no server.
+
+The app changes nothing in your mailbox except adding what it sent to the Sent folder. Moving replies out of the inbox is off until you turn it on. It never deletes mail.
+
+**Status: first version, never run on a device.** The package under `Sources/` builds and passes its tests on Linux, including the whole course of a request against a real IMAP server. The app in `App/` has never been compiled, because no Mac was available. Expect to fix compiler errors first.
+
+Not built yet:
+
+- Sign-in with Google or Microsoft. Gmail works with an app password. Outlook.com doesn't work at all, because it takes no passwords.
+- iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
+- Public holidays in deadlines, an app icon, and payment.
+
+## Getting started
+
+You need a Mac with Xcode 26.
+
+```sh
+make bootstrap
+open Deletemeplease.xcodeproj
+```
+
+To run it on your own devices, set your team first with `make signing TEAM=ABCDE12345`. To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
+
+[CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
+
+## Company data
+
+The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
+
+This app helps people exercise their rights. It doesn't give legal advice.
