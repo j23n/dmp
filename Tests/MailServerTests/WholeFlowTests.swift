@@ -140,6 +140,21 @@ struct WholeFlowTests {
         #expect(try await store.cases().cases.first { $0.company.domain == domain }?.mails[0].delivery == .sending)
     }
 
+    /// Some servers put a copy of what they send into the Sent folder themselves.
+    @Test func keepsOneCopyInTheSentFolder() async throws {
+        let id = OutgoingMail.newMessageID(for: Self.address)
+        try await put("From: \(Self.address)\nMessage-ID: <\(id)>\nSubject: Filed by the server\n\nHi", in: "Sent")
+        let mail = OutgoingMail(from: .init(address: Self.address), to: "privacy@example.org", subject: "Filed by the server", body: "Hi", messageID: id, date: .now)
+        let outbox = try await connector.openOutbox()
+        try await outbox.send(try mail.data(), from: Self.address, to: "privacy@example.org", date: .now) {}
+        await outbox.close()
+
+        let client = try await mailbox()
+        _ = try await client.examine("Sent")
+        #expect(try await client.search(.header("Message-ID", id)).count == 1)
+        await client.signOut()
+    }
+
     @Test func theWatchedFolderFillsTheQueue() async throws {
         let folder = "Löschen \(UUID().uuidString.prefix(6))"
         let center = center

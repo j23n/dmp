@@ -199,7 +199,11 @@ struct SMTPOutbox: Outbox {
         // own.
         guard let imap = try? await connector.signedInClient() else { return }
         if let folders = try? await imap.folders(), let sent = folders.first(where: { $0.role == .sent }) ?? folders.first(where: Self.looksLikeSent) {
-            try? await imap.append(message, to: sent.name, date: date)
+            // Some servers have filed it themselves by now.
+            let id = MIMEMessage(message).messageID
+            _ = try? await imap.examine(sent.name)
+            let filed = if let id { (try? await imap.search(.header("Message-ID", id))) ?? [] } else { [UInt32]() }
+            if filed.isEmpty { try? await imap.append(message, to: sent.name, date: date) }
         }
         await imap.signOut()
     }
