@@ -214,7 +214,8 @@ public actor RequestCenter {
     /// - Parameter onProgress: Called when a mail starts to go out, and when it's settled.
     @discardableResult
     public func sendQueued(onProgress: @escaping @Sendable () async -> Void = {}) async throws -> [String: MailError] {
-        guard !isSending else { return [:] }
+        // One batch at a time. A second one waits, since the first doesn't know its mails.
+        while isSending { try await Task.sleep(for: .milliseconds(100)) }
         isSending = true
         isStopping = false
         defer { isSending = false }
