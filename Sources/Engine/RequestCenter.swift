@@ -1,0 +1,509 @@
+import Directory
+import Foundation
+import Letters
+import Mail
+import Model
+import Storage
+
+/// Labels a reply. In the app this is Apple's on-device model; without one the person picks the label.
+public protocol ReplyLabeler: Sendable {
+    /// Nil when the model can't say.
+    func label(subject: String, text: String, right: PrivacyRight) async -> ReplyKind?
+}
+
+/// A request written and shown to the person, but not approved yet.
+public struct PreparedRequest: Identifiable, Hashable, Sendable {
+    public var id: QueueItem.ID
+    public var item: QueueItem
+    public var privacyCase: PrivacyCase
+    /// The person can change it before approving.
+    public var letter: Letter
+}
+
+/// A letter for an open case, as a draft.
+public struct Draft: Hashable, Sendable {
+    public var kind: CaseMail.Kind
+    public var letter: Letter
+    /// The reply it answers.
+    public var answers: CaseMail.ID?
+    public var recipient: String
+}
+
+public struct CheckReport: Hashable, Sendable {
+    /// Cases that got new mail.
+    public var updatedCases: Set<PrivacyCase.ID> = []
+    public var newQueueItems = 0
+    /// Subjects of filed mails without a company to find.
+    public var unclearFiledMails: [String] = []
+    /// What went wrong, by mailbox address.
+    public var problems: [String: MailError] = [:]
+
+    public init() {}
+}
+
+public enum RequestError: Error, Hashable, Sendable {
+    case noMailbox
+    case missingName
+    case missingContact(String)
+    case missingPassword(String)
+    /// The company answered in the meantime, so the reminder wasn't sent.
+    case replyArrived
+    case notFound
+}
+
+/// Runs the requests: writes them, sends what the person approved, looks for replies, and keeps a copy
+/// of every mail. All of it on the device.
+public actor RequestCenter {
+    public typealias ConnectorFactory = @Sendable (MailAccount) async throws -> any MailConnector
+
+    public nonisolated let store: LibraryStore
+    private let connect: ConnectorFactory
+    private let directory: CompanyDirectory
+    private let writer: LetterWriter
+    private let labeler: (any ReplyLabeler)?
+    private let now: @Sendable () -> Date
+    /// Time between two mails, so a batch doesn't look like a mass mail.
+    private let pause: Duration
+    public nonisolated let rules: DeadlineRules
+
+    private var isSending = false
+    private var isChecking = false
+
+    public init(
+        store: LibraryStore,
+        directory: CompanyDirectory = .bundled,
+        rules: DeadlineRules = .init(),
+        labeler: (any ReplyLabeler)? = nil,
+        pause: Duration = .seconds(4),
+        now: @escaping @Sendable () -> Date = { Date() },
+        connect: @escaping ConnectorFactory
+    ) {
+        self.store = store
+        self.directory = directory
+        self.rules = rules
+        self.labeler = labeler
+        self.pause = pause
+        self.now = now
+        self.connect = connect
+        writer = LetterWriter(calendar: rules.calendar)
+    }
+
+    // MARK: Queue
+
+    public func queueBuilder() async throws -> QueueBuilder {
+        QueueBuilder(directory: directory, country: try await store.settings().countryCode)
+    }
+
+    /// Adds companies to the queue, except those with an open case.
+    @discardableResult
+    public func enqueue(_ items: [QueueItem]) async throws -> Int {
+        let openCases = try await store.cases().cases.filter(\.isOpen)
+        let fresh = items.filter { item in
+            !openCases.contains { $0.company.domain == item.domain || ($0.company.directoryID != nil && $0.company.directoryID == item.directoryID) }
+        }
+        let before = try await store.queue().count
+        let after = try await store.updateQueue { $0 = QueueBuilder.merge(fresh, into: $0) }
+        return after.count - before
+    }
+
+    // MARK: Requests
+
+    /// Writes the requests for these entries. Nothing is saved or sent.
+    public func prepare(_ ids: Set<QueueItem.ID>, mailbox: MailAccount.ID? = nil) async throws -> [PreparedRequest] {
+        let settings = try await store.settings()
+        let accounts = try await store.accounts()
+        guard let first = accounts.first else { throw RequestError.noMailbox }
+        let chosen = accounts.first { $0.id == mailbox }
+        let name = settings.fullName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { throw RequestError.missingName }
+
+        return try await store.queue().filter { ids.contains($0.id) }.compactMap { item in
+            guard let right = item.mark.right else { return nil }
+            guard let email = item.contactEmail, EmailAddress.isValid(email) else { throw RequestError.missingContact(item.companyName) }
+            // From the mailbox the company knows, when there is one.
+            let known = accounts.first { account in item.accountEmails.contains { $0.caseInsensitiveCompare(account.address) == .orderedSame } }
+            let sender = chosen ?? known ?? first
+            let privacyCase = PrivacyCase(
+                reference: CaseReference.make(),
+                company: .init(name: item.companyName, domain: item.domain, email: email, directoryID: item.directoryID),
+                right: right,
+                language: item.language ?? settings.letterLanguage,
+                requester: .init(
+                    fullName: name,
+                    accountEmails: item.accountEmails.isEmpty ? [sender.address] : item.accountEmails,
+                    customerNumber: item.customerNumber
+                ),
+                mailboxID: sender.id,
+                createdAt: now()
+            )
+            return PreparedRequest(id: item.id, item: item, privacyCase: privacyCase, letter: writer.request(for: privacyCase))
+        }
+    }
+
+    /// Takes the person's approval: each request becomes a case with a mail that waits to go out. Call
+    /// `sendQueued` to send them.
+    public func approve(_ requests: [PreparedRequest]) async throws {
+        for request in requests {
+            try await enqueue(request.letter, kind: .request, to: request.privacyCase.company.email, in: request.privacyCase, isNew: true)
+            try await store.updateQueue { $0.removeAll { $0.id == request.id } }
+        }
+    }
+
+    /// Writes a mail, saves its copy and marks it as waiting. The copy is the exact mail that goes out.
+    private func enqueue(
+        _ letter: Letter, kind: CaseMail.Kind, to recipient: String, answering reply: CaseMail? = nil, in item: PrivacyCase, isNew: Bool = false
+    ) async throws {
+        guard let account = try await store.accounts().first(where: { $0.id == item.mailboxID }) else { throw RequestError.noMailbox }
+        let thread = item.mails.filter { $0.delivery == .sent || $0.delivery == .received }.map(\.messageID)
+        let outgoing = OutgoingMail(
+            from: .init(name: item.requester.fullName, address: account.address), to: recipient, subject: letter.subject, body: letter.body,
+            messageID: OutgoingMail.newMessageID(for: account.address),
+            inReplyTo: reply?.messageID ?? thread.last, references: thread, date: now()
+        )
+        let mail = CaseMail(
+            kind: kind, delivery: .queued, messageID: outgoing.messageID, inReplyTo: outgoing.inReplyTo,
+            from: account.address, to: recipient, subject: letter.subject, date: outgoing.date
+        )
+        try await store.save(original: outgoing.data(), of: mail.id, in: item.id)
+        if isNew {
+            var item = item
+            item.mails = [mail]
+            try await store.save(item)
+        } else {
+            let answered = reply?.id, date = now()
+            try await store.update(item.id) { item in
+                item.mails.append(mail)
+                if let answered { item[mail: answered]?.handledAt = date }
+            }
+        }
+    }
+
+    /// Sends every approved mail, one at a time. Returns the problems by mailbox address.
+    @discardableResult
+    public func sendQueued() async throws -> [String: MailError] {
+        guard !isSending else { return [:] }
+        isSending = true
+        defer { isSending = false }
+
+        var problems: [String: MailError] = [:]
+        for account in try await store.accounts() {
+            let waiting = try await store.cases().cases.reversed().filter { $0.mailboxID == account.id }.flatMap { item in
+                item.mails.filter { $0.isOutgoing && $0.delivery == .queued }.map { (item.id, $0) }
+            }
+            guard !waiting.isEmpty else { continue }
+            var outbox: (any Outbox)?
+            for (index, (caseID, mail)) in waiting.enumerated() {
+                do {
+                    if index > 0 { try await Task.sleep(for: pause) }
+                    if outbox == nil { outbox = try await connect(account).openOutbox() }
+                    guard let outbox, let data = await store.original(of: mail.id, in: caseID) else { throw MailError.disconnected }
+                    let store = store
+                    try await outbox.send(data, from: mail.from, to: mail.to, date: mail.date) {
+                        // Saved before the mail can have gone out: after a crash it isn't sent twice.
+                        try await store.update(caseID) { $0[mail: mail.id]?.delivery = .sending }
+                    }
+                    let sentAt = now()
+                    try await store.update(caseID) { item in
+                        item[mail: mail.id]?.delivery = .sent
+                        item[mail: mail.id]?.date = sentAt
+                    }
+                } catch MailError.refused(let reason) {
+                    // The server said no to this mail. The next one may be fine.
+                    try await store.update(caseID) { item in
+                        item[mail: mail.id]?.delivery = .failed
+                        item[mail: mail.id]?.failure = reason
+                    }
+                } catch {
+                    // Without a connection the rest waits for the next time. A mail that was on its way
+                    // stays `sending`, and the person decides.
+                    problems[account.address] = Self.mailError(error)
+                    break
+                }
+            }
+            await outbox?.close()
+        }
+        return problems
+    }
+
+    /// What the person decided about a mail that failed or may not have gone out.
+    public enum SendingDecision: Sendable {
+        case sendAgain
+        case itWasSent
+        /// Drop the mail; a case that never sent its request goes with it.
+        case discard
+    }
+
+    public func resolveSending(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID, _ decision: SendingDecision) async throws {
+        guard !isSending else { return }
+        switch decision {
+        case .sendAgain:
+            try await store.update(caseID) { item in
+                item[mail: mailID]?.delivery = .queued
+                item[mail: mailID]?.failure = nil
+            }
+        case .itWasSent:
+            try await store.update(caseID) { $0[mail: mailID]?.delivery = .sent }
+        case .discard:
+            let item = try await store.update(caseID) { item in
+                // The reply it answered needs an answer again.
+                if let mail = item[mail: mailID], mail.kind == .answer, let answered = mail.inReplyTo, let reply = item.mails.first(where: { $0.messageID == answered }) {
+                    item[mail: reply.id]?.handledAt = nil
+                }
+                item[mail: mailID] = nil
+            }
+            try await store.removeOriginal(of: mailID, in: caseID)
+            if item?.mails.isEmpty == true { try await store.deleteCase(caseID) }
+        }
+    }
+
+    // MARK: Checking the mailbox
+
+    /// Looks for replies to open cases and for mail in the watched folders. With `thorough`, it searches
+    /// everything since each request instead of only what is new.
+    @discardableResult
+    public func check(thorough: Bool = false) async throws -> CheckReport {
+        // One check at a time. A second one waits rather than reporting that there's nothing new.
+        while isChecking { try await Task.sleep(for: .milliseconds(100)) }
+        isChecking = true
+        defer { isChecking = false }
+
+        var report = CheckReport()
+        for account in try await store.accounts() {
+            do {
+                let connector = try await connect(account)
+                // Replies first: they have deadlines.
+                try await findReplies(in: account, connector, thorough: thorough, &report)
+                try await readWatchedFolder(of: account, connector, &report)
+                try await fileMails(of: account, connector)
+                let date = now()
+                try await store.updateAccount(account.id) { $0.lastCheckedAt = date }
+            } catch {
+                report.problems[account.address] = Self.mailError(error)
+            }
+        }
+        await labelReplies()
+        return report
+    }
+
+    private func findReplies(in account: MailAccount, _ connector: any MailConnector, thorough: Bool, _ report: inout CheckReport) async throws {
+        let started = now()
+        let open = try await store.cases().cases.filter { $0.isOpen && $0.mailboxID == account.id }
+        // A passed deadline leads to a reminder, so before it nothing may be overlooked.
+        let isDue = open.contains { $0.nextStep(now: started, rules: rules) == .checkMailbox }
+        let cursors = thorough || isDue ? [:] : account.replyCursors
+        let watches = open.compactMap(CaseWatch.init)
+        let result = try await connector.findMail(for: watches, cursors: cursors)
+
+        for found in result.mails {
+            let message = MIMEMessage(found.data)
+            guard let match = ReplyMatcher.match(message, among: watches) else { continue }
+            let mail = Self.caseMail(from: message, match, isSpam: found.isSpam, now: started)
+            try await store.save(original: found.data, of: mail.id, in: match.caseID)
+            let isNew = try await store.update(match.caseID) { item in
+                guard !item.mails.contains(where: { $0.messageID == mail.messageID }) else { return }
+                item.mails.append(mail)
+                item.mails.sort { $0.date < $1.date }
+            }?.mails.contains { $0.id == mail.id } ?? false
+            guard isNew else {
+                try await store.removeOriginal(of: mail.id, in: match.caseID)
+                continue
+            }
+            report.updatedCases.insert(match.caseID)
+            if account.filingFolder != nil, match.isCertain {
+                try await store.updateAccount(account.id) { $0.pendingFiling.insert(mail.messageID) }
+            }
+        }
+
+        // Only now, so a check that failed half way starts over.
+        if !watches.isEmpty { try await store.updateAccount(account.id) { $0.replyCursors = result.cursors } }
+        for watch in watches {
+            try await store.update(watch.caseID) { $0.lastCheckedAt = started }
+        }
+    }
+
+    private static func caseMail(from message: MIMEMessage, _ match: ReplyMatcher.Match, isSpam: Bool, now: Date) -> CaseMail {
+        var mail = CaseMail(
+            kind: .reply, delivery: .received, messageID: ReplyMatcher.identifier(of: message),
+            inReplyTo: MIMEMessage.messageIDs(in: message.header("In-Reply-To") ?? "").first,
+            from: message.from?.address ?? "", to: message.to.first?.address ?? "", subject: message.subject,
+            // A date in the future would put the mail after everything that comes later.
+            date: min(message.date ?? now, now), needsConfirmation: !match.isCertain, foundInSpam: isSpam
+        )
+        switch match.kind {
+        case .bounce(let original):
+            mail.kind = .bounce
+            mail.inReplyTo = original
+        case .reply where message.isAutomaticReply:
+            mail.replyKind = .acknowledgement
+            mail.labeledBy = .rule
+        case .reply: break
+        }
+        return mail
+    }
+
+    private func readWatchedFolder(of account: MailAccount, _ connector: any MailConnector, _ report: inout CheckReport) async throws {
+        guard let folder = account.watchedFolder else { return }
+        let filed = try await connector.filedMail(in: folder, after: account.watchedCursor)
+        let own = try await store.settings().emails + [account.address]
+        let reader = FiledMailReader(builder: try await queueBuilder(), ownAddresses: Set(own))
+        var items: [QueueItem] = []
+        for data in filed.mails {
+            switch reader.read(data, now: now()) {
+            case .company(let item): items.append(item)
+            case .unclear(let subject): report.unclearFiledMails.append(subject)
+            }
+        }
+        report.newQueueItems += try await enqueue(items)
+        try await store.updateAccount(account.id) { $0.watchedCursor = filed.cursor }
+    }
+
+    /// Moves request mail out of the inbox, for people who turned that on.
+    private func fileMails(of account: MailAccount, _ connector: any MailConnector) async throws {
+        guard let current = try await store.accounts().first(where: { $0.id == account.id }), let folder = current.filingFolder,
+              !current.pendingFiling.isEmpty else { return }
+        try await connector.file(messageIDs: current.pendingFiling, into: folder)
+        try await store.updateAccount(account.id) { $0.pendingFiling.subtract(current.pendingFiling) }
+    }
+
+    private func labelReplies() async {
+        guard let labeler, (try? await store.settings().labelsRepliesOnDevice) == true, let cases = try? await store.cases().cases else { return }
+        for item in cases where item.isOpen {
+            for mail in item.mails where mail.kind == .reply && mail.replyKind == nil && !mail.needsConfirmation && mail.handledAt == nil {
+                guard let text = await contents(of: mail.id, in: item.id)?.newText,
+                      let kind = await labeler.label(subject: mail.subject, text: text, right: item.right) else { continue }
+                _ = try? await store.update(item.id) { item in
+                    // The person may have been faster.
+                    guard item[mail: mail.id]?.replyKind == nil else { return }
+                    item[mail: mail.id]?.replyKind = kind
+                    item[mail: mail.id]?.labeledBy = .model
+                }
+            }
+        }
+    }
+
+    private static func mailError(_ error: any Error) -> MailError {
+        switch error {
+        case let error as MailError: error
+        case RequestError.missingPassword(let address): .signInRefused(address)
+        case is CancellationError: .timedOut
+        default: .cannotConnect(error.localizedDescription)
+        }
+    }
+
+    // MARK: Replies
+
+    /// A saved mail, read for showing it.
+    public func contents(of mail: CaseMail.ID, in caseID: PrivacyCase.ID) async -> MIMEMessage? {
+        await store.original(of: mail, in: caseID).map(MIMEMessage.init)
+    }
+
+    /// Whether a mail found by its sender belongs to the case. One that doesn't loses its copy, and
+    /// isn't suggested again.
+    public func confirm(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID, belongs: Bool) async throws {
+        let messageID = try await store.privacyCase(caseID)?[mail: mailID]?.messageID
+        let item = try await store.update(caseID) { item in
+            if belongs {
+                item[mail: mailID]?.needsConfirmation = false
+            } else if let messageID {
+                item.dismissedMessageIDs.insert(messageID)
+                item[mail: mailID] = nil
+            }
+        }
+        if !belongs {
+            try await store.removeOriginal(of: mailID, in: caseID)
+        } else if let item, let messageID {
+            try await store.updateAccount(item.mailboxID) { if $0.filingFolder != nil { $0.pendingFiling.insert(messageID) } }
+            await labelReplies()
+        }
+    }
+
+    public func label(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID, as kind: ReplyKind) async throws {
+        try await store.update(caseID) { item in
+            item[mail: mailID]?.replyKind = kind
+            item[mail: mailID]?.labeledBy = .person
+            item[mail: mailID]?.handledAt = nil
+        }
+    }
+
+    /// The person says a reply needs no answer.
+    public func markHandled(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID) async throws {
+        let date = now()
+        try await store.update(caseID) { $0[mail: mailID]?.handledAt = date }
+    }
+
+    /// The company announced that it needs one or two more months.
+    public func extend(_ caseID: PrivacyCase.ID, months: Int, announcedIn mailID: CaseMail.ID) async throws {
+        let date = now()
+        try await store.update(caseID) { item in
+            item.extensionMonths = min(max(months, 0), 2)
+            item[mail: mailID]?.handledAt = date
+        }
+    }
+
+    public func close(_ caseID: PrivacyCase.ID, as kind: CaseOutcome.Kind, note: String? = nil, because mailID: CaseMail.ID? = nil) async throws {
+        let date = now()
+        try await store.update(caseID) { item in
+            item.outcome = CaseOutcome(kind: kind, date: date, note: note)
+            if let mailID { item[mail: mailID]?.handledAt = date }
+        }
+    }
+
+    public func reopen(_ caseID: PrivacyCase.ID) async throws {
+        try await store.update(caseID) { $0.outcome = nil }
+    }
+
+    // MARK: Following up
+
+    /// The letter for the case's next step, for the person to read and change.
+    public func draft(_ kind: CaseMail.Kind, for caseID: PrivacyCase.ID, answering mailID: CaseMail.ID? = nil) async throws -> Draft {
+        guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
+        switch kind {
+        case .reminder: return Draft(kind: kind, letter: writer.reminder(for: item, rules: rules, now: now()), recipient: item.company.email)
+        case .finalNotice: return Draft(kind: kind, letter: writer.finalNotice(for: item, rules: rules, now: now()), recipient: item.company.email)
+        case .answer:
+            guard let mailID, let reply = item[mail: mailID] else { throw RequestError.notFound }
+            let message = await contents(of: mailID, in: caseID)
+            let address = message?.replyTo?.address ?? reply.from
+            let canAnswer = EmailAddress.isValid(address) && address.range(of: "no-?_?reply|donotreply|nicht-?antworten", options: [.regularExpression, .caseInsensitive]) == nil
+            return Draft(
+                kind: kind, letter: writer.answer(to: reply, kind: reply.replyKind ?? .other, in: item),
+                answers: mailID, recipient: canAnswer ? address : item.company.email
+            )
+        case .request, .reply, .bounce: throw RequestError.notFound
+        }
+    }
+
+    /// Sends a draft the person approved. Before a reminder or a final notice it searches the mailbox
+    /// once more, and stops when the company has answered after all.
+    public func approve(_ draft: Draft, for caseID: PrivacyCase.ID) async throws {
+        if draft.kind == .reminder || draft.kind == .finalNotice {
+            let before = try await store.privacyCase(caseID)?.mails.count
+            let report = try await check(thorough: true)
+            if let problem = report.problems.values.first { throw problem }
+            guard try await store.privacyCase(caseID)?.mails.count == before else { throw RequestError.replyArrived }
+        }
+        guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
+        let reply = draft.answers.flatMap { item[mail: $0] }
+        try await enqueue(draft.letter, kind: draft.kind, to: draft.recipient, answering: reply, in: item)
+    }
+
+    /// Sends the mail that bounced to another address, and everything after it too.
+    public func correctAddress(_ email: String, for caseID: PrivacyCase.ID, bounce bounceID: CaseMail.ID) async throws {
+        guard EmailAddress.isValid(email) else { throw MailError.invalidAddress(email) }
+        let date = now()
+        guard let item = try await store.update(caseID, { item in
+            item.company.email = email
+            item[mail: bounceID]?.handledAt = date
+        }) else { throw RequestError.notFound }
+        guard let failed = item.mails.first(where: { $0.messageID == item[mail: bounceID]?.inReplyTo }),
+              let text = await contents(of: failed.id, in: caseID)?.text else { throw RequestError.notFound }
+        try await enqueue(Letter(subject: failed.subject, body: text), kind: failed.kind, to: email, in: item)
+    }
+
+    public func complaint(for caseID: PrivacyCase.ID, authority: String?) async throws -> Complaint {
+        guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
+        var texts: [CaseMail.ID: String] = [:]
+        for mail in item.mails { texts[mail.id] = await contents(of: mail.id, in: caseID)?.text }
+        return writer.complaint(for: item, authority: authority, texts: texts)
+    }
+}

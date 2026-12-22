@@ -1,0 +1,220 @@
+import Directory
+@testable import Engine
+import Foundation
+import Mail
+import Model
+import Storage
+import Testing
+
+/// A mailbox in memory that can be told to fail.
+actor FakeMailbox: MailConnector, Outbox {
+    enum Failure { case refuse, cutBeforeText, cutAfterText }
+
+    var sent: [Data] = []
+    var inbox: [Data] = []
+    var failure: Failure?
+    private(set) var searches: [[String: FolderCursor]] = []
+
+    func set(_ failure: Failure?) { self.failure = failure }
+    func receive(_ raw: String) { inbox.append(Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8)) }
+
+    func verify() {}
+    func folders() -> [MailFolder] { [] }
+    func createFolder(_ name: String) {}
+    func findMail(for watches: [CaseWatch], cursors: [String: FolderCursor]) -> (mails: [FoundMail], cursors: [String: FolderCursor]) {
+        searches.append(cursors)
+        return (inbox.map { FoundMail(data: $0) }, ["INBOX": .init(validity: 1, next: UInt32(inbox.count + 1))])
+    }
+    func filedMail(in folder: String, after cursor: FolderCursor?) -> (mails: [Data], cursor: FolderCursor) { ([], .init(validity: 1, next: 1)) }
+    func file(messageIDs: Set<String>, into folder: String) {}
+    func openOutbox() -> any Outbox { self }
+    func close() {}
+
+    func send(_ message: Data, from sender: String, to recipient: String, date: Date, willTransmit: @escaping @Sendable () async throws -> Void) async throws {
+        if failure == .refuse { throw MailError.refused("550 no such user") }
+        if failure == .cutBeforeText { throw MailError.disconnected }
+        try await willTransmit()
+        if failure == .cutAfterText { throw MailError.disconnected }
+        sent.append(message)
+    }
+}
+
+final class Clock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var date: Date
+    init(_ date: Date) { self.date = date }
+    var now: Date { lock.withLock { date } }
+    func advance(days: Double) { lock.withLock { date += days * 86400 } }
+}
+
+struct FixedLabeler: ReplyLabeler {
+    let kind: ReplyKind?
+    func label(subject: String, text: String, right: PrivacyRight) async -> ReplyKind? { kind }
+}
+
+struct RequestCenterTests {
+    let mailbox = FakeMailbox()
+    let clock = Clock(Date(timeIntervalSince1970: 1_789_470_000)) // 15 September 2026
+    let store: LibraryStore
+    let center: RequestCenter
+    let calendar: Calendar
+
+    init() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        self.calendar = calendar
+        store = try LibraryStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+        center = RequestCenter(
+            store: store, rules: .init(calendar: calendar), labeler: FixedLabeler(kind: .asksForIdentity), pause: .zero,
+            now: { [clock] in clock.now }, connect: { [mailbox] _ in mailbox }
+        )
+        let server = MailAccount.Server(host: "x", port: 1, security: .tls, username: "ada")
+        try await store.save([MailAccount(address: "ada@me.net", incoming: server, outgoing: server, savesSentMail: true)])
+        try await store.save(AppSettings(fullName: "Ada", emails: ["ada@me.net"]))
+    }
+
+    func sendRequest(domain: String = "spotify.com") async throws -> PrivacyCase {
+        var item = try await center.queueBuilder().item(forDomain: domain, source: .manual, now: clock.now)
+        item.mark = .erase
+        try await center.enqueue([item])
+        try await center.approve(try await center.prepare([item.id]))
+        try await center.sendQueued()
+        return try #require(try await store.cases().cases.first)
+    }
+
+    func step(_ id: PrivacyCase.ID) async throws -> NextStep? {
+        try await store.privacyCase(id)?.nextStep(now: clock.now, rules: center.rules)
+    }
+
+    @Test func sendsWhatWasApprovedAndKeepsTheCopy() async throws {
+        let item = try await sendRequest()
+        let sent = try #require(await mailbox.sent.first)
+        #expect(await store.original(of: item.mails[0].id, in: item.id) == sent)
+        #expect(MIMEMessage(sent).to.map(\.address) == ["privacy@spotify.com"])
+        #expect(try await store.queue().isEmpty)
+        #expect(try await step(item.id) == .wait(until: calendar.date(from: DateComponents(year: 2026, month: 10, day: 15))!))
+        // The company has an open case now, so it isn't queued again.
+        #expect(try await center.enqueue([center.queueBuilder().item(forDomain: "spotify.com", source: .manual, now: clock.now)]) == 0)
+    }
+
+    @Test func aRefusedMailCanGoToAnotherAttempt() async throws {
+        await mailbox.set(.refuse)
+        let item = try await sendRequest()
+        #expect(try await step(item.id) == .resolveSending(item.mails[0].id))
+        await mailbox.set(nil)
+        try await center.resolveSending(item.mails[0].id, in: item.id, .sendAgain)
+        try await center.sendQueued()
+        #expect(await mailbox.sent.count == 1)
+    }
+
+    @Test func aCutConnectionNeverSendsTwice() async throws {
+        await mailbox.set(.cutAfterText)
+        let item = try await sendRequest()
+        #expect(item.mails[0].delivery == .sending)
+        await mailbox.set(nil)
+        try await center.sendQueued()
+        #expect(await mailbox.sent.isEmpty)
+        try await center.resolveSending(item.mails[0].id, in: item.id, .itWasSent)
+        #expect(try await store.privacyCase(item.id)?.deliveredRequest != nil)
+    }
+
+    @Test func aMailThatNeverLeftWaitsForTheNextTime() async throws {
+        await mailbox.set(.cutBeforeText)
+        let item = try await sendRequest()
+        #expect(item.mails[0].delivery == .queued)
+        await mailbox.set(nil)
+        try await center.sendQueued()
+        #expect(await mailbox.sent.count == 1)
+    }
+
+    @Test func aReplyIsSavedLabeledAndAnsweredInItsThread() async throws {
+        let item = try await sendRequest()
+        clock.advance(days: 2)
+        await mailbox.receive("From: Privacy <team@spotify.com>\nReply-To: ticket-5@spotify.com\nMessage-ID: <r1@spotify.com>\nIn-Reply-To: <\(item.mails[0].messageID)>\nSubject: Re: x\n\nPlease send your ID.")
+        let report = try await center.check()
+        #expect(report.updatedCases == [item.id])
+        // The same mail again changes nothing.
+        #expect(try await center.check().updatedCases.isEmpty)
+
+        let saved = try #require(try await store.privacyCase(item.id))
+        let reply = try #require(saved.mails.last)
+        #expect(reply.replyKind == .asksForIdentity && reply.labeledBy == .model)
+        #expect(await center.contents(of: reply.id, in: item.id)?.text == "Please send your ID.")
+
+        let draft = try await center.draft(.answer, for: item.id, answering: reply.id)
+        #expect(draft.recipient == "ticket-5@spotify.com")
+        try await center.approve(draft, for: item.id)
+        try await center.sendQueued()
+        let answer = MIMEMessage(try #require(await mailbox.sent.last))
+        #expect(answer.answeredMessageIDs == [item.mails[0].messageID, "r1@spotify.com"])
+        #expect(try await step(item.id) == .wait(until: calendar.date(from: DateComponents(year: 2026, month: 10, day: 15))!))
+    }
+
+    @Test func aCompanyThatAnsweredGetsNoReminder() async throws {
+        let item = try await sendRequest()
+        clock.advance(days: 31)
+        #expect(try await step(item.id) == .checkMailbox)
+        try await center.check()
+        // A passed deadline searches everything, not only what is new.
+        #expect(await mailbox.searches.last == [:])
+        #expect(try await step(item.id) == .sendReminder)
+
+        let draft = try await center.draft(.reminder, for: item.id)
+        await mailbox.receive("From: a@spotify.com\nMessage-ID: <r1@spotify.com>\nSubject: \(item.reference)\n\nDone.")
+        await #expect(throws: RequestError.replyArrived) { try await center.approve(draft, for: item.id) }
+        #expect(await mailbox.sent.count == 1)
+    }
+
+    @Test func aBounceAsksForAnotherAddressAndSendsAgain() async throws {
+        let item = try await sendRequest()
+        await mailbox.receive("""
+        From: MAILER-DAEMON@mx.me.net
+        Message-ID: <b1@mx>
+        Content-Type: multipart/report; report-type=delivery-status; boundary=b
+
+        --b
+        Content-Type: message/delivery-status
+
+        Action: failed
+        --b
+        Content-Type: message/rfc822
+
+        Message-ID: <\(item.mails[0].messageID)>
+
+        --b--
+        """)
+        try await center.check()
+        guard case .correctAddress(let bounce)? = try await step(item.id) else { Issue.record("no bounce"); return }
+        clock.advance(days: 5)
+        try await center.correctAddress("dpo@spotify.com", for: item.id, bounce: bounce)
+        try await center.sendQueued()
+        let again = MIMEMessage(try #require(await mailbox.sent.last))
+        #expect(again.to.map(\.address) == ["dpo@spotify.com"])
+        #expect(again.text == MIMEMessage(try #require(await mailbox.sent.first)).text)
+        #expect(try await step(item.id) == .wait(until: calendar.date(from: DateComponents(year: 2026, month: 10, day: 20))!))
+    }
+
+    @Test func aDismissedMailStaysAway() async throws {
+        let item = try await sendRequest()
+        await mailbox.receive("From: shop@spotify.com\nMessage-ID: <offer@spotify.com>\nSubject: Receipt\n\nThanks.")
+        try await center.check()
+        let mail = try #require(try await store.privacyCase(item.id)?.mails.last)
+        #expect(mail.needsConfirmation && mail.replyKind == nil)
+        try await center.confirm(mail.id, in: item.id, belongs: false)
+        #expect(try await center.check().updatedCases.isEmpty)
+        #expect(await store.original(of: mail.id, in: item.id) == nil)
+    }
+
+    @Test func aMissingContactStopsTheRequest() async throws {
+        var item = try await center.queueBuilder().item(forDomain: "nobody-knows.org", source: .manual, now: clock.now)
+        item.mark = .erase
+        try await center.enqueue([item])
+        await #expect(throws: RequestError.missingContact("nobody-knows.org")) { try await center.prepare([item.id]) }
+    }
+
+    @Test func noticesComeTheMorningAfter() async throws {
+        let item = try await sendRequest()
+        let notices = DeadlineNotice.all(for: [item], now: clock.now, rules: center.rules)
+        #expect(notices.map(\.date) == [calendar.date(from: DateComponents(year: 2026, month: 10, day: 16, hour: 9))!])
+    }
+}
