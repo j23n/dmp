@@ -48,8 +48,8 @@ QUALITY = {
 }
 # The kinds of company where erasure can do harm (DirectoryCompany.sensitiveCategories).
 SENSITIVE = {"finance", "insurance", "health", "public body", "school", "utility", "telecommunication"}
-# The screens in website/assets/screens come from the design until the app has it.
-SCREENS_NOTE = "The design we’re building, with made-up companies"
+# The screens in website/assets/screens are screenshots of the demo cases (`-demo`).
+SCREENS_NOTE = "The app, with made-up companies"
 # The companies the landing page shows.
 EXAMPLES = ["spotify", "netflix", "zalando"]
 
