@@ -47,10 +47,16 @@ struct MailView: View {
             message = await model.center.contents(of: mail.id, in: item.id)
             isMissing = message == nil
         }
-        .onDisappear { if let preview { try? FileManager.default.removeItem(at: preview.deletingLastPathComponent()) } }
+        // The copy an attachment is shown from goes when its preview closes.
+        .onChange(of: preview) { old, _ in remove(old) }
+        .onDisappear { remove(preview) }
         #if os(macOS)
         .frame(width: 620, height: 560)
         #endif
+    }
+
+    private func remove(_ copy: URL?) {
+        if let copy { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
     }
 
     private func show(_ attachment: MIMEMessage.Attachment) {

@@ -58,6 +58,7 @@ struct SettingsView: View {
         }
         .onAppear { settings = model.settings }
         .onDisappear(perform: save)
+        .onChange(of: model.settings) { _, new in settings = new }
         .onChange(of: settings) { old, new in
             // Pickers and toggles save at once, a name when it's finished.
             if old.fullName == new.fullName { save() }

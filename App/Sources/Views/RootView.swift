@@ -8,7 +8,6 @@ struct RootView: View {
     @State private var place = Place.queue
 
     var body: some View {
-        @Bindable var model = model
         Group {
             if !model.isLoaded {
                 ProgressView()

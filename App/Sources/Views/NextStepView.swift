@@ -31,7 +31,7 @@ struct NextStepView: View {
         case .confirmMatch(let id):
             if let mail = item[mail: id] {
                 Text("“\(mail.subject)” came from \(mail.from), but doesn't name your request.").foregroundStyle(.secondary)
-                Button("Read the mail") { open(.mail(mail)) }
+                Button("Read the mail") { open(.mail(mail)) }.buttonStyle(.borderless)
                 HStack {
                     button("It belongs here") { await change { try await model.center.confirm(id, in: item.id, belongs: true) } }
                     button("Something else", isMain: false) { await change { try await model.center.confirm(id, in: item.id, belongs: false) } }
@@ -48,7 +48,7 @@ struct NextStepView: View {
         case .labelReply(let id):
             if let mail = item[mail: id] {
                 Text("What does the company say?").foregroundStyle(.secondary)
-                Button("Read the reply") { open(.mail(mail)) }
+                Button("Read the reply") { open(.mail(mail)) }.buttonStyle(.borderless)
                 labelMenu(id)
             }
         case .confirmOutcome(let id):
@@ -116,7 +116,7 @@ struct NextStepView: View {
 
     @ViewBuilder private func reply(_ id: CaseMail.ID) -> some View {
         if let mail = item[mail: id] {
-            Button("Read the reply") { open(.mail(mail)) }
+            Button("Read the reply") { open(.mail(mail)) }.buttonStyle(.borderless)
             if mail.labeledBy == .model {
                 Label("Sorted by the on-device model. Check that it's right.", systemImage: "sparkles").font(.caption).foregroundStyle(.secondary)
             }

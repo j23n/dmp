@@ -47,6 +47,7 @@ struct QueueItemView: View {
                                 Spacer()
                                 Link("Page", destination: candidate.page).font(.caption)
                             }
+                            .buttonStyle(.borderless)
                         }
                     }
                     if let form = item.webForm { Link("The company's own form", destination: form) }

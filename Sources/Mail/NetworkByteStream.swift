@@ -125,7 +125,7 @@ final class NetworkByteStream: ByteStream {
 /// connection is ready, and hands over its first byte, only once it's encrypted.
 final class STARTTLSFramer: NWProtocolFramerImplementation {
     static let label = "SMTP STARTTLS"
-    static let definition = NWProtocolFramer.Definition(implementation: STARTTLSFramer.self)
+    static var definition: NWProtocolFramer.Definition { .init(implementation: STARTTLSFramer.self) }
 
     private var handshake = STARTTLSHandshake()
 
