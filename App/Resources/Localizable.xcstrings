@@ -144,17 +144,6 @@
         }
       }
     },
-    "%@. Tap to see all." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Tippe, um alle zu sehen."
-          }
-        }
-      }
-    },
     "%@. The app checks every 15 minutes while it’s open." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1665,6 +1654,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datei auswählen"
+          }
+        }
+      }
+    },
+    "Choose what it says" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, was drinsteht"
           }
         }
       }
@@ -4086,6 +4086,17 @@
         }
       }
     },
+    "Open the app to see what to do next." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die App, um zu sehen, was als Nächstes dran ist."
+          }
+        }
+      }
+    },
     "Open the authority’s form" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5350,24 +5361,24 @@
         }
       }
     },
-    "Sorted by you. Tap to change." : {
+    "Sorted by you" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von dir eingeordnet. Tippe zum Ändern."
+            "value" : "Von dir eingeordnet"
           }
         }
       }
     },
-    "Sorted on this device. Tap to change." : {
+    "Sorted on this device" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem Gerät eingeordnet. Tippe zum Ändern."
+            "value" : "Auf diesem Gerät eingeordnet"
           }
         }
       }
@@ -5522,28 +5533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf eine Anfrage, um sie zu lesen oder zu ändern. Wisch sie weg, um sie später zu senden."
-          }
-        }
-      }
-    },
-    "Tap to choose." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe zum Auswählen."
-          }
-        }
-      }
-    },
-    "Tap to see what to do next." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe, um zu sehen, was als Nächstes dran ist."
           }
         }
       }
@@ -6026,24 +6015,13 @@
         }
       }
     },
-    "The mail may not be sent" : {
+    "The mail says so itself" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Mail wurde vielleicht nicht gesendet"
-          }
-        }
-      }
-    },
-    "The mail says so itself. Tap to change." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das steht so in der Mail. Tippe zum Ändern."
+            "value" : "Das steht so in der Mail"
           }
         }
       }

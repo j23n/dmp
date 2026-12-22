@@ -156,10 +156,10 @@ struct MailText: View {
 
     private var sorter: Text {
         switch mail.labeledBy {
-        case .model: Text("Sorted on this device. Tap to change.")
-        case .rule: Text("The mail says so itself. Tap to change.")
-        case .person: Text("Sorted by you. Tap to change.")
-        case nil: Text("Tap to choose.")
+        case .model: Text("Sorted on this device")
+        case .rule: Text("The mail says so itself")
+        case .person: Text("Sorted by you")
+        case nil: Text("Choose what it says")
         }
     }
 }

@@ -34,8 +34,8 @@ enum Notifier {
         guard let first = cases.first else { return }
         let content = UNMutableNotificationContent()
         content.title = cases.count == 1 ? String(localized: "\(first.company.name) answered") : String(localized: "\(cases.count) companies answered")
-        content.body = cases.count == 1 ? String(localized: "Tap to see what to do next.")
-            : String(localized: "\(cases.map(\.company.name).formatted(.list(type: .and))). Tap to see all.")
+        content.body = cases.count == 1 ? String(localized: "Open the app to see what to do next.")
+            : cases.map(\.company.name).formatted(.list(type: .and))
         content.sound = .default
         try? await UNUserNotificationCenter.current().add(.init(identifier: "replies", content: content, trigger: nil))
     }

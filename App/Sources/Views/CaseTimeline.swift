@@ -12,7 +12,10 @@ struct CaseTimeline {
 
     /// Where the deadline stands, in one line.
     var summary: String {
-        if let outcome = item.outcome { return String(localized: "Closed on \(outcome.date.longDay)") }
+        if let outcome = item.outcome {
+            let day = outcome.date.longDay
+            return outcome.kind == .complaintFiled ? String(localized: "Complaint filed on \(day)") : String(localized: "Closed on \(day)")
+        }
         guard let last = item.currentLastDay(rules: rules) else {
             return switch step {
             case .resolveSending(let id) where item[mail: id]?.delivery == .sending: String(localized: "Not sure if it was sent")

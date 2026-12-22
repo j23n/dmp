@@ -147,7 +147,7 @@ enum StepText {
     static func short(_ step: NextStep, _ item: PrivacyCase, rules: DeadlineRules, isTight: Bool = false) -> String {
         switch step {
         case .send: String(localized: "Waiting to go out")
-        case .resolveSending: String(localized: "The mail may not be sent")
+        case .resolveSending(let id): item[mail: id]?.delivery == .failed ? String(localized: "This mail wasn’t sent") : String(localized: "Not sure if it was sent")
         case .confirmMatch: String(localized: "Is this mail about your request?")
         case .correctAddress: String(localized: "The address didn’t work")
         case .labelReply: String(localized: "They wrote to you")
