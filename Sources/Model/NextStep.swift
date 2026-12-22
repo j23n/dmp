@@ -59,8 +59,9 @@ extension PrivacyCase {
         if mails.contains(where: { $0.isOutgoing && $0.delivery == .queued }) { return .send }
         if let unsure = mails.first(where: { $0.needsConfirmation }) { return .confirmMatch(unsure.id) }
 
-        // A reply can still arrive after a bounce, so replies come first.
-        for reply in mails where reply.kind == .reply && reply.handledAt == nil {
+        // A reply can still arrive after a bounce, so replies come first. The latest one says where things
+        // stand.
+        for reply in mails.reversed() where reply.kind == .reply && reply.handledAt == nil {
             switch reply.replyKind {
             case nil: return .labelReply(reply.id)
             case .acknowledgement: continue

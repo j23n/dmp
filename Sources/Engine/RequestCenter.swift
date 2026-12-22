@@ -205,7 +205,7 @@ public actor RequestCenter {
             let answered = reply?.id, date = now()
             try await store.update(item.id) { item in
                 item.mails.append(mail)
-                if let answered { item[mail: answered]?.handledAt = date }
+                if let answered { item.settle(answered, at: date) }
             }
         }
     }
@@ -367,7 +367,7 @@ public actor RequestCenter {
         // A passed deadline leads to a reminder, so before it nothing may be overlooked.
         let isDue = open.contains { $0.nextStep(now: started, rules: rules) == .checkMailbox }
         let cursors = thorough || isDue ? [:] : account.replyCursors
-        let watches = open.compactMap(CaseWatch.init)
+        let watches = open.compactMap { CaseWatch($0) }
         let result = try await connector.findMail(for: watches, cursors: cursors)
 
         for found in result.mails {
@@ -514,7 +514,7 @@ public actor RequestCenter {
     /// The person says a reply needs no answer.
     public func markHandled(_ mailID: CaseMail.ID, in caseID: PrivacyCase.ID) async throws {
         let date = now()
-        try await store.update(caseID) { $0[mail: mailID]?.handledAt = date }
+        try await store.update(caseID) { $0.settle(mailID, at: date) }
     }
 
     /// The company announced that it needs one or two more months.
@@ -522,7 +522,7 @@ public actor RequestCenter {
         let date = now()
         try await store.update(caseID) { item in
             item.extensionMonths = min(max(months, 0), 2)
-            item[mail: mailID]?.handledAt = date
+            item.settle(mailID, at: date)
         }
     }
 
@@ -562,7 +562,7 @@ public actor RequestCenter {
         let date = now()
         try await store.update(caseID) { item in
             item.outcome = CaseOutcome(kind: kind, date: date, note: note)
-            if let mailID { item[mail: mailID]?.handledAt = date }
+            if let mailID { item.settle(mailID, at: date) }
         }
     }
 

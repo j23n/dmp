@@ -246,6 +246,17 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
         mails.last { $0.kind == kind && $0.delivery == .sent }
     }
 
+    /// Marks a reply as dealt with, and with it what the company wrote before: its latest word counts.
+    /// A mail that says none of the usual things settles only itself.
+    public mutating func settle(_ id: CaseMail.ID, at date: Date) {
+        guard let index = mails.firstIndex(where: { $0.id == id }) else { return }
+        mails[index].handledAt = date
+        guard let kind = mails[index].replyKind, kind != .other, kind != .acknowledgement else { return }
+        for earlier in mails[..<index].indices where mails[earlier].kind == .reply && !mails[earlier].needsConfirmation && mails[earlier].handledAt == nil {
+            mails[earlier].handledAt = date
+        }
+    }
+
     public subscript(mail id: CaseMail.ID) -> CaseMail? {
         get { mails.first { $0.id == id } }
         set {

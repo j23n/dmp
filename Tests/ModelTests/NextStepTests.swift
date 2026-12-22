@@ -89,6 +89,24 @@ struct NextStepTests {
         #expect(item.nextStep(now: date("2026-10-20"), rules: rules) == .wait(until: date("2026-10-26", hour: 0)))
     }
 
+    @Test func theLatestReplyDecides() {
+        let form = mail(.reply, "2026-10-01", reply: .pointsToForm), done = mail(.reply, "2026-10-02", reply: .confirmed)
+        let thanks = mail(.reply, "2026-10-03", reply: .acknowledgement)
+        let item = make([mail(.request, "2026-09-15"), form, done, thanks])
+        #expect(item.nextStep(now: date("2026-10-04"), rules: rules) == .confirmOutcome(done.id))
+    }
+
+    @Test func dealingWithTheLatestReplySettlesTheEarlierOnes() {
+        let form = mail(.reply, "2026-10-01", reply: .pointsToForm), identity = mail(.reply, "2026-10-02", reply: .asksForIdentity)
+        let survey = mail(.reply, "2026-10-03", reply: .other)
+        var item = make([mail(.request, "2026-09-15"), form, identity, survey])
+        // A mail about something else doesn't answer for the others.
+        item.settle(survey.id, at: date("2026-10-04"))
+        #expect(item.nextStep(now: date("2026-10-04"), rules: rules) == .answer(identity.id, .asksForIdentity))
+        item.settle(identity.id, at: date("2026-10-04"))
+        #expect(item.nextStep(now: date("2026-10-04"), rules: rules) == .wait(until: date("2026-10-15", hour: 0)))
+    }
+
     @Test func aBouncedRequestDoesNotStartTheDeadline() {
         var bounce = mail(.bounce, "2026-09-15", about: "first")
         var item = make([mail(.request, "2026-09-15", id: "first"), bounce])
