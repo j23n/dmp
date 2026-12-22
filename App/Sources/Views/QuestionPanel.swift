@@ -59,7 +59,7 @@ struct QuestionPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 SectionHead("Erase my data")
                 Prose(Text(verbatim: names(.erasure).formatted(.list(type: .and))))
-                Text(marked: String(localized: "A company can’t undo this. Your accounts there will be gone.")).type(.detail).drawsMarks().fixedSize(horizontal: false, vertical: true)
+                Text(marked: String(localized: "This can’t be undone. Your accounts there will be deleted.")).type(.detail).drawsMarks().fixedSize(horizontal: false, vertical: true)
             }
         }
         if !names(.access).isEmpty {
@@ -88,7 +88,7 @@ struct QuestionPanel: View {
 
     @ViewBuilder private func erase(_ item: QueueItem) -> some View {
         Headline("Erase your data at \(item.companyName)?")
-        Prose("This can close an account you still use or cost you records you need. The company can’t undo it. Banks, insurers and public bodies also have to keep some data by law.")
+        Prose("This can close an account you still use or cost you records you need. It can’t be undone. Banks, insurers and public bodies have to keep some data by law.")
         Button("Keep it") { mark(item, .keep) }.buttonStyle(.main)
         Button("See my data first") { mark(item, .access) }.buttonStyle(.second)
         Button("Erase anyway") { mark(item, .erase) }.buttonStyle(.text)

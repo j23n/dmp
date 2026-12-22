@@ -42,7 +42,7 @@ struct StepView: View {
         case .labelReply(let id):
             quote(id)
             Headline("What do they say?")
-            Prose("Read their mail and pick what fits. Then the app knows the next step.")
+            Prose("Read their mail and pick what fits.")
             Button("Pick what fits") { navigator.open(.label(item.id, id)) }.buttonStyle(.main)
             mailLink(id)
         case .confirmOutcome(let id):
@@ -53,7 +53,7 @@ struct StepView: View {
         case .checkMailbox:
             Hairline()
             Headline("Time is up")
-            Prose("Before you send a reminder, the app makes sure there is no reply.")
+            Prose("The app checks for a reply before you send a reminder.")
             if model.isChecking { Busy(text: "Checking the mailbox") } else { Button("Check the mailbox") { Task { await model.check() } }.buttonStyle(.main) }
         case .sendReminder: overdue
         case .sendFinalNotice: finalNotice
@@ -103,8 +103,8 @@ struct StepView: View {
 
     @ViewBuilder private func erased(_ id: CaseMail.ID) -> some View {
         quote(id)
-        Headline("They say it’s done")
-        Prose("Keeping invoices for some years is normal. If nothing else is missing, close the case.")
+        Headline("They say it’s all erased")
+        Prose("They may keep invoices. If nothing else is missing, close the case.")
         Button("Close the case") { actions.close(as: .erased, because: id) }.buttonStyle(.main)
         mailLink(id)
         sorted(id)
@@ -112,9 +112,9 @@ struct StepView: View {
     }
 
     @ViewBuilder private func dataArrived(_ id: CaseMail.ID) -> some View {
-        Headline("Here’s what they had on you")
+        Headline("They sent your data")
         AttachmentList(item: item, mailID: id)
-        Prose("Look through it and save what you want to keep, such as photos. Then decide what happens to the account.")
+        Prose("Save what you want to keep, such as photos, before you erase the account.")
         Button("Now erase my data") { actions.eraseNow(because: id) }.buttonStyle(.main)
         Button("Keep the account and close") { actions.close(as: .dataReceived, because: id) }.buttonStyle(.second)
         if showsMailLink { Button("Read their mail") { navigator.open(.mail(item.id, id)) }.buttonStyle(.text) }
@@ -126,14 +126,14 @@ struct StepView: View {
         let start = item.deliveredRequest?.date ?? item.createdAt
         let first = model.rules.lastDay(receivedAt: start), later = model.rules.lastDay(receivedAt: start, extensionMonths: 2)
         quote(id)
-        Headline("They can, once")
-        Prose("A company may take up to two extra months if a request is complex, and it has to say why.")
+        Headline("They can extend once")
+        Prose("A company may take up to two extra months for a complex request. It has to give a reason.")
         Button("Move the date to \(later.longDay)") { actions.change { try await model.center.extend(item.id, months: 2, announcedIn: id) } }.buttonStyle(.main)
         Button("Ask for a better reason") { actions.write(.answer, answering: id) }.buttonStyle(.second)
         Button("They said one month") { actions.change { try await model.center.extend(item.id, months: 1, announcedIn: id) } }.buttonStyle(.text)
         if showsMailLink { Button("Read their mail") { navigator.open(.mail(item.id, id)) }.buttonStyle(.text) }
         sorted(id)
-        Block("The new clock") {
+        Block("New deadline") {
             VStack(alignment: .leading, spacing: 10) {
                 Hairline().padding(.bottom, 6)
                 DayBar(days: model.rules.daysLeft(until: later, from: start), gone: -model.rules.daysLeft(until: start, from: .now), firstDeadline: model.rules.daysLeft(until: first, from: start))
@@ -146,14 +146,14 @@ struct StepView: View {
         quote(id)
         switch kind {
         case .asksForIdentity:
-            Headline("You don’t have to")
-            Prose("You rarely do. You wrote from the address they know, and they can only ask for more if they have real doubts about who you are.")
+            Headline("You don’t have to send it")
+            Prose("You wrote from the address they know. They can only ask for more if they have reasonable doubts about who you are.")
         case .pointsToForm:
-            Headline("You don’t have to use it")
-            Prose("Your request counts as it is. The draft says so. If their form is quick, using it can still be faster.")
+            Headline("You don’t have to use their form")
+            Prose("Your request is valid without their form. Using the form may be faster.")
         case .refuses:
             Headline("They want to keep part of it")
-            Prose("That can be true for invoices. But they have to name the law and say when they will delete the rest.")
+            Prose("That can apply to invoices. They have to name the law and say when they will delete the data.")
         default:
             Headline("They wrote to you")
             Prose("Read their mail and decide whether it needs an answer.")
@@ -177,12 +177,12 @@ struct StepView: View {
             Label { Text("\(last.event(in: item)), \(last.date.longDay)").type(.rowTitle) } icon: { Image(systemName: "checkmark").font(.system(size: 14, weight: .medium)) }
         }
         Hairline()
-        if left > 0 { Headline("\(left) days left") } else { Headline("Their last day") }
+        if left > 0 { Headline("\(left) days left") } else { Headline("Due today") }
         if let clock = model.clock(of: item) {
             DayBar(days: clock.days, gone: clock.gone, firstDeadline: firstDeadline)
             DayLabels(start: Text("Sent \(clock.start.shortDay)"), middle: Text("Today"), end: Text("Due \(clock.end.shortDay)"))
         }
-        Note("Nothing to do. The app checks your mailbox and tells you when a reply comes or time is up.")
+        Note("The app tells you when a reply comes or the time is up.")
     }
 
     /// Only drawn when the company got more time.
@@ -205,7 +205,7 @@ struct StepView: View {
         let notice = model.rules.end(ofLastDay: model.rules.graceEnds(after: today))
         let complaint = model.rules.end(ofLastDay: model.rules.graceEnds(after: notice))
         Hairline()
-        if hasReply { Headline("Time is up") } else { Headline("They said nothing") }
+        if hasReply { Headline("Time is up") } else { Headline("No answer") }
         if let clock = model.clock(of: item) {
             DayBar(days: clock.days, gone: clock.days)
             DayLabels(start: Text(verbatim: clock.start.shortDay), middle: Text(marked: String(localized: "\(-model.rules.daysLeft(until: clock.end, from: today)) days late")), end: Text(verbatim: clock.end.shortDay))
@@ -213,7 +213,7 @@ struct StepView: View {
         checked
         Button("Write a reminder") { actions.write(.reminder) }.buttonStyle(.main)
         Button("They answered another way") { navigator.open(.markByHand(item.id)) }.buttonStyle(.text)
-        Block("If they stay silent") {
+        Block("If they don’t answer") {
             RuledList {
                 Row(Text(verbatim: today.longDay), Text("Reminder, with two more weeks"))
                 Row(Text(verbatim: notice.longDay), Text("Final notice, with two more weeks"))
@@ -226,7 +226,7 @@ struct StepView: View {
     @ViewBuilder private var finalNotice: some View {
         Chip(text: Text(verbatim: Date.now.longDay))
         Hairline()
-        Headline("Still nothing")
+        Headline("Still no answer")
         Prose("The final notice gives them until \(model.rules.graceEnds(after: .now).longDay) and says that you will complain to the authority after that.")
         checked
         Button("Write the final notice") { actions.write(.finalNotice) }.buttonStyle(.main)
@@ -238,7 +238,7 @@ struct StepView: View {
         switch kind {
         case .complaintFiled:
             Headline("With the authority")
-            Prose("It tells you what comes of it, and that can take months. The file with all mails stays here.")
+            Prose("The authority writes to you about the result. This can take months.")
         case .dataReceived:
             Headline("You have your data")
             Prose("The company still has your account. You can ask it to erase everything at any time.")
@@ -246,8 +246,8 @@ struct StepView: View {
             Headline("They kept part of it")
             Prose("You accepted their reasons.")
         case .withdrawn:
-            Headline("You let it go")
-            Prose("The company wasn’t told.")
+            Headline("Withdrawn")
+            Prose("You closed this case. The company wasn’t told.")
         case .erased: EmptyView()
         }
         if let outcome = item.outcome {
@@ -380,8 +380,8 @@ private struct ComplaintStep: View {
     var body: some View {
         Chip(text: Text(verbatim: Date.now.longDay))
         Hairline()
-        Headline("Time to complain")
-        Prose("Your data protection authority can make \(item.company.name) act. It’s free, and you don’t need a lawyer. The app puts everything into one file.")
+        Headline("You can complain now")
+        Prose("Your data protection authority can order \(item.company.name) to act. A complaint is free. The app puts the letter and all mails into one file.")
         AuthorityBlock()
         Block("In the file") {
             RuledList {

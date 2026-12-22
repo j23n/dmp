@@ -22,7 +22,6 @@ struct QueueView: View {
                 if !filed.isEmpty {
                     Block("From your “\(model.watchedFolder)” folder") {
                         rows(filed)
-                        Note("The app took the company and your address there from the mail.")
                     }
                 }
                 if !others.isEmpty { Block("Ready to send") { rows(others) } }
@@ -112,7 +111,7 @@ struct EmptyQueue: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Hairline()
-            Headline("Nobody here yet")
+            Headline("The queue is empty")
             Prose("Add companies, or move one of their mails into your watched folder.", isQuiet: true)
             Button("Add companies") { navigator.open(.addCompanies) }.buttonStyle(.main)
         }

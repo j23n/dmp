@@ -10,9 +10,9 @@ struct WelcomeView: View {
                 .padding(.top, 20)
         } footer: {
             Text("Take it all back.").type(.display(54)).lineLimit(2).minimumScaleFactor(0.6).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
-            Text("The app asks each company to erase you, from your own mailbox, and stays on it until they do.")
+            Text("The app sends erasure requests from your own mailbox and tracks the replies.")
                 .type(TypeStyle(size: 17, weight: 400, leading: 4))
-            Note("Your mail and password stay on this device. Nothing is sent until you approve it, and no mail is ever deleted.")
+            Note("Your mail and password stay on this device. Nothing is sent without your approval.")
             Button("Connect your mailbox") { navigator.startSetup() }.buttonStyle(.main).padding(.top, 10)
         }
     }

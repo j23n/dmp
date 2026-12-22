@@ -67,13 +67,13 @@
         }
       }
     },
-    "%@ said no" : {
+    "%@ refused the sign-in" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sagt nein"
+            "value" : "%@ hat die Anmeldung abgelehnt"
           }
         }
       }
@@ -89,24 +89,13 @@
         }
       }
     },
-    "%@, as usual for your letters." : {
+    "%@ writes in %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, wie sonst in deinen Briefen."
-          }
-        }
-      }
-    },
-    "%@, because that’s the language %@ uses." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, weil %@ in dieser Sprache schreibt."
+            "value" : "%@ schreibt auf %@."
           }
         }
       }
@@ -144,17 +133,6 @@
         }
       }
     },
-    "%@. It doesn’t stop the clock." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Die Frist läuft weiter."
-          }
-        }
-      }
-    },
     "%@. Not sent for sure." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -173,6 +151,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@. Tippe, um alle zu sehen."
+          }
+        }
+      }
+    },
+    "%@. The deadline stays the same." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Die Frist bleibt gleich."
           }
         }
       }
@@ -587,7 +576,7 @@
         }
       }
     },
-    "%lld requests are out" : {
+    "%lld requests sent" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -596,13 +585,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Anfrage ist raus"
+                  "value" : "%lld Anfrage gesendet"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Anfragen sind raus"
+                  "value" : "%lld Anfragen gesendet"
                 }
               }
             }
@@ -614,13 +603,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld request is out"
+                  "value" : "%lld request sent"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld requests are out"
+                  "value" : "%lld requests sent"
                 }
               }
             }
@@ -721,7 +710,7 @@
         }
       }
     },
-    "%lld still to decide. Leave a company blank and nothing happens." : {
+    "%lld still to decide. Companies you leave blank get no mail." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -730,13 +719,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld noch offen. Lass eine Firma leer, und es passiert nichts."
+                  "value" : "%lld noch offen. Firmen ohne Auswahl bekommen keine Mail."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld noch offen. Lass eine Firma leer, und es passiert nichts."
+                  "value" : "%lld noch offen. Firmen ohne Auswahl bekommen keine Mail."
                 }
               }
             }
@@ -748,13 +737,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld still to decide. Leave a company blank and nothing happens."
+                  "value" : "%lld still to decide. Companies you leave blank get no mail."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld still to decide. Leave a company blank and nothing happens."
+                  "value" : "%lld still to decide. Companies you leave blank get no mail."
                 }
               }
             }
@@ -784,24 +773,13 @@
         }
       }
     },
-    "A company can’t undo this. Your accounts there will be gone." : {
+    "A company may take up to two extra months for a complex request. It has to give a reason." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Firma kann das nicht rückgängig machen. Deine Konten dort sind dann weg."
-          }
-        }
-      }
-    },
-    "A company may take up to two extra months if a request is complex, and it has to say why." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei einer komplexen Anfrage darf eine Firma bis zu zwei Monate länger brauchen. Sie muss sagen, warum."
+            "value" : "Bei einer komplexen Anfrage darf eine Firma bis zu zwei Monate länger brauchen. Sie muss einen Grund nennen."
           }
         }
       }
@@ -857,6 +835,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konto mit allen Daten"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
           }
         }
       }
@@ -1034,6 +1023,17 @@
         }
       }
     },
+    "Also on their website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch auf der Website"
+          }
+        }
+      }
+    },
     "Another address" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1100,13 +1100,13 @@
         }
       }
     },
-    "Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption." : {
+    "Any port works. The app never signs in without encryption." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Port geht. SSL/TLS verschlüsselt von Anfang an, STARTTLS gleich nach dem Verbinden. Die App meldet sich nie unverschlüsselt an."
+            "value" : "Jeder Port geht. Die App meldet sich nie unverschlüsselt an."
           }
         }
       }
@@ -1162,6 +1162,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "als %@"
+          }
+        }
+      }
+    },
+    "As %@, in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als %@, auf %@"
           }
         }
       }
@@ -1261,17 +1272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bayern"
-          }
-        }
-      }
-    },
-    "Before you send a reminder, the app makes sure there is no reply." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bevor du eine Erinnerung sendest, sieht die App nach, ob wirklich keine Antwort da ist."
           }
         }
       }
@@ -1397,35 +1397,13 @@
         }
       }
     },
-    "Changing the address or the language writes the letter again, so your own edits are lost." : {
+    "Changing the address or the language discards your edits." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit einer anderen Adresse oder Sprache wird der Brief neu geschrieben, und deine Änderungen gehen verloren."
-          }
-        }
-      }
-    },
-    "Changing the address or the language writes the letter again. Your own edits are lost." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit einer anderen Adresse oder Sprache wird der Brief neu geschrieben. Deine Änderungen gehen verloren."
-          }
-        }
-      }
-    },
-    "Check it against the page. A company can ignore a request that goes to a random address." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergleiche sie mit der Seite. Eine Anfrage an irgendeine Adresse darf die Firma ignorieren."
+            "value" : "Eine andere Adresse oder Sprache verwirft deine Änderungen."
           }
         }
       }
@@ -1859,13 +1837,13 @@
         }
       }
     },
-    "Customer or user name, if you have one" : {
+    "Customer or user name" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kundennummer oder Benutzername, falls vorhanden"
+            "value" : "Kundennummer oder Benutzername"
           }
         }
       }
@@ -2112,13 +2090,24 @@
         }
       }
     },
-    "Each company gets its own mail, a few seconds apart, so your provider doesn’t take it for spam." : {
+    "Due today" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Firma bekommt eine eigene Mail, im Abstand von ein paar Sekunden. So hält dein Anbieter das nicht für Spam."
+            "value" : "Heute fällig"
+          }
+        }
+      }
+    },
+    "Each company gets its own mail, a few seconds apart, to avoid your provider’s spam filter." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Firma bekommt eine eigene Mail, im Abstand von ein paar Sekunden, damit der Spamfilter deines Anbieters nicht anspringt."
           }
         }
       }
@@ -2189,13 +2178,13 @@
         }
       }
     },
-    "Erase means the account and all data. See first asks for a copy of your data, and you decide after that." : {
+    "Erase means the account and all data. See first asks for a copy of your data before you decide." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löschen heißt: das Konto und alle Daten. Bei Erst sehen verlangst du eine Kopie deiner Daten und entscheidest danach."
+            "value" : "Löschen heißt: das Konto und alle Daten. Bei Erst sehen verlangst du eine Kopie deiner Daten, bevor du entscheidest."
           }
         }
       }
@@ -2244,24 +2233,13 @@
         }
       }
     },
-    "Erasing can do real harm here" : {
+    "Erasing can end a contract or close a bank account or mailbox. It can’t be undone." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löschen kann hier echten Schaden anrichten"
-          }
-        }
-      }
-    },
-    "Erasing can do real harm here, for example to a contract, a bank account or your mail. A company can’t undo it." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Löschen kann hier echten Schaden anrichten, etwa bei einem Vertrag, einem Bankkonto oder deinen Mails. Die Firma kann es nicht rückgängig machen."
+            "value" : "Löschen kann einen Vertrag beenden oder ein Bankkonto oder Postfach schließen. Das lässt sich nicht rückgängig machen."
           }
         }
       }
@@ -2365,6 +2343,17 @@
         }
       }
     },
+    "For accounts you remember" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Konten, an die du dich erinnerst"
+          }
+        }
+      }
+    },
     "For answers the app can’t see, such as a letter or a call." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2431,13 +2420,13 @@
         }
       }
     },
-    "From any mail program, whenever one annoys you" : {
+    "From any mail program" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In jedem Mailprogramm, sobald dich eine nervt"
+            "value" : "Aus jedem Mailprogramm"
           }
         }
       }
@@ -2563,17 +2552,6 @@
         }
       }
     },
-    "Good for the ones you remember" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gut für alle, an die du dich erinnerst"
-          }
-        }
-      }
-    },
     "Got an answer some other way?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2640,17 +2618,6 @@
         }
       }
     },
-    "Here’s what they had on you" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das hatten sie über dich"
-          }
-        }
-      }
-    },
     "Hesse" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2691,17 +2658,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie exportiere ich sie?"
-          }
-        }
-      }
-    },
-    "How they find you" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So findet dich die Firma"
           }
         }
       }
@@ -2750,6 +2706,17 @@
         }
       }
     },
+    "If a company doesn’t answer, you get a reminder to send on day %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn eine Firma nicht antwortet, liegt an Tag %lld eine Erinnerung zum Senden bereit."
+          }
+        }
+      }
+    },
     "If it isn’t set up under “Send mail as”, Gmail may replace it with %@ without telling the app." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2761,24 +2728,13 @@
         }
       }
     },
-    "If one stays silent, you get a reminder to send on day %lld." : {
+    "If they don’t answer" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn eine schweigt, liegt an Tag %lld eine Erinnerung zum Senden bereit."
-          }
-        }
-      }
-    },
-    "If they stay silent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn sie weiter schweigen"
+            "value" : "Wenn sie nicht antworten"
           }
         }
       }
@@ -2860,13 +2816,13 @@
         }
       }
     },
-    "In Gmail this is a label. Moving mail there sends nothing: you decide in the app first." : {
+    "In Gmail this is a label. Moving mail there doesn’t send anything." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Gmail ist das ein Label. Dadurch wird nichts gesendet: Du entscheidest erst in der App."
+            "value" : "In Gmail ist das ein Label. Wenn du Mails dorthin verschiebst, wird nichts gesendet."
           }
         }
       }
@@ -2933,17 +2889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Mail kommt von der Firma, nennt aber dein Zeichen nicht."
-          }
-        }
-      }
-    },
-    "It tells you what comes of it, and that can take months. The file with all mails stays here." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie teilt dir mit, was daraus wird. Das kann Monate dauern. Die Datei mit allen Mails bleibt hier."
           }
         }
       }
@@ -3132,17 +3077,6 @@
         }
       }
     },
-    "Keeping invoices for some years is normal. If nothing else is missing, close the case." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dass Rechnungen ein paar Jahre bleiben, ist normal. Wenn sonst nichts fehlt, schließ den Fall."
-          }
-        }
-      }
-    },
     "Keeps the case open" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3194,17 +3128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuletzt geprüft: %@"
-          }
-        }
-      }
-    },
-    "last day" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "letzter Tag"
           }
         }
       }
@@ -3282,28 +3205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Such auf der Website nach „Datenschutz“ und gib die Adresse hier ein."
-          }
-        }
-      }
-    },
-    "Look on their website" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf der Website suchen"
-          }
-        }
-      }
-    },
-    "Look through it and save what you want to keep, such as photos. Then decide what happens to the account." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sieh es durch und sichere, was du behalten willst, etwa Fotos. Entscheide dann, was mit dem Konto passiert."
           }
         }
       }
@@ -3451,6 +3352,17 @@
         }
       }
     },
+    "Move a company’s mail there to add it to your queue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieb die Mail einer Firma dorthin, um sie in deine Warteschlange aufzunehmen."
+          }
+        }
+      }
+    },
     "Move a mail into “%@”" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3458,17 +3370,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail nach „%@“ verschieben"
-          }
-        }
-      }
-    },
-    "Move any company’s mail there, and it shows up in your queue." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verschieb die Mail einer Firma dorthin, und sie erscheint in deiner Warteschlange."
           }
         }
       }
@@ -3495,13 +3396,13 @@
         }
       }
     },
-    "Move with the arrow keys and press E, S or K. A company you leave blank gets no mail." : {
+    "Move with the arrow keys and press E, S or K. Companies you leave blank get no mail." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beweg dich mit den Pfeiltasten und drück E (Löschen), S (Erst sehen) oder K (Behalten). Wer leer bleibt, bekommt keine Mail."
+            "value" : "Beweg dich mit den Pfeiltasten und drück E (Löschen), S (Erst sehen) oder K (Behalten). Firmen ohne Auswahl bekommen keine Mail."
           }
         }
       }
@@ -3550,6 +3451,17 @@
         }
       }
     },
+    "New deadline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Frist"
+          }
+        }
+      }
+    },
     "New mail in this case just arrived, so nothing was sent. Read it first." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3583,13 +3495,13 @@
         }
       }
     },
-    "No address found on %@" : {
+    "No answer" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Adresse auf %@ gefunden"
+            "value" : "Keine Antwort"
           }
         }
       }
@@ -3645,17 +3557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nein, es geht um etwas anderes"
-          }
-        }
-      }
-    },
-    "Nobody here yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch niemand hier"
           }
         }
       }
@@ -3792,17 +3693,6 @@
         }
       }
     },
-    "Nothing to do. The app checks your mailbox and tells you when a reply comes or time is up." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts zu tun. Die App prüft dein Postfach und meldet sich, wenn eine Antwort kommt oder die Zeit um ist."
-          }
-        }
-      }
-    },
     "Notifications" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3873,17 +3763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus"
-          }
-        }
-      }
-    },
-    "Off: the app only adds what it sends to your Sent folder and touches nothing else. On: replies move once the app has its copy. Either way it never deletes mail." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus: Die App legt nur ihre gesendeten Mails im Ordner Gesendet ab und lässt alles andere, wie es ist. Ein: Antworten wandern in den Ordner, sobald die App ihre Kopie hat. Gelöscht wird in keinem Fall etwas."
           }
         }
       }
@@ -3976,17 +3855,6 @@
         }
       }
     },
-    "Open the page" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seite öffnen"
-          }
-        }
-      }
-    },
     "Open your account at %@ and create an app password." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4005,6 +3873,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Mail wird geöffnet"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
           }
         }
       }
@@ -4097,13 +3976,13 @@
         }
       }
     },
-    "Pick what fits, and the next step changes with it." : {
+    "Pick what fits." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähl aus, was passt. Der nächste Schritt ändert sich mit."
+            "value" : "Wähl aus, was passt."
           }
         }
       }
@@ -4185,13 +4064,13 @@
         }
       }
     },
-    "Read their mail and pick what fits. Then the app knows the next step." : {
+    "Read their mail and pick what fits." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lies die Mail und wähl aus, was passt. Dann kennt die App den nächsten Schritt."
+            "value" : "Lies die Mail und wähl aus, was passt."
           }
         }
       }
@@ -4435,6 +4314,17 @@
         }
       }
     },
+    "Save what you want to keep, such as photos, before you erase the account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichere, was du behalten willst, etwa Fotos, bevor du das Konto löschen lässt."
+          }
+        }
+      }
+    },
     "Saxony" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4508,6 +4398,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erst sehen"
+          }
+        }
+      }
+    },
+    "See it on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ ansehen"
           }
         }
       }
@@ -5034,24 +4935,24 @@
         }
       }
     },
-    "Still nothing" : {
+    "Still no answer" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immer noch nichts"
+            "value" : "Immer noch keine Antwort"
           }
         }
       }
     },
-    "Still nothing. Send the final notice." : {
+    "Still no answer. Send the final notice." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immer noch nichts. Schick die letzte Aufforderung."
+            "value" : "Immer noch keine Antwort. Schick die letzte Aufforderung."
           }
         }
       }
@@ -5133,13 +5034,13 @@
         }
       }
     },
-    "Tap one to read or change it. Each one goes out from the address that company knows, in its own language. Swipe a row to leave it for another day." : {
+    "Tap a request to read or change it. Swipe to leave it for later." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf eine Anfrage, um sie zu lesen oder zu ändern. Jede geht von der Adresse raus, die die Firma kennt, und in der passenden Sprache. Wisch eine Zeile weg, um sie aufzuheben."
+            "value" : "Tippe auf eine Anfrage, um sie zu lesen oder zu ändern. Wisch sie weg, um sie später zu senden."
           }
         }
       }
@@ -5177,13 +5078,13 @@
         }
       }
     },
-    "That can be true for invoices. But they have to name the law and say when they will delete the rest." : {
+    "That can apply to invoices. They have to name the law and say when they will delete the data." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei Rechnungen kann das stimmen. Aber sie müssen das Gesetz nennen und sagen, wann sie den Rest löschen."
+            "value" : "Bei Rechnungen kann das zutreffen. Sie müssen das Gesetz nennen und sagen, wann sie die Daten löschen."
           }
         }
       }
@@ -5221,24 +5122,13 @@
         }
       }
     },
-    "The app asks each company to erase you, from your own mailbox, and stays on it until they do." : {
+    "The app can add a folder called “%@” to your mailbox. Move a company’s mail into it to add the company to your queue." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App verlangt von jeder Firma deine Löschung, aus deinem eigenen Postfach, und bleibt dran, bis sie erledigt ist."
-          }
-        }
-      }
-    },
-    "The app can add a folder called “%@” to your mailbox. Move any company’s mail into it, in any mail program, and that company shows up in your queue." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App kann in deinem Postfach den Ordner „%@“ anlegen. Verschieb in einem beliebigen Mailprogramm die Mail einer Firma hinein, und sie erscheint in deiner Warteschlange."
+            "value" : "Die App kann in deinem Postfach den Ordner „%@“ anlegen. Verschieb die Mail einer Firma hinein, um die Firma in deine Warteschlange aufzunehmen."
           }
         }
       }
@@ -5272,6 +5162,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die App erkennt den Absender nicht"
+          }
+        }
+      }
+    },
+    "The app checks for a reply before you send a reminder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App sucht nach einer Antwort, bevor du eine Erinnerung sendest."
           }
         }
       }
@@ -5358,6 +5259,28 @@
         }
       }
     },
+    "The app found no address on %@. Look for “privacy” on their website." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App hat auf %@ keine Adresse gefunden. Such auf der Website nach „Datenschutz“."
+          }
+        }
+      }
+    },
+    "The app found this privacy contact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App hat diesen Datenschutzkontakt gefunden"
+          }
+        }
+      }
+    },
     "The app never sends a request twice by itself." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5369,24 +5292,35 @@
         }
       }
     },
-    "The app sorted this as “%@”. Pick what fits, and the next step changes with it." : {
+    "The app sends erasure requests from your own mailbox and tracks the replies." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App hat das als „%@“ eingeordnet. Wähl aus, was passt. Der nächste Schritt ändert sich mit."
+            "value" : "Die App sendet Löschanfragen aus deinem eigenen Postfach und verfolgt die Antworten."
           }
         }
       }
     },
-    "The app took the company and your address there from the mail." : {
+    "The app sorted this as “%@”. Pick what fits." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Firma und deine Adresse dort stammen aus der Mail."
+            "value" : "Die App hat das als „%@“ eingeordnet. Wähl aus, was passt."
+          }
+        }
+      }
+    },
+    "The app tells you when a reply comes or the time is up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App meldet sich, wenn eine Antwort kommt oder die Zeit um ist."
           }
         }
       }
@@ -5402,13 +5336,24 @@
         }
       }
     },
-    "The black bar is your address with them. It covers what they no longer have." : {
+    "The authority writes to you about the result. This can take months." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der schwarze Balken ist deine Adresse dort. Er verdeckt, was sie nicht mehr haben."
+            "value" : "Die Behörde teilt dir das Ergebnis mit. Das kann Monate dauern."
+          }
+        }
+      }
+    },
+    "The black bar covers the address they no longer have." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der schwarze Balken verdeckt die Adresse, die sie nicht mehr haben."
           }
         }
       }
@@ -5420,17 +5365,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Firma hat dein Konto noch. Du kannst jederzeit verlangen, dass sie alles löscht."
-          }
-        }
-      }
-    },
-    "The company wasn’t told." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Firma weiß davon nichts."
           }
         }
       }
@@ -5508,6 +5442,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im Brief steht weiter %@, damit sie dich finden. Aber %@ sieht %@ und fragt vielleicht, ob du es wirklich bist."
+          }
+        }
+      }
+    },
+    "The mail may contain a link." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht steht in der Mail ein Link."
           }
         }
       }
@@ -5633,28 +5578,6 @@
         }
       }
     },
-    "The month keeps running while you two talk." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Monat läuft weiter, während ihr euch schreibt."
-          }
-        }
-      }
-    },
-    "The new clock" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die neue Frist"
-          }
-        }
-      }
-    },
     "The others" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5684,6 +5607,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Frist für deine Anfrage ist abgelaufen. Öffne die App, um nach einer Antwort zu sehen und sonst eine Erinnerung zu schicken."
+          }
+        }
+      }
+    },
+    "The queue is empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Warteschlange ist leer"
           }
         }
       }
@@ -5732,13 +5666,13 @@
         }
       }
     },
-    "Their last day" : {
+    "Their deadline doesn’t change." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr letzter Tag"
+            "value" : "Ihre Frist ändert sich nicht."
           }
         }
       }
@@ -5809,13 +5743,13 @@
         }
       }
     },
-    "They can, once" : {
+    "They can extend once" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das dürfen sie, einmal"
+            "value" : "Einmal dürfen sie verlängern"
           }
         }
       }
@@ -5875,13 +5809,13 @@
         }
       }
     },
-    "They may have put a link into it." : {
+    "They may keep invoices. If nothing else is missing, close the case." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vielleicht steht ein Link darin."
+            "value" : "Rechnungen dürfen sie behalten. Wenn sonst nichts fehlt, schließ den Fall."
           }
         }
       }
@@ -5919,17 +5853,6 @@
         }
       }
     },
-    "They said nothing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie haben nichts gesagt"
-          }
-        }
-      }
-    },
     "They said one month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5941,13 +5864,13 @@
         }
       }
     },
-    "They say it’s done" : {
+    "They say it’s all erased" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie sagen, es ist erledigt"
+            "value" : "Laut der Firma ist alles gelöscht"
           }
         }
       }
@@ -6040,13 +5963,24 @@
         }
       }
     },
-    "This can close an account you still use or cost you records you need. The company can’t undo it. Banks, insurers and public bodies also have to keep some data by law." : {
+    "This can close an account you still use or cost you records you need. It can’t be undone. Banks, insurers and public bodies have to keep some data by law." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das kann ein Konto schließen, das du noch nutzt, oder Unterlagen kosten, die du brauchst. Die Firma kann es nicht rückgängig machen. Banken, Versicherungen und Behörden müssen manche Daten auch per Gesetz behalten."
+            "value" : "Das kann ein Konto schließen, das du noch nutzt, oder Unterlagen kosten, die du brauchst. Es lässt sich nicht rückgängig machen. Banken, Versicherungen und Behörden müssen manche Daten per Gesetz behalten."
+          }
+        }
+      }
+    },
+    "This can’t be undone. Your accounts there will be deleted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das lässt sich nicht rückgängig machen. Deine Konten dort werden gelöscht."
           }
         }
       }
@@ -6161,6 +6095,17 @@
         }
       }
     },
+    "This may close an account you need" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das schließt vielleicht ein Konto, das du brauchst"
+          }
+        }
+      }
+    },
     "This was in your spam folder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6238,17 +6183,6 @@
         }
       }
     },
-    "Time to complain" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeit für eine Beschwerde"
-          }
-        }
-      }
-    },
     "To" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6282,35 +6216,24 @@
         }
       }
     },
-    "Two-step sign-in is off. Most providers only offer app passwords when it’s on." : {
+    "Two-step sign-in is off. App passwords need it." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zwei-Faktor-Anmeldung ist aus. Die meisten Anbieter geben App-Passwörter nur aus, wenn sie an ist."
+            "value" : "Die Zwei-Faktor-Anmeldung ist aus. App-Passwörter brauchen sie."
           }
         }
       }
     },
-    "Two-step sign-in is on. Then you need an app password." : {
+    "Two-step sign-in is on. It needs an app password." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zwei-Faktor-Anmeldung ist an. Dann brauchst du ein App-Passwort."
-          }
-        }
-      }
-    },
-    "Type another" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Andere eingeben"
+            "value" : "Die Zwei-Faktor-Anmeldung ist an. Dafür brauchst du ein App-Passwort."
           }
         }
       }
@@ -6370,13 +6293,24 @@
         }
       }
     },
-    "Used when a mail or login doesn’t name another one. Do you use aliases? You don’t have to list them. Each request takes the address from the mail you filed or the login you imported." : {
+    "Use this contact" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gilt, wenn keine Mail und kein Login eine andere nennt. Du nutzt Aliase? Du musst sie nicht auflisten. Jede Anfrage nimmt die Adresse aus der abgelegten Mail oder dem eingelesenen Login."
+            "value" : "Diesen Kontakt nehmen"
+          }
+        }
+      }
+    },
+    "Used when a mail or login doesn’t name another one. You don’t need to list your aliases." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt, wenn eine Mail oder ein Login keine andere nennt. Aliase musst du nicht auflisten."
           }
         }
       }
@@ -6553,6 +6487,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Was du willst"
+          }
+        }
+      }
+    },
+    "When this is off, the app only adds what it sends to your Sent folder. It never deletes mail." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn das aus ist, legt die App nur ihre gesendeten Mails im Ordner Gesendet ab. Sie löscht nie Mails."
           }
         }
       }
@@ -6799,6 +6744,28 @@
         }
       }
     },
+    "You can complain now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst dich jetzt beschweren"
+          }
+        }
+      }
+    },
+    "You closed this case. The company wasn’t told." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Fall geschlossen. Die Firma hat davon nichts erfahren."
+          }
+        }
+      }
+    },
     "You create it in the security settings of your account." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6821,24 +6788,24 @@
         }
       }
     },
-    "You don’t have to" : {
+    "You don’t have to send it" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das musst du nicht"
+            "value" : "Das musst du nicht schicken"
           }
         }
       }
     },
-    "You don’t have to use it" : {
+    "You don’t have to use their form" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das musst du nicht nutzen"
+            "value" : "Das Formular musst du nicht nutzen"
           }
         }
       }
@@ -6865,17 +6832,6 @@
         }
       }
     },
-    "You let it go" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast es gut sein lassen"
-          }
-        }
-      }
-    },
     "You need its IMAP and SMTP servers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6887,24 +6843,13 @@
         }
       }
     },
-    "You pasted your normal password. It never works here." : {
+    "You pasted your normal password." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast dein normales Passwort eingefügt. Das geht hier nie."
-          }
-        }
-      }
-    },
-    "You rarely do. You wrote from the address they know, and they can only ask for more if they have real doubts about who you are." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur selten. Du hast von der Adresse geschrieben, die sie kennen. Mehr dürfen sie nur verlangen, wenn sie echte Zweifel haben, wer du bist."
+            "value" : "Du hast dein normales Passwort eingefügt."
           }
         }
       }
@@ -6927,6 +6872,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du hast die letzte Aufforderung geschickt"
+          }
+        }
+      }
+    },
+    "You wrote from the address they know. They can only ask for more if they have reasonable doubts about who you are." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast von der Adresse geschrieben, die sie kennen. Mehr dürfen sie nur verlangen, wenn sie begründete Zweifel haben, wer du bist."
           }
         }
       }
@@ -6997,13 +6953,13 @@
         }
       }
     },
-    "Your data protection authority can make %@ act. It’s free, and you don’t need a lawyer. The app puts everything into one file." : {
+    "Your data protection authority can order %@ to act. A complaint is free. The app puts the letter and all mails into one file." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Datenschutzbehörde kann %@ zum Handeln bringen. Das ist kostenlos, und du brauchst keine Anwältin und keinen Anwalt. Die App packt alles in eine Datei."
+            "value" : "Deine Datenschutzbehörde kann %@ zum Handeln verpflichten. Eine Beschwerde ist kostenlos. Die App packt den Brief und alle Mails in eine Datei."
           }
         }
       }
@@ -7019,13 +6975,13 @@
         }
       }
     },
-    "Your mail and password stay on this device. Nothing is sent until you approve it, and no mail is ever deleted." : {
+    "Your mail and password stay on this device. Nothing is sent without your approval." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Mails und dein Passwort bleiben auf diesem Gerät. Nichts wird ohne deine Freigabe gesendet, und keine Mail wird je gelöscht."
+            "value" : "Deine Mails und dein Passwort bleiben auf diesem Gerät. Nichts wird ohne deine Freigabe gesendet."
           }
         }
       }
@@ -7140,13 +7096,24 @@
         }
       }
     },
-    "Your request counts as it is. The draft says so. If their form is quick, using it can still be faster." : {
+    "Your request" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Anfrage gilt so, wie sie ist. Das steht auch im Entwurf. Ist das Formular kurz, geht es damit vielleicht trotzdem schneller."
+            "value" : "Deine Anfrage"
+          }
+        }
+      }
+    },
+    "Your request is valid without their form. Using the form may be faster." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Anfrage gilt auch ohne ihr Formular. Mit dem Formular geht es vielleicht schneller."
           }
         }
       }

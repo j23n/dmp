@@ -120,15 +120,15 @@ struct SignInView: View {
     private func problem(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Hairline()
-            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) said no") : String(localized: "That didn’t work")).type(.headline).drawsMarks().fixedSize(horizontal: false, vertical: true)
+            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) refused the sign-in") : String(localized: "That didn’t work")).type(.headline).drawsMarks().fixedSize(horizontal: false, vertical: true)
             if wasRefused {
                 Prose("The address or the password is wrong. The usual reasons:")
                 if usesAppPassword {
-                    Prose("You pasted your normal password. It never works here.")
-                    Prose("Two-step sign-in is off. Most providers only offer app passwords when it’s on.")
+                    Prose("You pasted your normal password.")
+                    Prose("Two-step sign-in is off. App passwords need it.")
                 } else {
                     Prose("IMAP is switched off in your account’s mail settings.")
-                    Prose("Two-step sign-in is on. Then you need an app password.")
+                    Prose("Two-step sign-in is on. It needs an app password.")
                 }
                 if let passwordPage { Link(destination: passwordPage) { Text("Make a new app password") }.buttonStyle(.second) }
             } else {
@@ -161,7 +161,7 @@ struct SignInView: View {
                 RuledList {
                     ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
                 }
-                Note("Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.")
+                Note("Any port works. The app never signs in without encryption.")
             }
         }
     }
@@ -327,7 +327,7 @@ struct YourDetailsView: View {
                             .textContentType(.emailAddress).typedExactly(isAddress: true)
                     }
                 }
-                Note("Used when a mail or login doesn’t name another one. Do you use aliases? You don’t have to list them. Each request takes the address from the mail you filed or the login you imported.")
+                Note("Used when a mail or login doesn’t name another one. You don’t need to list your aliases.")
             }
             VStack(alignment: .leading, spacing: 8) {
                 RuledList {
@@ -413,7 +413,7 @@ struct WatchedFolderView: View {
     var body: some View {
         Page(.back) {
             ScreenTitle("Collect companies while you read mail")
-            Prose("The app can add a folder called “\(folder)” to your mailbox. Move any company’s mail into it, in any mail program, and that company shows up in your queue.", isQuiet: true)
+            Prose("The app can add a folder called “\(folder)” to your mailbox. Move a company’s mail into it to add the company to your queue.", isQuiet: true)
             VStack(alignment: .leading, spacing: 16) {
                 Hairline()
                 VStack(alignment: .leading, spacing: 0) {
@@ -426,7 +426,7 @@ struct WatchedFolderView: View {
                 RuledList {
                     FieldBox(label: "Folder name") { TextField(text: $name) { EmptyView() } }
                 }
-                Note("In Gmail this is a label. Moving mail there sends nothing: you decide in the app first.")
+                Note("In Gmail this is a label. Moving mail there doesn’t send anything.")
                 if let failure { Text(marked: failure).type(.body).drawsMarks().fixedSize(horizontal: false, vertical: true) }
                 if !existing.isEmpty {
                     RuledList {

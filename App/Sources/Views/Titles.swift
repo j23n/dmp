@@ -72,7 +72,7 @@ extension CaseMail {
         case .bounce: String(localized: "Your mail came back")
         case .reply:
             switch replyKind {
-            case .confirmed: item.right == .erasure ? String(localized: "They say it’s done") : String(localized: "They sent your data")
+            case .confirmed: item.right == .erasure ? String(localized: "They say it’s all erased") : String(localized: "They sent your data")
             case .acknowledgement: String(localized: "Automatic acknowledgement")
             case .asksForIdentity: String(localized: "They asked for ID")
             case .pointsToForm: String(localized: "They pointed to a form")
@@ -90,7 +90,7 @@ extension CaseMail {
         return switch (delivery, replyKind) {
         case (.queued, _): String(localized: "Waiting to be sent")
         case (.sending, _), (.failed, _): String(localized: "\(day). Not sent for sure.")
-        case (_, .acknowledgement): String(localized: "\(day). It doesn’t stop the clock.")
+        case (_, .acknowledgement): String(localized: "\(day). The deadline stays the same.")
         default: day
         }
     }
@@ -147,13 +147,13 @@ enum StepText {
             }
         case .wait(let day):
             switch rules.daysLeft(until: day, from: .now) {
-            case ...0: String(localized: "last day")
+            case ...0: String(localized: "Due today")
             case let days: String(localized: "\(days) days left")
             }
         case .checkMailbox: String(localized: "Time is up. Checking your mailbox.")
         case .sendReminder: String(localized: "Time is up. Send a reminder.")
-        case .sendFinalNotice: String(localized: "Still nothing. Send the final notice.")
-        case .prepareComplaint: String(localized: "Time to complain")
+        case .sendFinalNotice: String(localized: "Still no answer. Send the final notice.")
+        case .prepareComplaint: String(localized: "You can complain now")
         case .closed(let kind): kind.title
         }
     }

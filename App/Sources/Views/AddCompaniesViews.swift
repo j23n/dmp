@@ -31,11 +31,11 @@ struct AddCompaniesView: View {
             }
             RuledList {
                 Button { navigator.open(.search) } label: {
-                    Row(Text("Search or pick common services"), Text("Good for the ones you remember"), opens: true)
+                    Row(Text("Search or pick common services"), Text("For accounts you remember"), opens: true)
                 }
                 .buttonStyle(.row)
                 if let watchedFolder {
-                    Row(Text("Move a mail into “\(watchedFolder)”"), Text("From any mail program, whenever one annoys you"))
+                    Row(Text("Move a mail into “\(watchedFolder)”"), Text("From any mail program"))
                 } else {
                     Button { navigator.open(.watchedFolder(nil)) } label: {
                         Row(Text("Collect companies from your mail"), Text("Set up a folder for them in your mailbox"), opens: true)

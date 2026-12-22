@@ -32,7 +32,7 @@ struct CasesView: View {
             if !closed.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     list("Closed", closed)
-                    if erased > 0 { Note("The black bar is your address with them. It covers what they no longer have.") }
+                    if erased > 0 { Note("The black bar covers the address they no longer have.") }
                 }
             }
         } footer: {

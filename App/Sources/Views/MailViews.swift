@@ -102,7 +102,7 @@ struct AttachmentList: View {
                     }
                 }
             } else if attachments != nil {
-                Row(Text("No file came with the mail"), Text("They may have put a link into it."))
+                Row(Text("No file came with the mail"), Text("The mail may contain a link."))
             } else {
                 Busy(text: "Opening the mail")
             }
@@ -144,9 +144,9 @@ struct LabelView: View {
         Page(.cancel) {
             ScreenTitle("What do they say?")
             if let mail, mail.labeledBy != .person, let kind = mail.replyKind {
-                Prose("The app sorted this as “\(kind.title)”. Pick what fits, and the next step changes with it.", isQuiet: true)
+                Prose("The app sorted this as “\(kind.title)”. Pick what fits.", isQuiet: true)
             } else {
-                Prose("Pick what fits, and the next step changes with it.", isQuiet: true)
+                Prose("Pick what fits.", isQuiet: true)
             }
             RuledList {
                 ForEach([ReplyKind.confirmed, .asksForIdentity, .pointsToForm, .announcesExtension, .refuses, .acknowledgement, .other], id: \.self) { kind in

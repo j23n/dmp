@@ -60,7 +60,7 @@ struct ReviewView: View {
             rows(requests(.erasure))
         }
         if !isWide {
-            Note("Tap one to read or change it. Each one goes out from the address that company knows, in its own language. Swipe a row to leave it for another day.")
+            Note("Tap a request to read or change it. Swipe to leave it for later.")
                 .padding(.bottom, 24)
         }
         if !requests(.access).isEmpty {
@@ -149,7 +149,7 @@ struct LetterView: View {
             addressMenu(request)
         }
         language(request)
-        Note("Changing the address or the language writes the letter again. Your own edits are lost.")
+        Note("Changing the address or the language discards your edits.")
     }
 
     @ViewBuilder private func wideHead(_ request: PreparedRequest) -> some View {
@@ -164,7 +164,7 @@ struct LetterView: View {
         }
         HStack(spacing: 16) {
             language(request).frame(width: 240)
-            Note("Changing the address or the language writes the letter again, so your own edits are lost.")
+            Note("Changing the address or the language discards your edits.")
             Spacer()
             editButton
         }
@@ -237,7 +237,7 @@ struct SendingView: View {
     var body: some View {
         Page {
             ScreenTitle("Sending \(min(sent + 1, model.batch.count)) of \(model.batch.count)")
-            Prose("Each company gets its own mail, a few seconds apart, so your provider doesn’t take it for spam.", isQuiet: true)
+            Prose("Each company gets its own mail, a few seconds apart, to avoid your provider’s spam filter.", isQuiet: true)
             RuledList {
                 ForEach(model.batch) { outgoing in
                     let state = state(of: mail(of: outgoing))
@@ -277,7 +277,7 @@ struct SendingView: View {
     }
 }
 
-/// What happens now that the requests are out.
+/// What happens now that the requests sent.
 struct SentView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
@@ -288,7 +288,7 @@ struct SentView: View {
 
     var body: some View {
         Page {
-            Text("\(count) requests are out").type(.placeTitle).minimumScaleFactor(0.6).padding(.top, 20).accessibilityAddTraits(.isHeader)
+            Text("\(count) requests sent").type(.placeTitle).minimumScaleFactor(0.6).padding(.top, 20).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 14) {
                 Hairline()
                 Text("They have until \(lastDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))").type(.bigHead)
@@ -298,7 +298,7 @@ struct SentView: View {
             VStack(alignment: .leading, spacing: 14) {
                 next("Replies come to your mailbox as usual. The app keeps its own copy of each one.")
                 next("Some companies ask questions first. The app drafts your answer, and you approve it.")
-                next("If one stays silent, you get a reminder to send on day \(days + 1).")
+                next("If a company doesn’t answer, you get a reminder to send on day \(days + 1).")
             }
         } footer: {
             if model.settings.sendsNotifications {

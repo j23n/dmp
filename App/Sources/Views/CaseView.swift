@@ -234,7 +234,7 @@ private struct AnswerDue: View {
                     Hairline().padding(.bottom, 6)
                     DayBar(days: clock.days, gone: clock.gone)
                     DayLabels(start: Text(verbatim: clock.start.shortDay), middle: Text("Day \(clock.gone)"), end: Text(verbatim: clock.end.shortDay))
-                    Note("The month keeps running while you two talk.")
+                    Note("Their deadline doesn’t change.")
                 }
             }
         }

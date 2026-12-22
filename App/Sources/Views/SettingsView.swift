@@ -109,7 +109,7 @@ struct MailboxView: View {
                         }
                     }
                     if let failure { Text(marked: failure).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true) }
-                    Note("Move any company’s mail there, and it shows up in your queue.")
+                    Note("Move a company’s mail there to add it to your queue.")
                 }
                 Block("Tidy up") {
                     RuledList {
@@ -120,7 +120,7 @@ struct MailboxView: View {
                         }
                         .toggleStyle(RowToggleStyle())
                     }
-                    Note("Off: the app only adds what it sends to your Sent folder and touches nothing else. On: replies move once the app has its copy. Either way it never deletes mail.")
+                    Note("When this is off, the app only adds what it sends to your Sent folder. It never deletes mail.")
                 }
                 RuledList {
                     Button { Task { await model.check() } } label: { Row(Text("Check now"), SettingsView.checked(account)) }.buttonStyle(.row).disabled(model.isChecking)

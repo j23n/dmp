@@ -70,7 +70,7 @@ private struct SortList: View {
             }
         } content: {
             ScreenTitle("What should they do?")
-            Prose("\(model.undecided.count) still to decide. Leave a company blank and nothing happens.", isQuiet: true)
+            Prose("\(model.undecided.count) still to decide. Companies you leave blank get no mail.", isQuiet: true)
             if isSearching {
                 FieldBox(label: "Company or website") { TextField(text: $text) { EmptyView() }.typedExactly() }
             }
@@ -81,7 +81,7 @@ private struct SortList: View {
                 list(nil, open)
                 list("Kept for safety", kept)
             }
-            Note("Erase means the account and all data. See first asks for a copy of your data, and you decide after that.")
+            Note("Erase means the account and all data. See first asks for a copy of your data before you decide.")
         } footer: {
             Button("Done, \(model.queue.count { $0.mark.right != nil }) marked") {
                 navigator.path = []
@@ -126,7 +126,7 @@ private struct SortList: View {
 
     @ViewBuilder private func detail(of item: QueueItem) -> some View {
         if item.isSensitive, item.mark == .erase {
-            Text(marked: String(localized: "Erasing can do real harm here")).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true)
+            Text(marked: String(localized: "This may close an account you need")).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true)
         } else {
             (item.contactEmail == nil ? Text("No privacy contact yet") : Text(verbatim: item.domain)).type(.note).foregroundStyle(.quiet).lineLimit(1)
         }
@@ -162,7 +162,7 @@ private struct QueueTable: View {
                 if model.unclearMails.isEmpty { EmptyQueue().frame(maxWidth: 420, alignment: .leading) }
             } else {
                 table
-                Note("Move with the arrow keys and press E, S or K. A company you leave blank gets no mail.")
+                Note("Move with the arrow keys and press E, S or K. Companies you leave blank get no mail.")
             }
         } footer: {
             EmptyView()
