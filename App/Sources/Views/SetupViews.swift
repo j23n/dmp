@@ -4,170 +4,43 @@ import Mail
 import Model
 import SwiftUI
 
-/// Where the person's mail is.
-struct ProviderView: View {
-    @Environment(Navigator.self) private var navigator
-
-    private var supported: [MailProvider] { MailProvider.all.filter { $0.password != .unsupported } }
-
-    var body: some View {
-        Page(.back) {
-            ScreenTitle("Where is your mail?")
-            Prose("Pick the mailbox your old accounts write to. You can add more later.", isQuiet: true)
-            RuledList {
-                ForEach(supported) { provider in
-                    choice(provider.name, detail(of: provider)) { navigator.open(.signIn(provider: provider.id, account: nil)) }
-                }
-                choice(String(localized: "Another provider"), Text("You need its IMAP and SMTP servers")) {
-                    navigator.open(.signIn(provider: nil, account: nil))
-                }
-            }
-            RuledList {
-                NameRow(name: "Outlook.com", detail: Text("Not supported yet. It needs Microsoft’s own sign-in."))
-            }
-        }
-    }
-
-    private func choice(_ name: String, _ detail: Text, action: @escaping () -> Void) -> some View {
-        Button(action: action) { NameRow(name: name, detail: detail, opens: true) }.buttonStyle(.row)
-    }
-
-    private func detail(of provider: MailProvider) -> Text {
-        if case .appPassword = provider.password { return Text("With an app password") }
-        return provider.needsIMAPSwitch ? Text("Switch on IMAP first") : Text("With your normal password")
-    }
-}
-
-/// Address and password of one mailbox, with what the app does with them.
-struct SignInView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    let providerID: String?
+/// Address, password and servers of a mailbox while the person types them.
+@MainActor
+@Observable
+final class SignInForm {
+    /// The provider the person chose, or nil for another one.
+    var providerID: String?
     /// The mailbox to sign in to again.
-    let accountID: MailAccount.ID?
-    @State private var address = ""
-    @State private var password = ""
-    @State private var incoming = ServerDraft(service: .imap)
-    @State private var outgoing = ServerDraft(service: .smtp)
+    let known: MailAccount?
+    var address: String
+    var password = ""
+    var incoming = ServerDraft(service: .imap)
+    var outgoing = ServerDraft(service: .smtp)
     /// Whether the person sets the servers of a mailbox whose servers the app knows.
-    @State private var changesServers = false
-    @State private var isConnecting = false
-    @State private var failure: String?
-    @State private var wasRefused = false
+    private(set) var changesServers = false
+    private(set) var isConnecting = false
+    private(set) var failure: String?
+    private(set) var wasRefused = false
 
-    /// An address of a known provider needs no servers, even when the person chose "Another provider".
-    private var provider: MailProvider? { MailProvider.all.first { $0.id == providerID } ?? MailProvider.of(address) }
-    private var known: MailAccount? { model.accounts.first { $0.id == accountID } }
-    private var usesAppPassword: Bool { if case .appPassword = provider?.password { true } else { false } }
-    private var passwordPage: URL? { if case .appPassword(let url) = provider?.password { url } else { nil } }
-    private var showsServers: Bool { changesServers || (provider == nil && known == nil) }
-    private var isComplete: Bool {
+    init(providerID: String?, known: MailAccount?) {
+        self.providerID = providerID
+        self.known = known
+        address = known?.address ?? ""
+    }
+
+    /// An address of a known provider needs no servers, even when the person chose another one.
+    var provider: MailProvider? { MailProvider.all.first { $0.id == providerID } ?? MailProvider.of(address) }
+    var usesAppPassword: Bool { if case .appPassword = provider?.password { true } else { false } }
+    /// Where the provider makes app passwords.
+    var passwordPage: URL? { if case .appPassword(let url) = provider?.password { url } else { nil } }
+    var showsServers: Bool { changesServers || (provider == nil && known == nil) }
+    var isComplete: Bool {
         EmailAddress.isValid(address) && !password.isEmpty && provider?.password != .unsupported
             && (!showsServers || (incoming.isComplete && outgoing.isComplete))
     }
 
-    var body: some View {
-        Page(.back) {
-            if let provider { ScreenTitle("Connect \(provider.name)") } else { ScreenTitle("Connect your mailbox") }
-            if provider == nil, known == nil, failure == nil {
-                Prose("You find the servers in your provider’s help pages, often under “Set up a mail program”.", isQuiet: true)
-            }
-            if let failure { problem(failure) } else { steps }
-            fields
-            if failure == nil { promise }
-        } footer: {
-            if isConnecting {
-                Busy(text: "Signing in")
-            } else {
-                Button(failure == nil ? "Connect" : "Try again") { connect() }.buttonStyle(.main).disabled(!isComplete)
-            }
-        }
-        .disabled(isConnecting)
-        .onAppear { if let known { address = known.address } }
-    }
-
-    // MARK: What to do first
-
-    @ViewBuilder private var steps: some View {
-        if let provider {
-            VStack(alignment: .leading, spacing: 14) {
-                Hairline()
-                if usesAppPassword {
-                    Prose("\(provider.name) asks for a password made just for this app. Your normal one won’t work.")
-                    if let passwordPage {
-                        step(1, Text("Open your account at \(provider.name) and create an app password."))
-                        Link(destination: passwordPage) { Text("Open \(provider.name)’s page") }.buttonStyle(.second)
-                        step(2, Text("Copy the password and paste it below."))
-                    } else {
-                        Prose("You create it in the security settings of your account.")
-                    }
-                } else if provider.needsIMAPSwitch {
-                    Prose("Switch on IMAP in the mail settings on \(provider.name)’s website first. With two-step sign-in you also need an app password.")
-                } else {
-                    Prose("Use the password you read your mail with.")
-                }
-            }
-        }
-    }
-
-    private func step(_ number: Int, _ text: Text) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(verbatim: "\(number)").type(.chip).foregroundStyle(.paper).frame(width: 26, height: 26).background(.ink, in: .circle)
-            text.type(.body).padding(.top, 2)
-        }
-    }
-
-    private func problem(_ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Hairline()
-            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) refused the sign-in") : String(localized: "That didn’t work")).type(.headline).drawsMarks().fixedSize(horizontal: false, vertical: true)
-            if wasRefused {
-                Prose("The address or the password is wrong. The usual reasons:")
-                if usesAppPassword {
-                    Prose("You pasted your normal password.")
-                    Prose("Two-step sign-in is off. App passwords need it.")
-                } else {
-                    Prose("IMAP is switched off in your account’s mail settings.")
-                    Prose("Two-step sign-in is on. It needs an app password.")
-                }
-                if let passwordPage { Link(destination: passwordPage) { Text("Make a new app password") }.buttonStyle(.second) }
-            } else {
-                Prose(Text(verbatim: text))
-                if showsServers { Prose("Check the names of the servers, their ports and the encryption. Usual ports are 993 for IMAP, and 465 or 587 for SMTP.", isQuiet: true) }
-            }
-        }
-    }
-
-    // MARK: The form
-
-    @ViewBuilder private var fields: some View {
-        RuledList {
-            FieldBox(label: "Mail address") {
-                TextField(text: $address, prompt: Text(verbatim: "alex@example.org")) { EmptyView() }
-                    .textContentType(.emailAddress).typedExactly(isAddress: true).disabled(known != nil)
-            }
-            FieldBox(label: usesAppPassword ? "App password" : "Password") {
-                SecureField(text: $password) { EmptyView() }.onSubmit { if isComplete { connect() } }
-            }
-            if !showsServers { Button("Change servers and ports") { changeServers() }.buttonStyle(.underlined).padding(.vertical, 4) }
-        }
-        if showsServers {
-            Block("Receiving mail") {
-                RuledList {
-                    ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $incoming)
-                }
-            }
-            Block("Sending mail") {
-                RuledList {
-                    ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
-                }
-                Note("Any port works. The app never signs in without encryption.")
-            }
-        }
-    }
-
     /// Shows the servers, starting with the ones the app would use.
-    private func changeServers() {
+    func changeServers() {
         if let account = known ?? provider?.account(for: address) {
             incoming.fill(from: account.incoming)
             outgoing.fill(from: account.outgoing)
@@ -190,52 +63,25 @@ struct SignInView: View {
         return account
     }
 
-    private var promise: some View {
-        Block("What the app does with access") {
-            VStack(alignment: .leading, spacing: 12) {
-                Hairline()
-                point("checkmark", "Sends the mails you approve")
-                point("checkmark", "Looks for replies to them, in spam and trash too")
-                point("checkmark", "Reads the one folder you choose")
-                point("xmark", "Reads nothing else, and never deletes mail")
-                Note("A mail provider can only grant access to the whole mailbox. These limits are the app’s own rules. The password stays in this device’s keychain.")
-            }
-        }
-    }
-
-    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .medium)).frame(width: 20).accessibilityHidden(true)
-            Text(text).type(.detail)
-        }
-    }
-
-    private func connect() {
+    /// Signs in, and saves the mailbox when that worked.
+    func connect(_ model: AppModel) async -> MailAccount? {
         isConnecting = true
+        defer { isConnecting = false }
         let account = account
-        Task {
-            defer { isConnecting = false }
-            do {
-                // App passwords are shown in groups, and people copy the spaces too.
-                try await model.connect(account, password: usesAppPassword ? password.filter { !$0.isWhitespace } : password)
-                if known != nil, !navigator.isSettingUp {
-                    navigator.path = []
-                    await model.check()
-                } else if navigator.isSettingUp {
-                    navigator.open(.yourDetails)
-                } else {
-                    navigator.path = [.mailbox(account.id)]
-                }
-            } catch {
-                if case MailError.signInRefused = error { wasRefused = true } else { wasRefused = false }
-                failure = ErrorText.describe(error)
-            }
+        do {
+            // App passwords are shown in groups, and people copy the spaces too.
+            try await model.connect(account, password: usesAppPassword ? password.filter { !$0.isWhitespace } : password)
+            return account
+        } catch {
+            if case MailError.signInRefused = error { wasRefused = true } else { wasRefused = false }
+            failure = ErrorText.describe(error)
+            return nil
         }
     }
 }
 
 /// A mail server while the person types it.
-private struct ServerDraft {
+struct ServerDraft {
     let service: MailService
     var host = ""
     var port: String
@@ -268,6 +114,145 @@ private struct ServerDraft {
     }
 }
 
+#if os(iOS)
+/// Where the person's mail is.
+struct ProviderView: View {
+    @Environment(Navigator.self) private var navigator
+
+    private var supported: [MailProvider] { MailProvider.all.filter { $0.password != .unsupported } }
+
+    var body: some View {
+        Page(.back) {
+            ScreenTitle("Where is your mail?")
+            Prose("Pick the mailbox your old accounts write to. You can add more later.", isQuiet: true)
+            ListCard {
+                ForEach(supported) { provider in
+                    choice(provider.name, detail(of: provider)) { navigator.open(.signIn(provider: provider.id, account: nil)) }
+                }
+                choice(String(localized: "Another provider"), Text("You need its IMAP and SMTP servers")) {
+                    navigator.open(.signIn(provider: nil, account: nil))
+                }
+            }
+            ListCard { Row(name: "Outlook.com", Text("Not supported yet. It needs Microsoft’s own sign-in.")) }
+        }
+    }
+
+    private func choice(_ name: String, _ detail: Text, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Row(name: name, detail, opens: true) }.buttonStyle(.row)
+    }
+
+    private func detail(of provider: MailProvider) -> Text {
+        if case .appPassword = provider.password { return Text("With an app password") }
+        return provider.needsIMAPSwitch ? Text("Switch on IMAP first") : Text("With your normal password")
+    }
+}
+
+/// Address and password of one mailbox, with what the app does with them.
+struct SignInView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    @State private var form: SignInForm
+
+    init(providerID: String?, account: MailAccount?) { _form = State(initialValue: SignInForm(providerID: providerID, known: account)) }
+
+    var body: some View {
+        Page(.back) {
+            if let provider = form.provider { ScreenTitle("Connect \(provider.name)") } else { ScreenTitle("Connect your mailbox") }
+            if form.provider == nil, form.known == nil, form.failure == nil {
+                Prose("You find the servers in your provider’s help pages, often under “Set up a mail program”.", isQuiet: true)
+            }
+            if form.failure != nil { problem } else { steps }
+            fields
+            if form.failure == nil { promise }
+        } footer: {
+            if form.isConnecting {
+                Busy(text: "Signing in")
+            } else {
+                Button(form.failure == nil ? "Connect" : "Try again") { connect() }.buttonStyle(.main).disabled(!form.isComplete)
+            }
+        }
+        .disabled(form.isConnecting)
+    }
+
+    // MARK: What to do first
+
+    @ViewBuilder private var steps: some View {
+        if let provider = form.provider {
+            Card(spacing: 12) {
+                if let page = form.passwordPage {
+                    Prose("\(provider.name) asks for a password made just for this app. Your normal one won’t work.")
+                    step(1, Text("Open your account at \(provider.name) and create an app password."))
+                    Link(destination: page) { Text("Open \(provider.name)’s page") }.buttonStyle(.second)
+                    step(2, Text("Copy the password and paste it below."))
+                } else {
+                    SignInHint(form: form)
+                }
+            }
+        }
+    }
+
+    private func step(_ number: Int, _ text: Text) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(verbatim: "\(number)").type(.chip).foregroundStyle(.paper).frame(width: 26, height: 26).background(.ink, in: .circle)
+            text.type(.detail).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+        }
+    }
+
+    private var problem: some View {
+        QuestionCard(question: form.wasRefused ? Text("\(form.provider?.name ?? form.address) refused the sign-in") : Text("That didn’t work")) {
+            SignInProblem(form: form)
+            if form.wasRefused, let page = form.passwordPage { Link(destination: page) { Text("Make a new app password") }.buttonStyle(.second) }
+        }
+    }
+
+    // MARK: The form
+
+    @ViewBuilder private var fields: some View {
+        ListCard {
+            FieldBox(label: "Mail address") {
+                TextField(text: $form.address, prompt: Text(verbatim: "alex@example.org")) { EmptyView() }
+                    .textContentType(.emailAddress).typedExactly(isAddress: true).disabled(form.known != nil)
+            }
+            FieldBox(label: form.usesAppPassword ? "App password" : "Password") {
+                SecureField(text: $form.password) { EmptyView() }.onSubmit { if form.isComplete { connect() } }
+            }
+            if !form.showsServers { Button("Change servers and ports") { form.changeServers() }.buttonStyle(.underlined).padding(.vertical, 4) }
+        }
+        if form.showsServers {
+            Block("Receiving mail") {
+                ListCard { ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $form.incoming) }
+            }
+            Block("Sending mail") {
+                ListCard { ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $form.outgoing) }
+                Note("Any port works. The app never signs in without encryption.")
+            }
+        }
+    }
+
+    private var promise: some View {
+        Block("What the app does with access") {
+            Card(spacing: 10) {
+                AccessRules()
+            }
+            Note("A mail provider can only grant access to the whole mailbox. These limits are the app’s own rules. The password stays in this device’s keychain.")
+        }
+    }
+
+    private func connect() {
+        Task {
+            guard let account = await form.connect(model) else { return }
+            if navigator.isSettingUp {
+                navigator.open(.yourDetails)
+            } else if form.known != nil {
+                navigator.path = []
+                await model.check()
+            } else {
+                navigator.path = [.mailbox(account.id)]
+            }
+        }
+    }
+}
+
 /// The name, the port and the encryption of a mail server.
 private struct ServerFields: View {
     let host: LocalizedStringKey
@@ -288,15 +273,68 @@ private struct ServerFields: View {
                 }
                 .frame(width: 104)
             }
-            MenuRow(title: Text(encryption), value: Self.name(draft.security)) {
+            MenuRow(title: Text(encryption), value: draft.security.title) {
                 ForEach([MailAccount.Security.tls, .startTLS], id: \.self) { security in
-                    Button(Self.name(security)) { draft.security = security }
+                    Button(security.title) { draft.security = security }
                 }
             }
         }
     }
 
-    private static func name(_ security: MailAccount.Security) -> String { security == .tls ? "SSL/TLS" : "STARTTLS" }
+}
+
+#endif
+
+extension MailAccount.Security {
+    var title: String { self == .tls ? "SSL/TLS" : "STARTTLS" }
+}
+
+/// What a provider asks for before the sign-in works.
+struct SignInHint: View {
+    let form: SignInForm
+
+    var body: some View {
+        if let provider = form.provider {
+            if form.usesAppPassword {
+                Prose("\(provider.name) asks for a password made just for this app. Your normal one won’t work. You create it in the security settings of your account.")
+            } else if provider.needsIMAPSwitch {
+                Prose("Switch on IMAP in the mail settings on \(provider.name)’s website first. With two-step sign-in you also need an app password.")
+            } else {
+                Prose("Use the password you read your mail with.")
+            }
+        }
+    }
+}
+
+/// What the app does in the mailbox, and what it leaves alone.
+struct AccessRules: View {
+    var body: some View {
+        SymbolLine(symbol: "checkmark", text: Text("Sends the mails you approve"))
+        SymbolLine(symbol: "checkmark", text: Text("Looks for replies to them, in spam and trash too"))
+        SymbolLine(symbol: "checkmark", text: Text("Reads the one folder you choose"))
+        SymbolLine(symbol: "xmark", text: Text("Reads nothing else, and never deletes mail"))
+    }
+}
+
+/// Why the sign-in didn't work.
+struct SignInProblem: View {
+    let form: SignInForm
+
+    var body: some View {
+        if form.wasRefused {
+            Prose("The address or the password is wrong. The usual reasons:")
+            if form.usesAppPassword {
+                Prose("You pasted your normal password.")
+                Prose("Two-step sign-in is off. App passwords need it.")
+            } else {
+                Prose("IMAP is switched off in your account’s mail settings.")
+                Prose("Two-step sign-in is on. It needs an app password.")
+            }
+        } else {
+            Prose(Text(verbatim: form.failure ?? ""))
+            if form.showsServers { Prose("Check the names of the servers, their ports and the encryption. Usual ports are 993 for IMAP, and 465 or 587 for SMTP.", isQuiet: true) }
+        }
+    }
 }
 
 /// The person's name and what fills in when a request names nothing else.
@@ -309,19 +347,20 @@ struct YourDetailsView: View {
     @State private var language = LetterLanguage.english
 
     var body: some View {
-        Page(navigator.isSettingUp ? nil : .to("Settings")) {
-            VStack(alignment: .leading, spacing: 12) {
-                if navigator.isSettingUp, let account = model.accounts.first {
-                    Label { Text("\(account.address) is connected").type(.rowTitle) } icon: { Image(systemName: "checkmark").font(.system(size: 14, weight: .medium)) }
+        Page(navigator.isSettingUp ? nil : .back) {
+            if navigator.isSettingUp, let account = model.accounts.first {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .medium)).accessibilityHidden(true)
+                    Text("\(account.address) is connected").type(.label)
                 }
-                ScreenTitle("How do companies know you?")
             }
+            ScreenTitle("How do companies know you?")
             Prose("Your name goes into every request. The address can be different each time.", isQuiet: true)
-            RuledList {
+            ListCard {
                 FieldBox(label: "Full name") { TextField(text: $name) { EmptyView() }.textContentType(.name) }
             }
             VStack(alignment: .leading, spacing: 8) {
-                RuledList {
+                ListCard {
                     FieldBox(label: "Default address") {
                         TextField(text: $address, prompt: Text(verbatim: model.accounts.first?.address ?? "")) { EmptyView() }
                             .textContentType(.emailAddress).typedExactly(isAddress: true)
@@ -330,7 +369,7 @@ struct YourDetailsView: View {
                 Note("Used when a mail or login doesn’t name another one. You don’t need to list your aliases.")
             }
             VStack(alignment: .leading, spacing: 8) {
-                RuledList {
+                ListCard {
                     CountryRow(code: country) { country = $0 }
                     LetterLanguageRow(language: language, detail: Text("You can change it for each company")) { language = $0 }
                 }
@@ -414,25 +453,20 @@ struct WatchedFolderView: View {
         Page(.back) {
             ScreenTitle("Collect companies while you read mail")
             Prose("The app can add a folder called “\(folder)” to your mailbox. Move a company’s mail into it to add the company to your queue.", isQuiet: true)
-            VStack(alignment: .leading, spacing: 16) {
-                Hairline()
-                VStack(alignment: .leading, spacing: 0) {
-                    example("tray", Text("Inbox"))
-                    example("folder", Text("Sent"))
-                    example("folder", Text(verbatim: folder), isChosen: true)
-                    example("folder", Text("Archive"))
-                }
-                .accessibilityHidden(true)
-                RuledList {
-                    FieldBox(label: "Folder name") { TextField(text: $name) { EmptyView() } }
-                }
-                Note("In Gmail this is a label. Moving mail there doesn’t send anything.")
-                if let failure { Text(marked: failure).type(.body).drawsMarks().fixedSize(horizontal: false, vertical: true) }
-                if !existing.isEmpty {
-                    RuledList {
-                        MenuRow(title: Text("Or use a folder you have"), value: String(localized: "Choose")) {
-                            ForEach(existing, id: \.self) { folder in Button(folder) { use(folder) } }
-                        }
+            Card(spacing: 0) {
+                example("tray", Text("Inbox"))
+                example("folder", Text("Sent"))
+                example("folder", Text(verbatim: folder), isChosen: true)
+                example("folder", Text("Archive"))
+            }
+            .accessibilityHidden(true)
+            ListCard { FieldBox(label: "Folder name") { TextField(text: $name) { EmptyView() } } }
+            Note("In Gmail this is a label. Moving mail there doesn’t send anything.")
+            if let failure { Card { Text(verbatim: failure).type(.label).fixedSize(horizontal: false, vertical: true) } }
+            if !existing.isEmpty {
+                ListCard {
+                    MenuRow(title: Text("Or use a folder you have"), value: String(localized: "Choose")) {
+                        ForEach(existing, id: \.self) { folder in Button(folder) { use(folder) } }
                     }
                 }
             }
@@ -453,12 +487,12 @@ struct WatchedFolderView: View {
     private func example(_ symbol: String, _ title: Text, isChosen: Bool = false) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol).font(.system(size: 15, weight: .medium)).frame(width: 22)
-            title.type(isChosen ? .rowTitle : .body)
+            title.type(isChosen ? .name : .value)
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
         .foregroundStyle(isChosen ? Color.paper : Color.ink)
-        .background(isChosen ? Color.ink : Color.clear, in: .rect(cornerRadius: 9))
+        .background(isChosen ? Color.ink : Color.clear, in: .rect(cornerRadius: 10))
     }
 
     private func create() {
@@ -485,6 +519,11 @@ struct WatchedFolderView: View {
     }
 
     private func goOn() {
-        if navigator.isSettingUp { navigator.open(.addCompanies) } else { navigator.back() }
+        guard navigator.isSettingUp else { return navigator.back() }
+        #if os(macOS)
+        navigator.go(to: .queue, [.addCompanies])
+        #else
+        navigator.open(.addCompanies)
+        #endif
     }
 }

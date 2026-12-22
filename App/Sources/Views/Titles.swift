@@ -69,18 +69,18 @@ extension CaseMail {
         switch kind {
         case .request: item.right == .erasure ? String(localized: "You asked them to erase your data") : String(localized: "You asked for a copy of your data")
         case .reminder: String(localized: "You sent a reminder")
-        case .finalNotice: String(localized: "You sent the final notice")
+        case .finalNotice: String(localized: "You sent a final notice")
         case .answer: answered(in: item) == .asksForIdentity ? String(localized: "You answered without the ID") : String(localized: "You answered")
         case .bounce: String(localized: "Your mail came back")
         case .reply:
             switch replyKind {
-            case .confirmed: item.right == .erasure ? String(localized: "They say it’s all erased") : String(localized: "They sent your data")
-            case .acknowledgement: String(localized: "Automatic acknowledgement")
-            case .asksForIdentity: String(localized: "They asked for ID")
+            case .confirmed: item.right == .erasure ? String(localized: "They say your data is erased") : String(localized: "They sent your data")
+            case .acknowledgement: String(localized: "They sent an automatic reply")
+            case .asksForIdentity: asksForDocument ? String(localized: "They asked for a copy of your ID") : String(localized: "They asked for ID or details")
             case .asksToConfirm: String(localized: "They asked you to confirm your address")
             case .pointsToForm: String(localized: "They pointed to a form")
             case .announcesExtension: String(localized: "They asked for more time")
-            case .refuses: String(localized: "They want to keep data")
+            case .refuses: item.right == .erasure ? String(localized: "They want to keep part of your data") : String(localized: "They refused part of your request")
             case .other, nil: String(localized: "They wrote to you")
             }
         }
@@ -88,14 +88,12 @@ extension CaseMail {
 
     private func answered(in item: PrivacyCase) -> ReplyKind? { item.mails.first { $0.messageID == inReplyTo }?.replyKind }
 
-    var eventDetail: String {
-        let day = date.longDay
-        return switch (delivery, replyKind) {
-        case (.queued, _): String(localized: "Waiting to be sent")
-        case (.sending, _), (.failed, _): String(localized: "\(day). Not sent for sure.")
-        case (_, .acknowledgement): String(localized: "\(day). The deadline stays the same.")
-        default: day
-        }
+    /// Whether they want to see an ID, and not only more details.
+    var asksForDocument: Bool {
+        "\(quote ?? "") \(subject)".range(
+            of: "(copy|photo|scan|picture) of (your|the|an) (id|identity|passport|driver)|\\bid[ -](card|copy|document)|identity (card|document)|passport|reisepass|ausweis(es|kopie|dokument)?\\b",
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil
     }
 }
 
@@ -132,31 +130,45 @@ enum GermanState {
 
 /// The next step in a few words, for a list.
 enum StepText {
-    static func short(_ step: NextStep, _ item: PrivacyCase, rules: DeadlineRules) -> String {
+    /// What a case needs, or how it ended, below the company's name.
+    static func line(_ item: PrivacyCase, step: NextStep, rules: DeadlineRules) -> String {
+        guard let outcome = item.outcome else { return short(step, item, rules: rules) }
+        let day = outcome.date.longDay
+        switch outcome.kind {
+        case .erased:
+            if let note = outcome.note, !note.isEmpty { return String(localized: "Erased on \(day), \(note)") }
+            return String(localized: "Erased on \(day)")
+        case .complaintFiled: return String(localized: "Complaint filed on \(day)")
+        default: return "\(outcome.kind.title), \(day)"
+        }
+    }
+
+    /// With `isTight`, only the days, next to a name.
+    static func short(_ step: NextStep, _ item: PrivacyCase, rules: DeadlineRules, isTight: Bool = false) -> String {
         switch step {
         case .send: String(localized: "Waiting to go out")
-        case .resolveSending: String(localized: "Your mail didn’t go out")
+        case .resolveSending: String(localized: "The mail may not be sent")
         case .confirmMatch: String(localized: "Is this mail about your request?")
         case .correctAddress: String(localized: "The address didn’t work")
         case .labelReply: String(localized: "They wrote to you")
         case .confirmOutcome: item.right == .erasure ? String(localized: "Says your data is erased") : String(localized: "Sent your data")
         case .confirmExtension: String(localized: "Needs more time")
-        case .answer(_, let kind):
+        case .answer(let id, let kind):
             switch kind {
-            case .asksForIdentity: String(localized: "Asks for ID or details")
+            case .asksForIdentity: item[mail: id]?.asksForDocument == true ? String(localized: "Asks for a copy of your ID") : String(localized: "Asks for ID or details")
             case .asksToConfirm: String(localized: "Asks you to confirm your address")
             case .pointsToForm: String(localized: "Points to a form")
-            case .refuses: String(localized: "Wants to keep part of your data")
+            case .refuses: item.right == .erasure ? String(localized: "Wants to keep part of your data") : String(localized: "Refuses part of your request")
             default: String(localized: "They wrote to you")
             }
         case .wait(let day):
             switch rules.daysLeft(until: day, from: .now) {
             case ...0: String(localized: "Due today")
-            case let days: String(localized: "\(days) days left")
+            case let days: isTight ? String(localized: "\(days) days") : String(localized: "\(days) days left")
             }
-        case .checkMailbox: String(localized: "Time is up. Checking your mailbox.")
-        case .sendReminder: String(localized: "Time is up. Send a reminder.")
-        case .sendFinalNotice: String(localized: "Still no answer. Send the final notice.")
+        case .checkMailbox: String(localized: "Time is up")
+        case .sendReminder: String(localized: "Didn’t answer in time")
+        case .sendFinalNotice: String(localized: "Still no answer")
         case .prepareComplaint: String(localized: "You can complain now")
         case .closed(let kind): kind.title
         }

@@ -2,132 +2,61 @@ import Engine
 import Model
 import SwiftUI
 
-/// What the person can do in a case, for the buttons on its screens.
-@MainActor
-struct CaseActions {
-    let model: AppModel
-    let navigator: Navigator
-    let item: PrivacyCase
-
-    func change(_ work: @escaping () async throws -> Void) { Task { await model.perform(work) } }
-
-    func write(_ kind: CaseMail.Kind, answering reply: CaseMail.ID? = nil) { navigator.open(.draft(item.id, kind, answering: reply)) }
-
-    func close(as kind: CaseOutcome.Kind, because reply: CaseMail.ID? = nil) {
-        change { try await model.center.close(item.id, as: kind, because: reply) }
-    }
-
-    func eraseNow(because reply: CaseMail.ID) {
-        Task {
-            var next: QueueItem.ID?
-            guard await model.perform({ next = try await model.center.eraseAfterAccess(item.id, because: reply) }), let next else { return }
-            await model.startReview([next])
-            navigator.go(to: .queue, [.review])
-        }
-    }
-
-    /// The button that answers a reply of this kind.
-    func answerTitle(_ kind: ReplyKind) -> LocalizedStringKey {
-        switch kind {
-        case .asksForIdentity: "Answer without the ID"
-        case .pointsToForm: "Answer without the form"
-        case .refuses: "Ask which law, and until when"
-        default: "Write an answer"
-        }
-    }
-
-    /// The next case that waits for the person.
-    var next: PrivacyCase? { model.needingYou.first { $0.id != item.id } }
-
-    func goToNext() {
-        if let next { navigator.path = [.privacyCase(next.id)] }
-    }
-}
-
-/// One case: what to do now, how much time there is, and everything that happened.
+/// One case: the question it has for the person, the company's mail, and what happened so far.
 struct CaseView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     @Environment(\.isWide) private var isWide
     let id: PrivacyCase.ID
-    @State private var width: CGFloat = 0
-
-    /// Room for the mail next to the case.
-    private var hasRoom: Bool { isWide && width > 700 }
 
     var body: some View {
         if let item = model.cases.first(where: { $0.id == id }) {
-            Group {
-                if item.outcome?.kind == .erased { ClosedView(item: item) } else { open(item) }
+            let step = model.step(of: item)
+            Page(way: isWide ? nil : .to("Cases"), title: barTitle(item), refresh: { await model.check() }) {
+                if isWide {
+                    ShareLink(item: model.folder(of: item)) { IconLabel(symbol: "square.and.arrow.up") }
+                        .buttonStyle(.row).accessibilityLabel("Share this case").help("Share this case")
+                }
+                CaseMenu(item: item, step: step)
+            } content: {
+                StepCard(item: item, step: step)
+                below(step, item)
+                if item.outcome?.kind == .erased { ErasedData(item: item) }
+                HappenedCard(item: item, step: step)
+            } footer: {
+                EmptyView()
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         } else {
-            Page(isWide ? nil : .to("Cases")) { Headline("This case is gone") }
+            Page(isWide ? nil : .to("Cases")) { QuestionCard(question: Text("This case is gone"), needsYou: false) { EmptyView() } }
         }
     }
 
-    private func open(_ item: PrivacyCase) -> some View {
-        let step = model.step(of: item)
-        return Page(way: isWide ? nil : .to("Cases"), width: hasRoom ? nil : Metric.readable, refresh: { await model.check() }) {
-            if isWide { CheckButton() }
-            CaseMenu(item: item)
-        } content: {
-            NameTitle(name: item.company.name)
-            if hasRoom, let mail = step.mail(in: item) {
-                HStack(alignment: .top, spacing: 28) {
-                    main(item, step, showsMailLink: false).frame(maxWidth: .infinity, alignment: .topLeading)
-                    MailText(item: item, mail: mail).frame(maxWidth: .infinity, alignment: .topLeading)
-                }
-            } else {
-                main(item, step, showsMailLink: true)
-            }
-        } footer: {
-            // After an answer, the next case is one tap away.
-            if case .wait = step, let last = item.mails.last, last.isOutgoing, last.kind != .request, Calendar.current.isDateInToday(last.date) {
-                NextCaseButton(item: item)
-            }
+    /// The Mac names the company in the bar, and the other screens on the card.
+    private func barTitle(_ item: PrivacyCase) -> String? {
+        #if os(macOS)
+        item.company.name
+        #else
+        nil
+        #endif
+    }
+
+    /// What the question is about, right below it.
+    @ViewBuilder private func below(_ step: NextStep, _ item: PrivacyCase) -> some View {
+        switch step {
+        case .resolveSending(let id):
+            if let mail = item[mail: id], mail.delivery == .failed { refusalNotes(mail, item) }
+        case .confirmOutcome(let id) where item.right == .access:
+            AttachmentCard(item: item, mailID: id) { if let mail = item[mail: id] { TheirMail(item: item, mail: mail) } }
+        case .prepareComplaint: AuthorityCard()
+        default:
+            if let mail = step.mail(in: item) { TheirMail(item: item, mail: mail) }
         }
     }
 
-    /// Below a mail to act on. A mail that asks for more time shows both dates itself.
-    private func showsAnswerDue(_ item: PrivacyCase, _ step: NextStep) -> Bool {
-        if case .confirmExtension = step { return false }
-        return step.mail(in: item) != nil && item.deliveredRequest != nil
-    }
-
-    private func main(_ item: PrivacyCase, _ step: NextStep, showsMailLink: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            StepView(item: item, step: step, showsMailLink: showsMailLink)
-            if showsAnswerDue(item, step) { AnswerDue(item: item) }
-            if hasRoom, case .wait = step {
-                HStack(alignment: .top, spacing: 20) {
-                    HistoryList(item: item).frame(maxWidth: .infinity)
-                    DetailList(item: item).frame(maxWidth: .infinity)
-                }
-                otherWay(item)
-            } else {
-                HistoryList(item: item)
-                if case .wait = step { otherWay(item) }
-                if !step.needsPerson { DetailList(item: item) }
-            }
-        }
-    }
-
-    private func otherWay(_ item: PrivacyCase) -> some View {
-        Block("Got an answer some other way?") {
-            RuledList {
-                Button { navigator.open(.markByHand(item.id)) } label: { Row(Text("A letter, a call, or their website"), opens: true) }.buttonStyle(.row)
-            }
-        }
-    }
-}
-
-extension NextStep {
-    /// The mail from the company that the step is about.
-    func mail(in item: PrivacyCase) -> CaseMail? {
-        switch self {
-        case .confirmMatch(let id), .labelReply(let id), .confirmOutcome(let id), .confirmExtension(let id), .answer(let id, _): item[mail: id]
-        default: nil
+    @ViewBuilder private func refusalNotes(_ mail: CaseMail, _ item: PrivacyCase) -> some View {
+        if let failure = mail.failure { Note("Its answer: \(failure)") }
+        if let alias = item.senderAddress, let main = model.accounts.first(where: { $0.id == item.mailboxID })?.address {
+            Note("If you send from \(main), the letter still names \(alias). \(item.company.name) will see your main address and may ask if it’s really you.")
         }
     }
 }
@@ -137,17 +66,29 @@ private struct CaseMenu: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let item: PrivacyCase
+    let step: NextStep
+
+    /// The latest reply, whose kind the person can change.
+    private var reply: CaseMail? { item.mails.last { $0.kind == .reply && !$0.needsConfirmation } }
 
     var body: some View {
+        let actions = CaseActions(model: model, navigator: navigator, item: item)
         Menu {
-            if item.isOpen {
-                Button("Mark by hand") { navigator.open(.markByHand(item.id)) }
-            } else {
-                Button("Reopen") { Task { await model.perform { try await model.center.reopen(item.id) } } }
+            switch step {
+            case .confirmExtension(let id): Button("They need only one more month") { actions.extend(by: 1, because: id) }
+            case .confirmOutcome(let id) where item.right == .access: Button("Something is missing") { actions.write(.answer, answering: id) }
+            case .prepareComplaint: Button("Give them another week") { actions.giveMoreTime() }
+            default: EmptyView()
             }
-            Button("Complaint file") { navigator.open(.complaint(item.id)) }
+            if item.isOpen {
+                Button("They answered another way") { actions.open(.markByHand(item.id)) }
+                if let reply { Button("Change how their mail is sorted") { actions.open(.label(item.id, reply.id)) } }
+            } else {
+                Button("Reopen this case") { actions.change { try await model.center.reopen(item.id) } }
+            }
+            Button("Complaint file") { actions.open(.complaint(item.id)) }
             Divider()
-            Button("Delete case", role: .destructive) { navigator.question = .deleteCase(item.id) }
+            Button("Delete this case", role: .destructive) { navigator.question = .deleteCase(item.id) }
         } label: {
             IconLabel(symbol: "ellipsis")
         }
@@ -155,159 +96,51 @@ private struct CaseMenu: View {
         .buttonStyle(.row)
         .menuIndicator(.hidden)
         .accessibilityLabel("More actions")
+        .help("More actions")
     }
 }
 
-struct NextCaseButton: View {
+/// What the company had about the person, under black bars.
+private struct ErasedData: View {
+    @Environment(AppModel.self) private var model
+    let item: PrivacyCase
+
+    var body: some View {
+        Block("What they had") {
+            ListCard {
+                ErasedRow(label: "Your name", text: item.requester.fullName)
+                ErasedRow(label: "Your address", text: model.address(in: item))
+                ErasedRow(label: "Your customer account", text: item.requester.customerNumber ?? "12345678")
+                if let note = item.outcome?.note, !note.isEmpty { ValueRow(label: "Your note", value: note) }
+            }
+        }
+    }
+}
+
+/// "What happened": the steps of the case, and the details a company would ask for.
+private struct HappenedCard: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let item: PrivacyCase
+    let step: NextStep
 
     var body: some View {
-        let actions = CaseActions(model: model, navigator: navigator, item: item)
-        if let next = actions.next { Button("Next: \(next.company.name)") { actions.goToNext() }.buttonStyle(.main) }
-    }
-}
-
-/// The end of a case: what the company had about the person, under black bars.
-private struct ClosedView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    @Environment(\.isWide) private var isWide
-    let item: PrivacyCase
-
-    private var confirmation: CaseMail? { item.mails.last { $0.kind == .reply && $0.replyKind == .confirmed } }
-
-    private var days: Int? {
-        guard let start = item.deliveredRequest?.date, let end = item.outcome?.date else { return nil }
-        return model.rules.daysLeft(until: end, from: start)
-    }
-
-    var body: some View {
-        Page(way: isWide ? nil : .to("Cases"), refresh: nil) {
-            CaseMenu(item: item)
-        } content: {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("\(item.company.name) erased your data").type(.display(46)).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let days, days > 0 { Text("It took them \(days) days.").type(.body) }
-            }
-            Block("What they had") {
-                RuledList {
-                    had("Your name", item.requester.fullName, erased: "Your name, erased")
-                    had("Your address there", model.address(in: item), erased: "Your address, erased")
-                    had("Your customer account", item.requester.customerNumber ?? String(localized: "Account and all its data"), erased: "Your customer account, erased")
-                    if let note = item.outcome?.note, !note.isEmpty { Row(Text("Your note"), Text(verbatim: note)) }
-                }
-            }
-            if let confirmation { Button("Their confirmation is saved") { navigator.open(.mail(item.id, confirmation.id)) }.buttonStyle(.underlined) }
-        } footer: {
-            NextCaseButton(item: item)
-            if !isWide { Button("All cases") { navigator.path = [] }.buttonStyle(.text) }
-        }
-    }
-
-    private func had(_ title: LocalizedStringKey, _ text: String, erased: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).type(.detail).foregroundStyle(.quiet)
-            Erased(text: text, label: erased).type(.subject)
-        }
-        .padding(.vertical, 10)
-    }
-}
-
-// MARK: Time
-
-/// How long the company still has, below something else.
-private struct AnswerDue: View {
-    @Environment(AppModel.self) private var model
-    let item: PrivacyCase
-
-    var body: some View {
-        if let clock = model.clock(of: item) {
-            Block("Answer due \(clock.end.formatted(.dateTime.day().month(.wide)))") {
-                VStack(alignment: .leading, spacing: 10) {
-                    Hairline().padding(.bottom, 6)
-                    DayBar(days: clock.days, gone: clock.gone)
-                    DayLabels(start: Text(verbatim: clock.start.shortDay), middle: Text("Day \(clock.gone)"), end: Text(verbatim: clock.end.shortDay))
-                    Note("Their deadline doesn’t change.")
-                }
-            }
+        let timeline = CaseTimeline(item: item, step: step, rules: model.rules)
+        TimelineCard(
+            title: "What happened", detail: timeline.summary,
+            steps: timeline.steps(photo: { model.photoURL(of: $0, in: item) }, open: { navigator.open(.mail(item.id, $0)) }),
+            isOpen: Binding { navigator.openTimeline == item.id } set: { navigator.openTimeline = $0 ? item.id : nil }
+        ) {
+            ValueRow(label: "Your address there", value: model.address(in: item), isCompact: true)
+            ValueRow(label: "Sent to", value: item.company.email, isCompact: true)
+            ValueRow(label: "Reference", value: item.reference, isCompact: true)
         }
     }
 }
 
-extension Date {
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
-    var longDay: String { formatted(.dateTime.day().month(.wide)) }
-
-    /// How long ago it was, without counting seconds.
-    var sinceNow: String {
-        timeIntervalSinceNow > -60 ? String(localized: "just now") : formatted(.relative(presentation: .named))
-    }
-}
-
-// MARK: Below the step
-
-/// Everything that happened, the latest first.
-struct HistoryList: View {
-    private struct Event: Identifiable {
-        var id: UUID
-        var date: Date
-        var title: String
-        var detail: String
-        var mail: CaseMail.ID?
-        var photo: URL?
-    }
-
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var navigator
-    let item: PrivacyCase
-
-    private var events: [Event] {
-        let mails = item.mails.map { mail in
-            Event(id: mail.id, date: mail.date, title: mail.event(in: item), detail: mail.eventDetail, mail: mail.id)
-        }
-        let notes = item.notes.map { note in
-            Event(id: note.id, date: note.date, title: note.text.isEmpty ? String(localized: "Your note") : note.text, detail: note.date.longDay, photo: note.hasPhoto ? model.photoURL(of: note, in: item) : nil)
-        }
-        // A mail's date has no fraction of a second. Of two in the same second, the later in the list came later.
-        let sorted = (mails + notes).enumerated().sorted {
-            (floor($0.element.date.timeIntervalSince1970), $0.offset) > (floor($1.element.date.timeIntervalSince1970), $1.offset)
-        }
-        return sorted.map(\.element)
-    }
-
-    var body: some View {
-        Block("What happened") {
-            RuledList {
-                ForEach(events) { event in
-                    if let mail = event.mail {
-                        Button { navigator.open(.mail(item.id, mail)) } label: { Row(Text(verbatim: event.title), Text(verbatim: event.detail), opens: true) }.buttonStyle(.row)
-                    } else if let photo = event.photo {
-                        ShareLink(item: photo) { Row(Text(verbatim: event.title), Text("\(event.detail), with a photo"), opens: true) }.buttonStyle(.row)
-                    } else {
-                        Row(Text(verbatim: event.title), Text(verbatim: event.detail))
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct DetailList: View {
-    @Environment(AppModel.self) private var model
-    let item: PrivacyCase
-
-    var body: some View {
-        Block("Details") {
-            RuledList {
-                ValueRow(label: "Sent to", value: item.company.email)
-                ValueRow(label: "Your address there", value: item.requester.accountEmails.formatted(.list(type: .and)))
-                ValueRow(label: "Language", value: item.language.title)
-                ValueRow(label: "Reference", value: item.reference)
-                if let checked = item.lastCheckedAt { ValueRow(label: "Mailbox checked", value: checked.sinceNow) }
-            }
-        }
+extension AppModel {
+    /// The address the company knows the person by.
+    func address(in item: PrivacyCase) -> String {
+        item.requester.accountEmails.first ?? item.senderAddress ?? accounts.first { $0.id == item.mailboxID }?.address ?? ""
     }
 }

@@ -31,9 +31,12 @@ enum Screen: Hashable {
 
     // One case.
     case privacyCase(PrivacyCase.ID)
+    /// A phone's list of the cases that need nothing now, or of the ones that are done.
+    case caseList(isDone: Bool)
     case mail(PrivacyCase.ID, CaseMail.ID)
     case label(PrivacyCase.ID, CaseMail.ID)
-    case draft(PrivacyCase.ID, CaseMail.Kind, answering: CaseMail.ID?)
+    /// With `isBlank`, the person writes the whole answer.
+    case draft(PrivacyCase.ID, CaseMail.Kind, answering: CaseMail.ID?, isBlank: Bool = false)
     case markByHand(PrivacyCase.ID)
     case complaint(PrivacyCase.ID)
 
@@ -55,8 +58,12 @@ struct ImportSummary: Hashable {
 enum Question: Hashable {
     case send
     case eraseSensitive(QueueItem.ID)
+    /// What else the person can do about a reply.
+    case somethingElse(PrivacyCase.ID, CaseMail.ID)
     case deleteCase(PrivacyCase.ID)
     case disconnect(MailAccount.ID)
+    /// The Mac's form for a new mailbox, or for one that is known already.
+    case connect(MailAccount.ID?)
     case howToExport
     case howToSetUpAlias(String)
 }
@@ -69,6 +76,8 @@ final class Navigator {
     /// The first steps, before the three places show.
     var isSettingUp = false
     var question: Question?
+    /// The case whose timeline is folded out.
+    var openTimeline: PrivacyCase.ID?
     private var setupPath: [Screen] = []
     private var paths: [Place: [Screen]] = [:]
 

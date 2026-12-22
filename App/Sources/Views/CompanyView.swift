@@ -4,6 +4,7 @@ import Mail
 import Model
 import SwiftUI
 
+#if os(iOS)
 /// One company of the queue: its privacy contact while that is missing, then the request.
 struct CompanyView: View {
     @Environment(AppModel.self) private var model
@@ -62,15 +63,14 @@ struct ContactView: View {
                 CompanyMenu(id: id)
             } content: {
                 VStack(alignment: .leading, spacing: 6) {
-                    NameTitle(name: item.companyName)
-                    RequestView.source(of: item).type(.body).foregroundStyle(.quiet)
+                    ScreenTitle(verbatim: item.companyName)
+                    item.source.title.type(.body).foregroundStyle(.quiet)
                 }
-                Hairline()
-                VStack(alignment: .leading, spacing: 14) { contact(of: item) }
-                if let form = item.webForm { Link(destination: form) { Text("Open the company’s own form") }.buttonStyle(.underlined) }
+                Card { contact(of: item) }
+                if let form = item.webForm { ListCard { Link(destination: form) { Row(Text("Open the company’s own form"), opens: true) }.buttonStyle(.row) } }
                 if item.contactEmail == nil {
                     Block("Your request") {
-                        RuledList {
+                        ListCard {
                             Button { navigator.open(.request(id)) } label: { Row(Text(verbatim: item.mark.title), summary(of: item), opens: true) }.buttonStyle(.row)
                         }
                     }
@@ -80,7 +80,7 @@ struct ContactView: View {
             }
             .task { if item.contactEmail == nil { await model.findContacts(for: [item]) } }
         } else {
-            Page(.to("Queue")) { Headline("This company isn’t in the queue any more") }
+            GoneFromQueue()
         }
     }
 
@@ -88,11 +88,11 @@ struct ContactView: View {
         if isTyping {
             field(for: item)
         } else if let email = item.contactEmail {
-            SectionHead("Privacy contact")
+            heading("Privacy contact")
             address(email, item.contactPage)
             typeAnother
         } else if let contact = picked ?? found.first {
-            SectionHead("The app found this privacy contact")
+            heading("The app found this privacy contact")
             address(contact.email, contact.page)
             Button("Use this contact") { use(contact.email, contact.page) }.buttonStyle(.main)
             typeAnother
@@ -106,8 +106,10 @@ struct ContactView: View {
         }
     }
 
+    private func heading(_ text: LocalizedStringKey) -> some View { Text(text).type(.label).foregroundStyle(.quiet) }
+
     @ViewBuilder private func address(_ email: String, _ page: URL?) -> some View {
-        Text(verbatim: email).type(.display(22)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        Text(verbatim: email).type(.panelTitle).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         if let page { Link(destination: page) { Text("See it on \(page.host() ?? "")") }.buttonStyle(.underlined) }
     }
 
@@ -116,14 +118,11 @@ struct ContactView: View {
     @ViewBuilder private func others(than contact: PrivacyContactFinder.Contact) -> some View {
         let others = found.prefix(3).filter { $0 != contact }
         if !others.isEmpty {
-            Block("Also on their website") {
-                RuledList {
-                    ForEach(others, id: \.self) { other in
-                        Button { picked = other } label: { Row(Text(verbatim: other.email), Text("Found on \(Self.short(other.page))")) }.buttonStyle(.row)
-                    }
-                }
+            heading("Also on their website").padding(.top, 10)
+            ForEach(others, id: \.self) { other in
+                Hairline()
+                Button { picked = other } label: { Row(Text(verbatim: other.email), Text("Found on \(other.page.shortAddress)")) }.buttonStyle(.row)
             }
-            .padding(.top, 10)
         }
     }
 
@@ -151,8 +150,11 @@ struct ContactView: View {
         Text("As \(model.sender(for: item)?.named ?? ""), in \((item.language ?? model.settings.letterLanguage).title)")
     }
 
-    static func short(_ page: URL) -> String {
-        (page.host() ?? "").replacing(#/^www\./#, with: "") + (page.path() == "/" ? "" : page.path())
+}
+
+private struct GoneFromQueue: View {
+    var body: some View {
+        Page(.to("Queue")) { QuestionCard(question: Text("This company isn’t in the queue any more"), needsYou: false) { EmptyView() } }
     }
 }
 
@@ -173,8 +175,8 @@ struct RequestView: View {
             Page(way: .to("Queue")) {
                 CompanyMenu(id: id)
             } content: {
-                NameTitle(name: item.companyName)
-                RuledList {
+                ScreenTitle(verbatim: item.companyName)
+                ListCard {
                     origin(of: item)
                     MenuRow(title: Text("What you want"), value: item.mark.title) {
                         ForEach([QueueItem.Mark.erase, .access, .keep, .undecided], id: \.self) { mark in
@@ -198,7 +200,7 @@ struct RequestView: View {
             .onAppear { customerNumber = item.customerNumber ?? "" }
             .onDisappear { saveCustomerNumber() }
         } else {
-            Page(.to("Queue")) { Headline("This company isn’t in the queue any more") }
+            GoneFromQueue()
         }
     }
 
@@ -206,16 +208,7 @@ struct RequestView: View {
         if let subject = item.filedSubject, !subject.isEmpty {
             return Row(Text(verbatim: "“\(subject)”"), Text("The mail you moved to “\(model.watchedFolder)”"))
         }
-        return Row(Text(verbatim: item.domain), Self.source(of: item))
-    }
-
-    static func source(of item: QueueItem) -> Text {
-        switch item.source {
-        case .passwordExport: Text("From your saved logins")
-        case .filedMail: Text("From a mail you filed")
-        case .directory, .starterList: Text("From the app’s directory")
-        case .manual: Text("Added by hand")
-        }
+        return Row(Text(verbatim: item.domain), item.source.title)
     }
 
     /// The customer number or user name, which only some companies need.
@@ -230,7 +223,7 @@ struct RequestView: View {
         } else {
             Button { isTypingNumber = true } label: {
                 Row(title: Text("Customer or user name"), detail: Text("Optional"), opens: true) {
-                    (customerNumber.isEmpty ? Text("Add") : Text(verbatim: customerNumber)).type(.body).foregroundStyle(.quiet).lineLimit(1)
+                    (customerNumber.isEmpty ? Text("Add") : Text(verbatim: customerNumber)).type(.value).foregroundStyle(.quiet).lineLimit(1)
                 }
             }
             .buttonStyle(.row)
@@ -242,9 +235,9 @@ struct RequestView: View {
     private func addresses(of item: QueueItem) -> some View {
         let sender = model.sender(for: item)
         return Block("Your address there") {
-            RuledList {
+            ListCard {
                 ForEach(model.addressOptions(for: item)) { option in
-                    ChoiceRow(title: Text(verbatim: option.address), detail: Self.describe(option.origin), isOn: option.address == sender?.named) {
+                    ChoiceRow(title: Text(verbatim: option.address), detail: option.origin.title, isOn: option.address == sender?.named) {
                         change { $0.chosenAddress = option.address }
                     }
                 }
@@ -270,28 +263,19 @@ struct RequestView: View {
     }
 
     private func gmailWarning(_ alias: String, _ mailbox: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Hairline()
-            Text(marked: String(localized: "Check this alias in Gmail once")).type(.rowTitle).drawsMarks().drawsMarks().padding(.top, 8)
-            Note("If it isn’t set up under “Send mail as”, Gmail may replace it with \(mailbox) without telling the app.")
+        Card(spacing: 6) {
+            Text("Check this alias in Gmail once").type(.name)
+            Text("If it isn’t set up under “Send mail as”, Gmail may replace it with \(mailbox) without telling the app.").type(.detail).foregroundStyle(.quiet)
+                .fixedSize(horizontal: false, vertical: true)
             Button("How to set it up") { navigator.question = .howToSetUpAlias(alias) }.buttonStyle(.underlined)
         }
-        .padding(.top, 8)
+        .padding(.top, 6)
     }
 
     private func useTypedAddress() {
         guard EmailAddress.isValid(typedAddress) else { return }
         change { $0.chosenAddress = typedAddress }
         isTypingAddress = false
-    }
-
-    static func describe(_ origin: RequestSender.Option.Origin) -> Text {
-        switch origin {
-        case .filedMail: Text("The company’s mail was sent here")
-        case .savedLogin: Text("From the saved login")
-        case .standard: Text("Your default")
-        case .typed: Text("Typed by you")
-        }
     }
 
     private func language(of item: QueueItem) -> some View {
@@ -320,4 +304,32 @@ struct RequestView: View {
         change(&item)
         Task { [item] in await model.update(item) }
     }
+}
+#endif
+
+extension QueueItem.Source {
+    var title: Text {
+        switch self {
+        case .passwordExport: Text("From your saved logins")
+        case .filedMail: Text("From a mail you filed")
+        case .directory, .starterList: Text("From the app’s directory")
+        case .manual: Text("Added by hand")
+        }
+    }
+}
+
+extension RequestSender.Option.Origin {
+    var title: Text {
+        switch self {
+        case .filedMail: Text("The company’s mail was sent here")
+        case .savedLogin: Text("From the saved login")
+        case .standard: Text("Your default")
+        case .typed: Text("Typed by you")
+        }
+    }
+}
+
+extension URL {
+    /// A web address without what every one has.
+    var shortAddress: String { (host() ?? "").replacing(#/^www\./#, with: "") + (path() == "/" ? "" : path()) }
 }

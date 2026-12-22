@@ -178,11 +178,13 @@ final class AppModel {
 
     /// Checks unless that happened within the last minutes, for when the app comes to the front.
     func checkIfDue() async {
-        let last = accounts.compactMap(\.lastCheckedAt).min()
-        if let last, last.timeIntervalSinceNow > -300 { return }
+        if let last = lastCheck, last.timeIntervalSinceNow > -300 { return }
         await check()
         if cases.contains(where: { $0.mails.contains { $0.delivery == .queued } }) { await send() }
     }
+
+    /// When all mailboxes were checked last.
+    var lastCheck: Date? { accounts.compactMap(\.lastCheckedAt).min() }
 
     /// The authorities of the person's country.
     var authorities: [Authority] { Authority.of(country: settings.countryCode) }
@@ -334,6 +336,8 @@ final class AppModel {
 
     func originalURL(of mail: CaseMail, in item: PrivacyCase) -> URL { store.originalURL(of: mail.id, in: item.id) }
 
+    func folder(of item: PrivacyCase) -> URL { store.caseURL(item.id) }
+
     func photoURL(of note: CaseNote, in item: PrivacyCase) -> URL { store.photoURL(of: note.id, in: item.id) }
 
     func step(of item: PrivacyCase) -> NextStep { item.nextStep(now: .now, rules: rules) }
@@ -346,7 +350,9 @@ final class AppModel {
     }
 
     var needingYou: [PrivacyCase] { openCases.filter { step(of: $0).needsPerson } }
-    var waiting: [PrivacyCase] { openCases.filter { !step(of: $0).needsPerson } }
+    /// The cases where someone else has to act: the company, or the authority after a complaint.
+    var waiting: [PrivacyCase] { openCases.filter { !step(of: $0).needsPerson } + closedCases.filter { $0.outcome?.kind == .complaintFiled } }
+    var done: [PrivacyCase] { closedCases.filter { $0.outcome?.kind != .complaintFiled } }
 
     /// Cases that wait for the person first, then the ones whose deadline comes soonest.
     var openCases: [PrivacyCase] {
@@ -357,5 +363,9 @@ final class AppModel {
         }
     }
 
-    var closedCases: [PrivacyCase] { cases.filter { !$0.isOpen } }
+    private var closedCases: [PrivacyCase] { cases.filter { !$0.isOpen }.sorted { ($0.outcome?.date ?? .distantPast) > ($1.outcome?.date ?? .distantPast) } }
+
+    /// The companies with a case, and the ones among them that no longer have the person's data.
+    var companyCount: Int { Set(cases.map(\.company.domain)).count }
+    var erasedCount: Int { Set(done.filter { $0.outcome?.kind == .erased }.map(\.company.domain)).count }
 }

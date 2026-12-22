@@ -32,18 +32,18 @@ struct DeletemepleaseApp: App {
                     #endif
             case .failure(let error):
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("The app can’t open its files").type(.headline)
+                    Text("The app can’t open its files").type(.title)
                     Text(verbatim: error.localizedDescription).type(.body)
                 }
                 .padding(Metric.margin)
                 .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.paper)
+                .background(.page)
             }
         }
         #if os(macOS)
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 1280, height: 800)
+        .defaultSize(width: 1100, height: 760)
         #endif
         .onChange(of: scenePhase) { _, phase in
             guard case .success(let model) = model else { return }
@@ -61,6 +61,11 @@ struct DeletemepleaseApp: App {
         #if os(iOS)
         .backgroundTask(.appRefresh(Self.refreshID)) { await refresh() }
         #endif
+        #if os(macOS)
+        Settings {
+            if case .success(let model) = model { MacSettings().environment(model).environment(navigator) }
+        }
+        #endif
     }
 
     private func announce(_ cases: [PrivacyCase], _ model: AppModel) async {
@@ -69,6 +74,7 @@ struct DeletemepleaseApp: App {
 
     private func start(_ model: AppModel) async {
         await model.reload()
+        if !model.needingYou.isEmpty, navigator.path.isEmpty { navigator.place = .cases }
         guard !model.isDemo else { return }
         await model.checkIfDue()
         #if os(macOS)

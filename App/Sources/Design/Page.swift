@@ -12,96 +12,120 @@ struct WayBack {
     static func to(_ title: LocalizedStringKey) -> WayBack { WayBack(title: title) }
 }
 
-/// A screen: the bar at the top, what it shows, and its buttons at the bottom.
+/// A screen: the bar at the top, its cards, and its buttons at the bottom.
 struct Page<Actions: View, Content: View, Footer: View>: View {
-    @Environment(\.isWide) private var isWide
     var way: WayBack?
-    /// A name in the middle of the bar, for screens without a large title.
+    /// A name for the bar. The Mac always shows it, a phone only where the screen has no title of its own.
     var title: String?
-    /// The widest the content gets, or nil for all the room there is.
-    var width: CGFloat? = Metric.readable
-    var spacing: CGFloat = 24
     var refresh: (@MainActor () async -> Void)?
     @ViewBuilder var actions: Actions
     @ViewBuilder var content: Content
     @ViewBuilder var footer: Footer
 
-    private var margin: CGFloat { isWide ? 28 : Metric.margin }
-
     var body: some View {
         VStack(spacing: 0) {
-            if hasBar { PageBar(way: way, title: title) { actions } }
+            if hasBar { PageBar(way: way, title: title.map { Text(verbatim: $0) }) { actions } }
             GeometryReader { space in
                 scroll(height: space.size.height)
             }
         }
         .foregroundStyle(.ink)
-        .background { Rectangle().fill(.paper).ignoresSafeArea() }
+        .background { Rectangle().fill(.page).ignoresSafeArea() }
     }
 
-    private var hasBar: Bool { way != nil || Actions.self != EmptyView.self }
+    private var hasBar: Bool { way != nil || title != nil || Actions.self != EmptyView.self }
 
     @ViewBuilder private func scroll(height: CGFloat) -> some View {
         let scroll = ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: spacing) { content }
+                VStack(alignment: .leading, spacing: Metric.gap) { content }
                 if Footer.self != EmptyView.self {
-                    Spacer(minLength: spacing)
-                    VStack(alignment: .leading, spacing: 10) { footer }
+                    Spacer(minLength: 20)
+                    #if os(macOS)
+                    HStack(spacing: 8) { footer }
+                    #else
+                    VStack(spacing: 8) { footer }
+                    #endif
                 }
             }
-            .frame(maxWidth: width ?? .infinity, alignment: .topLeading)
-            .padding(.top, hasBar ? 8 : 20)
-            .padding(.horizontal, margin)
+            .frame(maxWidth: Metric.column, alignment: .topLeading)
+            .padding(.top, topMargin)
+            .padding(.horizontal, Metric.margin)
             .padding(.bottom, 28)
-            .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: fillsHeight ? height : nil, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         if let refresh { scroll.refreshable { await refresh() } } else { scroll }
     }
-}
 
-extension Page where Actions == EmptyView {
-    init(
-        _ way: WayBack? = nil, title: String? = nil, width: CGFloat? = Metric.readable, spacing: CGFloat = 24,
-        @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer = { EmptyView() }
-    ) {
-        self.init(way: way, title: title, width: width, spacing: spacing, refresh: nil, actions: { EmptyView() }, content: content, footer: footer)
+    /// A phone's buttons are at the bottom of its screen. On the Mac they follow the last card.
+    private var fillsHeight: Bool { Metric.target > 40 }
+
+    private var topMargin: CGFloat {
+        #if os(macOS)
+        26
+        #else
+        hasBar ? 6 : 20
+        #endif
     }
 }
 
-/// The bar at the top of a screen: the way back on the left, actions on the right.
+extension Page where Actions == EmptyView {
+    init(_ way: WayBack? = nil, title: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
+        self.init(way: way, title: title, refresh: nil, actions: { EmptyView() }, content: content, footer: footer)
+    }
+}
+
+/// The bar at the top of a screen: the way back on the left, a name, and actions on the right.
 struct PageBar<Actions: View>: View {
     @Environment(Navigator.self) private var navigator
-    @Environment(\.isWide) private var isWide
     var way: WayBack?
-    var title: String?
+    var title: Text?
+    /// Next to the title, on the Mac only.
+    var detail: Text?
     @ViewBuilder var actions: Actions
 
-    private var margin: CGFloat { isWide ? 28 : Metric.margin }
-
     var body: some View {
-        HStack(spacing: 4) {
-            if let way {
-                Button { if let action = way.action { action() } else { navigator.back() } } label: {
-                    HStack(spacing: 6) {
-                        if way.hasArrow { Image(systemName: "chevron.left").font(.system(size: 16, weight: .medium)) }
-                        Text(way.title).type(.action)
-                    }
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.row)
-                .keyboardShortcut(way.hasArrow ? KeyboardShortcut("[") : .cancelAction)
-            }
-            Spacer(minLength: 0)
-            if let title { Text(verbatim: title).type(.action).lineLimit(1) }
+        #if os(macOS)
+        HStack(spacing: 12) {
+            if let way { wayButton(way) }
+            title?.type(.barTitle).lineLimit(1).accessibilityAddTraits(.isHeader)
+            detail?.type(TypeStyle(13, mac: 13)).foregroundStyle(.quiet).lineLimit(1)
             Spacer(minLength: 0)
             actions
         }
+        .frame(height: 52)
+        .padding(.leading, 24)
+        .padding(.trailing, 14)
+        .background(.paper)
+        .overlay(alignment: .bottom) { Hairline() }
+        #else
+        ZStack {
+            title?.type(.barTitle).lineLimit(1).padding(.horizontal, 100).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 4) {
+                if let way { wayButton(way) }
+                Spacer(minLength: 0)
+                actions
+            }
+        }
         .frame(minHeight: 48)
-        .padding(.leading, margin)
-        .padding(.trailing, margin - (title == nil ? 10 : 0))
+        .padding(.leading, 20)
+        .padding(.trailing, 10)
+        .frame(maxWidth: Metric.column + 2 * Metric.margin)
+        #endif
+    }
+
+    private func wayButton(_ way: WayBack) -> some View {
+        Button { if let action = way.action { action() } else { navigator.back() } } label: {
+            HStack(spacing: 6) {
+                if way.hasArrow { Image(systemName: "chevron.left").font(.system(size: Metric.target > 40 ? 16 : 12, weight: .medium)) }
+                Text(way.title).type(.quietAction)
+            }
+            .frame(minHeight: Metric.target)
+        }
+        .buttonStyle(.row)
+        .keyboardShortcut(way.hasArrow ? KeyboardShortcut("[") : .cancelAction)
     }
 }
 
@@ -109,40 +133,9 @@ struct PageBar<Actions: View>: View {
 struct ScreenTitle: View {
     private let text: Text
     init(_ text: LocalizedStringKey) { self.text = Text(text) }
+    init(verbatim text: String) { self.text = Text(verbatim: text) }
 
     var body: some View {
-        text.type(.screenTitle).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// A large sentence that says where things stand.
-struct Headline: View {
-    private let text: Text
-    private let size: CGFloat
-
-    init(_ text: LocalizedStringKey, size: CGFloat = 26) { self.init(Text(text), size: size) }
-    init(_ text: Text, size: CGFloat = 26) {
-        self.text = text
-        self.size = size
-    }
-
-    var body: some View {
-        text.type(.display(size)).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// A paragraph.
-struct Prose: View {
-    private let text: Text
-    private let isQuiet: Bool
-
-    init(_ text: LocalizedStringKey, isQuiet: Bool = false) { self.init(Text(text), isQuiet: isQuiet) }
-    init(_ text: Text, isQuiet: Bool = false) {
-        self.text = text
-        self.isQuiet = isQuiet
-    }
-
-    var body: some View {
-        text.type(.body).foregroundStyle(isQuiet ? AnyShapeStyle(.quiet) : AnyShapeStyle(.foreground)).fixedSize(horizontal: false, vertical: true)
+        text.type(.title).fixedSize(horizontal: false, vertical: true).padding(.top, 2).accessibilityAddTraits(.isHeader)
     }
 }

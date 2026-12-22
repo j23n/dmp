@@ -6,28 +6,27 @@ import Mail
 import Model
 import SwiftUI
 
+#if os(iOS)
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
         Page {
-            Text("Settings").type(.placeTitle).accessibilityAddTraits(.isHeader)
+            ScreenTitle("Settings")
             Block("Mailboxes") {
-                RuledList {
+                ListCard {
                     ForEach(model.accounts) { account in
-                        Button { navigator.open(.mailbox(account.id)) } label: { Row(Text(verbatim: account.address), Self.checked(account), opens: true) }
+                        Button { navigator.open(.mailbox(account.id)) } label: { Row(Text(verbatim: account.address), account.checked, opens: true) }
                             .buttonStyle(.row)
                     }
-                    Button { navigator.open(.provider) } label: {
-                        Label { model.accounts.isEmpty ? Text("Connect a mailbox") : Text("Connect another mailbox") } icon: { Image(systemName: "plus") }
-                    }
-                    .buttonStyle(.underlined)
-                    .padding(.vertical, 4)
+                    Button { navigator.open(.provider) } label: { model.accounts.isEmpty ? Text("Connect a mailbox") : Text("Connect another mailbox") }
+                        .buttonStyle(.adding)
+                        .padding(.vertical, 4)
                 }
             }
             Block("You") {
-                RuledList {
+                ListCard {
                     Button { navigator.open(.yourDetails) } label: {
                         Row(Text("Name and default address"), Text("Aliases come from each mail or login"), opens: true)
                     }
@@ -41,7 +40,7 @@ struct SettingsView: View {
                 }
             }
             Block("Help on this device") {
-                RuledList {
+                ListCard {
                     Toggle(isOn: Binding { model.settings.labelsRepliesOnDevice && OnDeviceLabeler.isAvailable } set: { isOn in change { $0.labelsRepliesOnDevice = isOn } }) {
                         Row(Text("Sort replies"), OnDeviceLabeler.isAvailable
                             ? Text("Uses Apple’s model on this device. It never writes or sends.")
@@ -56,7 +55,7 @@ struct SettingsView: View {
                 }
             }
             Block("Your data") {
-                RuledList {
+                ListCard {
                     ShareLink(item: AppModel.libraryFolder) { Row(Text("Export everything"), Text("All cases and mails in one folder")) }.buttonStyle(.row)
                 }
                 Note("Cases are only on this device, so an export is also your backup. It holds no passwords.")
@@ -67,14 +66,10 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Note("This app helps you use your rights. It doesn’t give legal advice.")
                 if let source = URL(string: "https://www.datarequests.org/open-source") {
-                    Link(destination: source) { Text("Company data from datarequests.org (CC0)").type(.note).underline() }.foregroundStyle(.quiet)
+                    Link(destination: source) { Text("Company data from datarequests.org (CC0)").type(.note).underline() }.foregroundStyle(.quiet).padding(.horizontal, 4)
                 }
             }
         }
-    }
-
-    static func checked(_ account: MailAccount) -> Text {
-        account.lastCheckedAt.map { Text("Checked \($0.sinceNow)") } ?? Text("Not checked yet")
     }
 
     private func change(_ change: (inout AppSettings) -> Void) {
@@ -92,38 +87,36 @@ struct MailboxView: View {
     @State private var folders: [MailFolder] = []
     @State private var failure: String?
 
-    private static let filingFolder = "Privacy requests"
-
     var body: some View {
         if let account = model.accounts.first(where: { $0.id == id }) {
             Page(.to("Settings")) {
-                Text(verbatim: account.address).type(.headline).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                ScreenTitle(verbatim: account.address).lineLimit(1).minimumScaleFactor(0.5)
                 Block("Collect companies") {
-                    RuledList {
+                    ListCard {
                         MenuRow(title: Text("Watched folder"), value: account.watchedFolder.map(MailFolder.plainName) ?? String(localized: "Off")) {
                             Button("Off") { Task { await model.watch(nil, of: account) } }
-                            ForEach(choices(account), id: \.self) { folder in Button(folder) { Task { await model.watch(folder, of: account) } } }
+                            ForEach(account.folderNames(among: folders), id: \.self) { folder in Button(folder) { Task { await model.watch(folder, of: account) } } }
                         }
                         if account.watchedFolder == nil {
                             Button("Create a folder for it") { navigator.open(.watchedFolder(account.id)) }.buttonStyle(.underlined).padding(.vertical, 4)
                         }
                     }
-                    if let failure { Text(marked: failure).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true) }
+                    if let failure { Note(Text(verbatim: failure)) }
                     Note("Move a company’s mail there to add it to your queue.")
                 }
                 Block("Tidy up") {
-                    RuledList {
+                    ListCard {
                         Toggle(isOn: Binding { account.filingFolder != nil } set: { isOn in
-                            Task { await model.file(into: isOn ? Self.filingFolder : nil, of: account) }
+                            Task { await model.file(into: isOn ? MailAccount.usualFilingFolder : nil, of: account) }
                         }) {
-                            Row(Text("Move request mail out of the inbox"), Text("Into a folder called “\(Self.filingFolder)”"))
+                            Row(Text("Move request mail out of the inbox"), Text("Into a folder called “\(MailAccount.usualFilingFolder)”"))
                         }
                         .toggleStyle(RowToggleStyle())
                     }
                     Note("When this is off, the app only adds what it sends to your Sent folder. It never deletes mail.")
                 }
-                RuledList {
-                    Button { Task { await model.check() } } label: { Row(Text("Check now"), SettingsView.checked(account)) }.buttonStyle(.row).disabled(model.isChecking)
+                ListCard {
+                    Button { Task { await model.check() } } label: { Row(Text("Check now"), account.checked) }.buttonStyle(.row).disabled(model.isChecking)
                     Button { navigator.open(.signIn(provider: nil, account: account.id)) } label: {
                         Row(Text("Password, servers and ports"), Text("When your provider changed something, or doesn’t take the password any more"), opens: true)
                     }
@@ -136,13 +129,21 @@ struct MailboxView: View {
                 do { folders = try await model.folders(of: account) } catch { failure = ErrorText.describe(error) }
             }
         } else {
-            Page(.to("Settings")) { Headline("This mailbox is disconnected") }
+            Page(.to("Settings")) { QuestionCard(question: Text("This mailbox is disconnected"), needsYou: false) { EmptyView() } }
         }
     }
+}
+#endif
 
-    /// The folder in use stays a choice even when the list couldn't be loaded.
-    private func choices(_ account: MailAccount) -> [String] {
+extension MailAccount {
+    /// Where request mail goes when the person wants it out of the inbox.
+    static let usualFilingFolder = "Privacy requests"
+
+    var checked: Text { lastCheckedAt.map { Text("Checked \($0.sinceNow)") } ?? Text("Not checked yet") }
+
+    /// The folders to watch. The one in use stays a choice even when the list couldn't be loaded.
+    func folderNames(among folders: [MailFolder]) -> [String] {
         let names = folders.filter { $0.role == nil && !$0.isInbox }.map(\.name)
-        return names + (account.watchedFolder.map { names.contains($0) ? [] : [$0] } ?? [])
+        return names + (watchedFolder.map { names.contains($0) ? [] : [$0] } ?? [])
     }
 }

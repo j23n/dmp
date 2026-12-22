@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    /// Whether there is room for columns: on a Mac, and on an iPad that isn't sharing its screen.
+    /// Whether there is room for a sidebar: on a Mac, and on an iPad that isn't sharing its screen.
     @Entry var isWide = false
 }
 
@@ -25,7 +25,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            Rectangle().fill(.paper).ignoresSafeArea()
+            Rectangle().fill(.page).ignoresSafeArea()
             if model.isLoaded {
                 content
                 if let question = navigator.question { QuestionPanel(question: question) }
@@ -34,7 +34,7 @@ struct RootView: View {
         .foregroundStyle(.ink)
         .tint(.ink)
         .environment(\.isWide, isWide)
-        // The design is dark on white, so far without a dark version.
+        // The design is dark on light, so far without a dark version.
         .preferredColorScheme(.light)
         .alert("That didn’t work", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } }) {
             Button("OK") {}
@@ -46,13 +46,13 @@ struct RootView: View {
         .onChange(of: navigator.place) { updateFeedback() }
         #endif
         #if os(macOS)
-        .frame(minWidth: 980, minHeight: 600)
+        .frame(minWidth: 820, minHeight: 560)
         #endif
     }
 
     @ViewBuilder private var content: some View {
         if navigator.isSettingUp || needsMailbox {
-            Stack(path: Binding { navigator.path } set: { navigator.path = $0 }) { WelcomeView() }
+            Stack(path: Binding { navigator.path } set: { navigator.path = $0 }) { WelcomeView() }.environment(\.isWide, false)
         } else if isWide {
             WideLayout()
         } else {
@@ -87,7 +87,7 @@ private struct Stack<Root: View>: View {
     private func bare(_ view: some View) -> some View {
         view
             .foregroundStyle(.ink)
-            .background { Rectangle().fill(.paper).ignoresSafeArea() }
+            .background { Rectangle().fill(.page).ignoresSafeArea() }
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             .background { SwipeBack() }
@@ -97,7 +97,7 @@ private struct Stack<Root: View>: View {
     }
 }
 
-/// The root screen of a place.
+/// The root screen of a place on a phone.
 struct PlaceView: View {
     let place: Place
 
@@ -105,20 +105,42 @@ struct PlaceView: View {
         switch place {
         case .queue: QueueView()
         case .cases: CasesView()
+        #if os(macOS)
+        case .settings: EmptyView()
+        #else
         case .settings: SettingsView()
+        #endif
         }
     }
 }
 
 struct ScreenView: View {
+    #if os(iOS)
+    @Environment(AppModel.self) private var model
+    #endif
     let screen: Screen
 
     var body: some View {
         switch screen {
-        case .provider: ProviderView()
-        case .signIn(let provider, let account): SignInView(providerID: provider, accountID: account)
         case .yourDetails: YourDetailsView()
         case .watchedFolder(let id): WatchedFolderView(accountID: id)
+        case .sent(let count): SentView(count: count)
+        case .privacyCase(let id): CaseView(id: id)
+        case .caseList(let isDone): CaseListView(isDone: isDone)
+        case .mail(let id, let mail): MailView(caseID: id, mailID: mail)
+        case .label(let id, let mail): LabelView(caseID: id, mailID: mail)
+        case .draft(let id, let kind, let reply, let isBlank): DraftView(caseID: id, kind: kind, answering: reply, isBlank: isBlank)
+        case .markByHand(let id): MarkByHandView(caseID: id)
+        case .complaint(let id): ComplaintFileView(caseID: id)
+        #if os(macOS)
+        case .provider, .signIn: ConnectPage()
+        case .review: MacReview()
+        case .letter(let id): MacReview(selected: id)
+        // Panels over the queue, parts of it, or parts of the settings window.
+        case .addCompanies, .imported, .sending, .sort, .search, .company, .contact, .request, .mailbox: EmptyView()
+        #else
+        case .provider: ProviderView()
+        case .signIn(let provider, let id): SignInView(providerID: provider, account: model.accounts.first { $0.id == id })
         case .addCompanies: AddCompaniesView()
         case .imported(let summary): ImportedView(summary: summary)
         case .sort(let kept): SortView(startsWithKept: kept)
@@ -129,14 +151,8 @@ struct ScreenView: View {
         case .review: ReviewView()
         case .letter(let id): LetterView(id: id)
         case .sending: SendingView()
-        case .sent(let count): SentView(count: count)
-        case .privacyCase(let id): CaseView(id: id)
-        case .mail(let id, let mail): MailView(caseID: id, mailID: mail)
-        case .label(let id, let mail): LabelView(caseID: id, mailID: mail)
-        case .draft(let id, let kind, let reply): DraftView(caseID: id, kind: kind, answering: reply)
-        case .markByHand(let id): MarkByHandView(caseID: id)
-        case .complaint(let id): ComplaintFileView(caseID: id)
         case .mailbox(let id): MailboxView(id: id)
+        #endif
         }
     }
 }
@@ -156,52 +172,31 @@ private struct BottomBar: View {
     }
 }
 
-/// Opens a place: its symbol above its name on a phone, next to it in the Mac's sidebar.
-struct PlaceButton: View {
+/// Opens a place. A badge counts what needs the person there.
+private struct PlaceButton: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let place: Place
-    var isInSidebar = false
-
-    private var isOpen: Bool { navigator.place == place }
 
     var body: some View {
-        let count = model.count(in: place)
+        let count = model.count(in: place), isOpen = navigator.place == place
         Button { navigator.choose(place) } label: {
-            if isInSidebar {
-                HStack(spacing: 10) {
-                    symbol.frame(width: 22)
-                    place.title.type(TypeStyle(size: 16, weight: isOpen ? 650 : 500, relativeTo: .headline)).frame(maxWidth: .infinity, alignment: .leading)
-                    if count > 0 { CountBadge(count: count) }
-                }
-                .padding(.horizontal, Metric.inset)
-                .frame(minHeight: 44)
-                .background(isOpen ? Color.shade : Color.clear, in: .rect(cornerRadius: 9))
-            } else {
-                VStack(spacing: 3) {
-                    symbol.frame(height: 24).overlay(alignment: .topLeading) {
-                        if count > 0 { CountBadge(count: count).fixedSize().offset(x: 17, y: -4) }
+            VStack(spacing: 3) {
+                Image(systemName: place.symbol).font(.system(size: 19, weight: isOpen ? .semibold : .regular)).accessibilityHidden(true)
+                    .frame(height: 24)
+                    .overlay(alignment: .topLeading) {
+                        if count > 0 {
+                            Text(verbatim: "\(count)").type(TypeStyle(12, mac: 12, .bold, relativeTo: .caption)).foregroundStyle(.paper).padding(.horizontal, 6).padding(.vertical, 1)
+                                .background(.ink, in: .capsule).fixedSize().offset(x: 17, y: -4)
+                        }
                     }
-                    place.title.type(TypeStyle(size: 12, weight: isOpen ? 650 : 500, relativeTo: .caption)).foregroundStyle(isOpen ? Color.ink : Color.quiet)
-                }
-                .frame(minWidth: 72, minHeight: 48)
+                place.title.type(TypeStyle(12, mac: 12, isOpen ? .semibold : .medium, relativeTo: .caption))
             }
+            .foregroundStyle(isOpen ? Color.ink : Color.quiet)
+            .frame(minWidth: 72, minHeight: 48)
         }
         .buttonStyle(.row)
         .accessibilityAddTraits(isOpen ? .isSelected : [])
-    }
-
-    private var symbol: some View {
-        Image(systemName: place.symbol).font(.system(size: 18, weight: .medium)).foregroundStyle(isOpen ? Color.ink : Color.quiet).accessibilityHidden(true)
-    }
-}
-
-/// How many things in a place need the person.
-struct CountBadge: View {
-    var count: Int
-
-    var body: some View {
-        Text(verbatim: "\(count)").type(TypeStyle(size: 13, weight: 700, relativeTo: .caption)).padding(.horizontal, 7).padding(.vertical, 1).background(.marker, in: .capsule)
     }
 }
 
@@ -249,7 +244,9 @@ struct PlaceCommands: Commands {
         CommandGroup(before: .toolbar) {
             Button("Queue") { navigator.go(to: .queue) }.keyboardShortcut("1")
             Button("Cases") { navigator.go(to: .cases) }.keyboardShortcut("2")
+            #if os(iOS)
             Button("Settings") { navigator.go(to: .settings) }.keyboardShortcut("3")
+            #endif
         }
     }
 }

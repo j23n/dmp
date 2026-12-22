@@ -25,11 +25,11 @@ struct ComplaintFileView: View {
     private var item: PrivacyCase? { model.cases.first { $0.id == caseID } }
 
     var body: some View {
-        Page(.back, title: item?.company.name) {
-            if model.authority == nil { AuthorityBlock() }
+        Page(item.map { WayBack(title: "\($0.company.name)") } ?? .back) {
+            if model.authority == nil { AuthorityCard() }
             if let complaint {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(verbatim: complaint.title).type(.bigHead)
+                Card(spacing: 12) {
+                    Text(verbatim: complaint.title).type(.cardTitle)
                     ForEach(Array(complaint.body.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
                         Text(verbatim: paragraph).type(.note).fixedSize(horizontal: false, vertical: true)
                     }
@@ -39,12 +39,9 @@ struct ComplaintFileView: View {
                         Text(verbatim: "\(entry.date): \(entry.text)").type(.note)
                     }
                 }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.hairline, lineWidth: 1) }
                 .textSelection(.enabled)
             } else {
-                Busy(text: "Writing the letter")
+                Card { Busy(text: "Writing the letter") }
             }
             Note("The file also holds every mail in full. The app doesn’t send this. You file it yourself with the authority.")
         } footer: {
@@ -73,5 +70,38 @@ struct ComplaintFileView: View {
                 model.report(error)
             }
         }
+    }
+}
+
+/// The person's data protection authority, and the choice of it where a country has several.
+struct AuthorityCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ListCard {
+            if model.settings.countryCode == "de" {
+                MenuRow(
+                    title: Text("State you live in"), detail: Text("Decides which authority helps you"),
+                    value: GermanState.name(ofAuthority: model.settings.authorityID) ?? String(localized: "Choose")
+                ) {
+                    ForEach(GermanState.all, id: \.code) { state in
+                        Button(state.name) { choose(Authority.germanStates[state.code]) }
+                    }
+                }
+            } else if model.authorities.count > 1 {
+                MenuRow(title: Text("Authority"), value: model.authority == nil ? String(localized: "Choose") : "") {
+                    ForEach(model.authorities) { authority in Button(authority.name) { choose(authority.id) } }
+                }
+            }
+            if let authority = model.authority {
+                Row(Text(verbatim: authority.name), authority.form == nil ? Text("Takes complaints by mail or letter") : Text("Has a complaint form online"))
+            }
+        }
+    }
+
+    private func choose(_ id: Authority.ID?) {
+        var settings = model.settings
+        settings.authorityID = id
+        Task { await model.save(settings) }
     }
 }

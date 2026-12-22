@@ -197,6 +197,7 @@ private struct DemoWriter {
     }
 
     private func writeFirstAnswers() throws {
+        // A minute apart, which keeps their order.
         try write("Tripvella", "alex+trips@example.org", reference: "PR-7KM4XQD", sent: -7, [
             Step(
                 day: -5, label: .asksForIdentity,
@@ -204,7 +205,14 @@ private struct DemoWriter {
                 quote: "please send us a copy of your ID card, front and back, so that we can process your request.", highlight: "a copy of your ID card, front and back"
             ),
         ])
-        try write("Kaufnest", "kaufnest@alex.example", reference: "PR-4HTX8ZN", sent: -7, [
+        try write("Forumwald", "forum@alex.example", reference: "PR-6NBQ2TW", sent: -6.999, [
+            Step(
+                day: -2, label: .asksToConfirm, subject: "Please confirm your request",
+                text: "Hello Alex,\n\nplease confirm your email address, so that we can process your request:\nhttps://forumwald.example/confirm\n\nForumwald Team",
+                quote: "please confirm your email address, so that we can process your request", highlight: "confirm your email address"
+            ),
+        ])
+        try write("Kaufnest", "kaufnest@alex.example", reference: "PR-4HTX8ZN", sent: -6.998, [
             Step(
                 day: -1, label: .confirmed, subject: "Your data has been deleted",
                 text: "Hello Alex,\n\nwe have deleted your customer account and all personal data. Invoices are kept until 31 December 2034 as tax law requires.\n\nKaufnest Data Protection",
@@ -212,30 +220,27 @@ private struct DemoWriter {
                 highlight: "we have deleted your customer account and all personal data."
             ),
         ])
-        try write("Ticketlark", reference: "PR-9HWD2FM", sent: -7, [
+        try write("Ticketlark", reference: "PR-9HWD2FM", sent: -6.997, [
             Step(
                 day: -2, label: .refuses, subject: "Your request for erasure",
                 text: "Dear customer,\n\nwe erased your account and newsletter data. We have to keep your order history due to legal obligations.\n\nTicketlark",
                 quote: "We have to keep your order history due to legal obligations.", highlight: "due to legal obligations"
             ),
         ])
-        try write("Streamhollow", "streaming@alex.example", reference: "PR-3CZR7VK", sent: -7, [
+        try write("Streamhollow", "streaming@alex.example", reference: "PR-3CZR7VK", sent: -6.996, [
             Step(
                 day: -3, label: .announcesExtension,
                 text: "Hello,\n\ndue to a high number of requests we will need two more months to answer you.\n\nStreamhollow",
                 quote: "due to a high number of requests we will need two more months to answer you.", highlight: "two more months"
             ),
         ])
-        try write("Forumwald", "forum@alex.example", reference: "PR-6NBQ2TW", sent: -7, [
-            Step(kind: .bounce, day: -7, from: "mailer-daemon@example.org", subject: "Undelivered Mail Returned to Sender", text: "The address privacy@forumwald.example doesn’t exist."),
-        ])
-        try write("Gymnari", "gym@alex.example", reference: "PR-9TRW3HB", sent: -7, [
+        try write("Gymnari", "gym@alex.example", reference: "PR-9TRW3HB", sent: -6.995, [
             Step(
-                day: -7, from: "no-reply@gymnari.example", label: .acknowledgement, labeler: .rule, subject: "We got your message",
+                day: -6.99, from: "no-reply@gymnari.example", label: .acknowledgement, labeler: .rule, subject: "We got your message",
                 text: "Hello,\n\nthank you for contacting Gymnari. This is an automatic reply. We will get back to you as soon as we can.\n\nYour Gymnari team"
             ),
         ])
-        try write("Pixelkeep", reference: "PR-5VGK9DX", right: .access, sent: -7)
+        try write("Pixelkeep", reference: "PR-5VGK9DX", right: .access, sent: -6.994)
     }
 
     private func writeDeadlines() throws {
@@ -261,11 +266,7 @@ private struct DemoWriter {
             Step(day: -4, subject: "Your message", text: "Hello Alex,\n\nwe forwarded your message to the right team.\n\nMusikmolch"),
         ])
         try write("Rezeptico", "rezepte@alex.example", reference: "PR-5LFX8WC", sent: -3, [
-            Step(
-                day: -3, label: .asksToConfirm, subject: "Please confirm your request",
-                text: "Hello Alex,\n\nplease confirm your email address so that we can start: https://rezeptico.example/confirm?request=1\n\nRezeptico",
-                quote: "please confirm your email address so that we can start", highlight: "confirm your email address"
-            ),
+            Step(kind: .bounce, day: -3, from: "mailer-daemon@example.org", subject: "Undelivered Mail Returned to Sender", text: "The address privacy@rezeptico.example doesn’t exist."),
         ])
         try write("Tripvella", "alex+trips@example.org", reference: "PR-7KM4XQD", sent: -34, outcome: .init(kind: .erased, date: day(-20)), [
             Step(day: -20, label: .confirmed, subject: "Your data has been erased", text: "Hello Alex,\n\nwe erased your account and all data in it.\n\nTripvella"),
