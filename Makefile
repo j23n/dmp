@@ -4,7 +4,8 @@
 SHELL := /bin/bash
 
 PROJECT_SPEC := project.yml
-PROJECT_INPUTS := App/Config/Project.xcconfig App/Config/Info.plist
+# A folder is newer once a file is added to it or removed, and the project lists every file.
+PROJECT_INPUTS := App/Config/Project.xcconfig App/Config/Info.plist $(shell find App -type d)
 XCODEPROJ := Deletemeplease.xcodeproj
 SCHEME := Deletemeplease
 PLATFORMS := ios mac
