@@ -148,6 +148,16 @@ struct RequestCenterTests {
         #expect(german.privacyCase.language == .german && german.privacyCase.reference == request.privacyCase.reference)
     }
 
+    @Test func aRequestCanChangeItsName() async throws {
+        var item = try await center.queueBuilder().item(forDomain: "spotify.com", source: .manual, now: clock.now)
+        item.mark = .erase
+        try await center.enqueue([item])
+        let request = center.rewritten(try #require(try await center.prepare([item.id]).first), in: .german)
+        let renamed = center.rewritten(request, signedBy: "Grace Example")
+        #expect(renamed.letter.body.contains("Grace Example") && !renamed.letter.body.contains(request.privacyCase.requester.fullName))
+        #expect(renamed.privacyCase.language == .german)
+    }
+
     @Test func requestsGoOutInTheOrderOfTheReview() async throws {
         let builder = try await center.queueBuilder()
         let items = (1...8).map { number in

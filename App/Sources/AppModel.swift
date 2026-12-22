@@ -151,7 +151,10 @@ final class AppModel {
     }
 
     func save(_ settings: AppSettings) async {
-        await perform { try await store.save(settings) }
+        guard await perform({ try await store.save(settings) }) else { return }
+        for request in review where request.privacyCase.requester.fullName != settings.fullName {
+            changeReview(request.id) { $0 = center.rewritten($0, signedBy: settings.fullName) }
+        }
     }
 
     /// Looks for replies and filed mail. Returns the cases with new mail.

@@ -169,6 +169,14 @@ public actor RequestCenter {
         return request
     }
 
+    /// The same request with the person's new name. What they changed in the letter is lost.
+    public nonisolated func rewritten(_ request: PreparedRequest, signedBy name: String) -> PreparedRequest {
+        var request = request
+        request.privacyCase.requester.fullName = name
+        request.letter = writer.request(for: request.privacyCase)
+        return request
+    }
+
     /// Takes the person's approval: each request becomes a case with a mail that waits to go out. Call
     /// `sendQueued` to send them.
     public func approve(_ requests: [PreparedRequest]) async throws {

@@ -16,16 +16,26 @@ struct ReviewView: View {
             PageBar(way: WayBack(title: "Cancel", hasArrow: false) { navigator.path = [] }) { EmptyView() }
             // A list, because only its rows can be swiped.
             List {
-                if let problem = model.reviewProblem { failure(problem) } else { content }
+                Group {
+                    if let problem = model.reviewProblem { failure(problem) } else { content }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
-            .listStyle(.insetGrouped)
-            .listSectionSpacing(18)
-            .contentMargins(.horizontal, Metric.margin, for: .scrollContent)
-            .contentMargins(.top, 0, for: .scrollContent)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 1)
-            .frame(maxWidth: Metric.column + 2 * Metric.margin)
+            if model.reviewProblem == nil {
+                Button("Send \(model.review.count) requests") { navigator.question = .send }
+                    .buttonStyle(.main)
+                    .padding(.horizontal, Metric.margin)
+                    .padding(.top, 8)
+                    .padding(.bottom, 28)
+            }
         }
+        .frame(maxWidth: Metric.column + 2 * Metric.margin)
+        .frame(maxWidth: .infinity)
         .foregroundStyle(.ink)
         .background { Rectangle().fill(.page).ignoresSafeArea() }
         .onChange(of: model.review.isEmpty) { _, isEmpty in
@@ -34,45 +44,33 @@ struct ReviewView: View {
         }
     }
 
-    /// Something on the page between the cards.
-    private func bare(@ViewBuilder _ content: () -> some View) -> some View {
-        Section { content().listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden) }
-    }
-
     @ViewBuilder private func failure(_ problem: String) -> some View {
-        bare {
-            QuestionCard(question: Text("That didn’t work"), explanation: Text(verbatim: problem)) {
-                if model.settings.fullName.isEmpty { Actions { Button("Enter your name") { navigator.replace(with: .yourDetails) }.buttonStyle(.main) } }
-            }
+        QuestionCard(question: Text("That didn’t work"), explanation: Text(verbatim: problem)) {
+            if model.settings.fullName.isEmpty { Actions { Button("Enter your name") { navigator.replace(with: .yourDetails) }.buttonStyle(.main) } }
         }
+        .padding(.horizontal, Metric.margin)
     }
 
     @ViewBuilder private var content: some View {
-        bare { ScreenTitle("\(model.review.count) requests to check") }
-        section(Text("In every letter")) {
-            Row(Text(verbatim: model.settings.fullName), Text("Your name. Address and language are set per company."))
+        ScreenTitle("\(model.review.count) requests to check").padding(.top, 6).padding(.horizontal, Metric.margin)
+        head(Text("In every letter"))
+        Button { navigator.open(.yourDetails) } label: {
+            Row(Text(verbatim: model.settings.fullName), Text("Your name. Address and language are set per company."), opens: true)
         }
+        .buttonStyle(.row)
+        .modifier(CardRow(isFirst: true, isLast: true))
         if !requests(.erasure).isEmpty {
-            section(Text("Erase my data: \(requests(.erasure).count)"), note: Text("Tap a request to read or change it. Swipe to leave it for later.")) { rows(requests(.erasure)) }
+            head(Text("Erase my data: \(requests(.erasure).count)"))
+            rows(requests(.erasure))
+            Note("Tap a request to read or change it. Swipe to leave it for later.").padding(.top, 8).padding(.horizontal, Metric.margin)
         }
         if !requests(.access).isEmpty {
-            section(Text("Send me my data: \(requests(.access).count)")) { rows(requests(.access)) }
+            head(Text("Send me my data: \(requests(.access).count)"))
+            rows(requests(.access))
         }
-        bare { Button("Send \(model.review.count) requests") { navigator.question = .send }.buttonStyle(.main) }
     }
 
-    private func section(_ title: Text, note: Text? = nil, @ViewBuilder rows: () -> some View) -> some View {
-        Section {
-            rows()
-                .listRowInsets(EdgeInsets(top: 0, leading: Metric.inset, bottom: 0, trailing: Metric.inset))
-                .listRowBackground(Color.paper)
-                .listRowSeparatorTint(.divider)
-        } header: {
-            SectionHead(title).textCase(nil).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
-        } footer: {
-            if let note { Note(note).listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0)) }
-        }
-    }
+    private func head(_ title: Text) -> some View { SectionHead(title).padding(.top, 20).padding(.bottom, 8).padding(.horizontal, Metric.margin) }
 
     private func rows(_ requests: [PreparedRequest]) -> some View {
         ForEach(requests) { request in
@@ -82,9 +80,25 @@ struct ReviewView: View {
                 }
             }
             .buttonStyle(.row)
+            .modifier(CardRow(isFirst: request.id == requests.first?.id, isLast: request.id == requests.last?.id))
             .swipeActions { Button("Another day") { model.leaveOut(request.id) }.tint(.ink) }
             .contextMenu { Button("Leave it for another day") { model.leaveOut(request.id) } }
         }
+    }
+}
+
+/// A row of a list as a part of a white card. The list's own cards have rounder corners than all others.
+private struct CardRow: ViewModifier {
+    var isFirst: Bool
+    var isLast: Bool
+
+    func body(content: Content) -> some View {
+        let top = isFirst ? Metric.cardCorner : 0, bottom = isLast ? Metric.cardCorner : 0
+        content
+            .padding(.horizontal, Metric.inset)
+            .overlay(alignment: .top) { if !isFirst { Hairline().padding(.horizontal, Metric.inset) } }
+            .background(.paper, in: .rect(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top))
+            .padding(.horizontal, Metric.margin)
     }
 }
 
