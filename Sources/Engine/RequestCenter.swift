@@ -574,7 +574,8 @@ public actor RequestCenter {
     // MARK: Following up
 
     /// The letter for the case's next step, for the person to read and change.
-    public func draft(_ kind: CaseMail.Kind, for caseID: PrivacyCase.ID, answering mailID: CaseMail.ID? = nil) async throws -> Draft {
+    /// With `isBlank`, an answer has only its greeting and its closing, for the person to write their own.
+    public func draft(_ kind: CaseMail.Kind, for caseID: PrivacyCase.ID, answering mailID: CaseMail.ID? = nil, isBlank: Bool = false) async throws -> Draft {
         guard let item = try await store.privacyCase(caseID) else { throw RequestError.notFound }
         switch kind {
         case .reminder: return Draft(kind: kind, letter: writer.reminder(for: item, rules: rules, now: now()), recipient: item.company.email)
@@ -585,7 +586,7 @@ public actor RequestCenter {
             let address = message?.replyTo?.address ?? reply.from
             let canAnswer = EmailAddress.isValid(address) && address.range(of: "no-?_?reply|donotreply|nicht-?antworten", options: [.regularExpression, .caseInsensitive]) == nil
             return Draft(
-                kind: kind, letter: writer.answer(to: reply, kind: reply.replyKind ?? .other, in: item),
+                kind: kind, letter: writer.answer(to: reply, kind: isBlank ? .other : reply.replyKind ?? .other, in: item),
                 answers: mailID, recipient: canAnswer ? address : item.company.email
             )
         case .request, .reply, .bounce: throw RequestError.notFound

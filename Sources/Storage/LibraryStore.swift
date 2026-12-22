@@ -116,6 +116,9 @@ public actor LibraryStore {
         if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { try FileManager.default.removeItem(at: url) }
     }
 
+    /// Everything the app keeps about a case.
+    public nonisolated func caseURL(_ id: PrivacyCase.ID) -> URL { folder.appending(path: "cases/\(id.uuidString)", directoryHint: .isDirectory) }
+
     public nonisolated func originalURL(of mail: CaseMail.ID, in id: PrivacyCase.ID) -> URL {
         folder.appending(path: "cases/\(id.uuidString)/mail/\(mail.uuidString).eml")
     }
