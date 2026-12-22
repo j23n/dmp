@@ -65,6 +65,11 @@ public struct QueueBuilder: Sendable {
             // Filing a mail says "remove me", unless a choice is made already.
             if item.source == .filedMail, result[index].mark == .undecided { result[index].mark = item.mark }
             result[index].filedSubject = result[index].filedSubject ?? item.filedSubject
+            // The two belong together: an address only reaches its own mailbox.
+            if result[index].mailboxID == nil {
+                result[index].deliveredTo = item.deliveredTo
+                result[index].mailboxID = item.mailboxID
+            }
         }
         return result
     }

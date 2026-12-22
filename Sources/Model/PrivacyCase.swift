@@ -149,6 +149,8 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
     public var requester: Requester
     /// The mailbox the request goes out from, and where replies are looked for.
     public var mailboxID: UUID
+    /// The address the case's mail goes out from when it isn't the mailbox's own, such as an alias.
+    public var senderAddress: String?
     public var createdAt: Date
     public var mails: [CaseMail]
     /// Months the company added to its deadline: at most two (Article 12(3) GDPR).
@@ -167,6 +169,7 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
         language: LetterLanguage,
         requester: Requester,
         mailboxID: UUID,
+        senderAddress: String? = nil,
         createdAt: Date,
         mails: [CaseMail] = [],
         extensionMonths: Int = 0,
@@ -181,6 +184,7 @@ public struct PrivacyCase: Codable, Identifiable, Hashable, Sendable {
         self.language = language
         self.requester = requester
         self.mailboxID = mailboxID
+        self.senderAddress = senderAddress
         self.createdAt = createdAt
         self.mails = mails
         self.extensionMonths = extensionMonths

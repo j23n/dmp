@@ -97,6 +97,55 @@ struct RequestCenterTests {
         #expect(try await center.enqueue([center.queueBuilder().item(forDomain: "spotify.com", source: .manual, now: clock.now)]) == 0)
     }
 
+    /// A company whose mail arrived at an alias of the mailbox.
+    func sendRequestFromAlias() async throws -> PrivacyCase {
+        var item = try await center.queueBuilder().item(forDomain: "spotify.com", source: .filedMail, accountEmails: ["music@ada.example.org"], now: clock.now)
+        item.mark = .erase
+        item.deliveredTo = "music@ada.example.org"
+        item.mailboxID = try await store.accounts()[0].id
+        try await center.enqueue([item])
+        try await center.approve(try await center.prepare([item.id]))
+        try await center.sendQueued()
+        return try #require(try await store.cases().cases.first)
+    }
+
+    @Test func aRequestToAnAliasNeverShowsTheRealAddress() async throws {
+        let item = try await sendRequestFromAlias()
+        clock.advance(days: 40)
+        try await center.check()
+        try await center.approve(try await center.draft(.reminder, for: item.id), for: item.id)
+        try await center.sendQueued()
+        let sent = await mailbox.sent
+        #expect(sent.count == 2)
+        for data in sent {
+            #expect(MIMEMessage(data).from?.address == "music@ada.example.org")
+            #expect(!String(decoding: data, as: UTF8.self).contains("me.net"))
+        }
+    }
+
+    @Test func aRefusedAliasCanFallBackToTheMailbox() async throws {
+        await mailbox.set(.refuse)
+        let item = try await sendRequestFromAlias()
+        let before = MIMEMessage(try #require(await store.original(of: item.mails[0].id, in: item.id)))
+        await mailbox.set(nil)
+        try await center.resolveSending(item.mails[0].id, in: item.id, .sendFromMailboxAddress)
+        try await center.sendQueued()
+        let after = MIMEMessage(try #require(await mailbox.sent.first))
+        #expect(after.from?.address == "ada@me.net" && after.text == before.text && after.subject == before.subject)
+        let saved = try #require(try await store.privacyCase(item.id))
+        #expect(saved.senderAddress == nil && saved.mails[0].messageID == after.messageID && saved.mails[0].delivery == .sent)
+    }
+
+    @Test func aRequestCanChangeItsLanguage() async throws {
+        var item = try await center.queueBuilder().item(forDomain: "spotify.com", source: .manual, now: clock.now)
+        item.mark = .erase
+        try await center.enqueue([item])
+        let request = try #require(try await center.prepare([item.id]).first)
+        let german = center.rewritten(request, in: .german), english = center.rewritten(german, in: .english)
+        #expect(german.letter.body.contains("DSGVO") && english.letter.body.contains("GDPR"))
+        #expect(german.privacyCase.language == .german && german.privacyCase.reference == request.privacyCase.reference)
+    }
+
     @Test func aRefusedMailCanGoToAnotherAttempt() async throws {
         await mailbox.set(.refuse)
         let item = try await sendRequest()

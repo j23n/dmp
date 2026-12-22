@@ -59,7 +59,7 @@ struct ReviewView: View {
     }
 
     private func sender(of request: PreparedRequest) -> String {
-        model.accounts.first { $0.id == request.privacyCase.mailboxID }?.address ?? ""
+        request.privacyCase.senderAddress ?? model.accounts.first { $0.id == request.privacyCase.mailboxID }?.address ?? ""
     }
 
     private var summary: String {

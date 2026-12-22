@@ -39,6 +39,11 @@ public struct QueueItem: Codable, Identifiable, Hashable, Sendable {
     public var source: Source
     /// The addresses the person used with this company, when the source knows them.
     public var accountEmails: [String]
+    /// The address the company's own mail arrived at, such as an alias. Mail to it reaches the mailbox
+    /// `mailboxID`, so a request can go out from it and the reply is still found.
+    public var deliveredTo: String?
+    /// The mailbox the company's mail was found in.
+    public var mailboxID: UUID?
     public var customerNumber: String?
     /// The language the company asks for, when the directory knows it.
     public var language: LetterLanguage?
@@ -59,6 +64,8 @@ public struct QueueItem: Codable, Identifiable, Hashable, Sendable {
         directoryID: String? = nil,
         source: Source,
         accountEmails: [String] = [],
+        deliveredTo: String? = nil,
+        mailboxID: UUID? = nil,
         customerNumber: String? = nil,
         language: LetterLanguage? = nil,
         mark: Mark = .undecided,
@@ -74,6 +81,8 @@ public struct QueueItem: Codable, Identifiable, Hashable, Sendable {
         self.directoryID = directoryID
         self.source = source
         self.accountEmails = accountEmails
+        self.deliveredTo = deliveredTo
+        self.mailboxID = mailboxID
         self.customerNumber = customerNumber
         self.language = language
         self.mark = mark

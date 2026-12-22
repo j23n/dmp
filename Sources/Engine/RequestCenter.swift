@@ -120,9 +120,14 @@ public actor RequestCenter {
         return try await store.queue().filter { ids.contains($0.id) }.compactMap { item in
             guard let right = item.mark.right else { return nil }
             guard let email = item.contactEmail, EmailAddress.isValid(email) else { throw RequestError.missingContact(item.companyName) }
-            // From the mailbox the company knows, when there is one.
+            // From the mailbox that got the company's mail, or else the one the company knows.
+            let found = accounts.first { $0.id == item.mailboxID }
             let known = accounts.first { account in item.accountEmails.contains { $0.caseInsensitiveCompare(account.address) == .orderedSame } }
-            let sender = chosen ?? known ?? first
+            let sender = chosen ?? found ?? known ?? first
+            // An alias goes out as itself: the company knows it, and doesn't learn the real address.
+            let alias = sender.id == item.mailboxID ? item.deliveredTo.flatMap { address in
+                EmailAddress.isValid(address) && address.caseInsensitiveCompare(sender.address) != .orderedSame ? address : nil
+            } : nil
             let privacyCase = PrivacyCase(
                 reference: CaseReference.make(),
                 company: .init(name: item.companyName, domain: item.domain, email: email, directoryID: item.directoryID),
@@ -130,14 +135,24 @@ public actor RequestCenter {
                 language: item.language ?? settings.letterLanguage,
                 requester: .init(
                     fullName: name,
-                    accountEmails: item.accountEmails.isEmpty ? [sender.address] : item.accountEmails,
+                    accountEmails: item.accountEmails.isEmpty ? [alias ?? sender.address] : item.accountEmails,
                     customerNumber: item.customerNumber
                 ),
                 mailboxID: sender.id,
+                senderAddress: alias,
                 createdAt: now()
             )
             return PreparedRequest(id: item.id, item: item, privacyCase: privacyCase, letter: writer.request(for: privacyCase))
         }
+    }
+
+    /// The same request written in another language. What the person changed in the letter is lost.
+    public nonisolated func rewritten(_ request: PreparedRequest, in language: LetterLanguage) -> PreparedRequest {
+        var request = request
+        request.item.language = language
+        request.privacyCase.language = language
+        request.letter = writer.request(for: request.privacyCase)
+        return request
     }
 
     /// Takes the person's approval: each request becomes a case with a mail that waits to go out. Call
@@ -154,15 +169,16 @@ public actor RequestCenter {
         _ letter: Letter, kind: CaseMail.Kind, to recipient: String, answering reply: CaseMail? = nil, in item: PrivacyCase, isNew: Bool = false
     ) async throws {
         guard let account = try await store.accounts().first(where: { $0.id == item.mailboxID }) else { throw RequestError.noMailbox }
+        let sender = item.senderAddress ?? account.address
         let thread = item.mails.filter { $0.delivery == .sent || $0.delivery == .received }.map(\.messageID)
         let outgoing = OutgoingMail(
-            from: .init(name: item.requester.fullName, address: account.address), to: recipient, subject: letter.subject, body: letter.body,
-            messageID: OutgoingMail.newMessageID(for: account.address),
+            from: .init(name: item.requester.fullName, address: sender), to: recipient, subject: letter.subject, body: letter.body,
+            messageID: OutgoingMail.newMessageID(for: sender),
             inReplyTo: reply?.messageID ?? thread.last, references: thread, date: now()
         )
         let mail = CaseMail(
             kind: kind, delivery: .queued, messageID: outgoing.messageID, inReplyTo: outgoing.inReplyTo,
-            from: account.address, to: recipient, subject: letter.subject, date: outgoing.date
+            from: sender, to: recipient, subject: letter.subject, date: outgoing.date
         )
         try await store.save(original: outgoing.data(), of: mail.id, in: item.id)
         if isNew {
@@ -228,6 +244,9 @@ public actor RequestCenter {
     /// What the person decided about a mail that failed or may not have gone out.
     public enum SendingDecision: Sendable {
         case sendAgain
+        /// The provider doesn't let the person send from their alias: from now on, this case's mail goes
+        /// out from the mailbox's own address, which the company then sees.
+        case sendFromMailboxAddress
         case itWasSent
         /// Drop the mail; a case that never sent its request goes with it.
         case discard
@@ -238,6 +257,25 @@ public actor RequestCenter {
         switch decision {
         case .sendAgain:
             try await store.update(caseID) { item in
+                item[mail: mailID]?.delivery = .queued
+                item[mail: mailID]?.failure = nil
+            }
+        case .sendFromMailboxAddress:
+            guard let item = try await store.privacyCase(caseID), let mail = item[mail: mailID], mail.delivery == .failed,
+                  let data = await store.original(of: mailID, in: caseID) else { throw RequestError.notFound }
+            guard let account = try await store.accounts().first(where: { $0.id == item.mailboxID }) else { throw RequestError.noMailbox }
+            let original = MIMEMessage(data)
+            let outgoing = OutgoingMail(
+                from: .init(name: item.requester.fullName, address: account.address), to: mail.to, subject: mail.subject, body: original.text,
+                messageID: OutgoingMail.newMessageID(for: account.address), inReplyTo: mail.inReplyTo,
+                references: MIMEMessage.messageIDs(in: original.header("References") ?? ""), date: now()
+            )
+            try await store.save(original: outgoing.data(), of: mailID, in: caseID)
+            try await store.update(caseID) { item in
+                item.senderAddress = nil
+                item[mail: mailID]?.from = account.address
+                item[mail: mailID]?.messageID = outgoing.messageID
+                item[mail: mailID]?.date = outgoing.date
                 item[mail: mailID]?.delivery = .queued
                 item[mail: mailID]?.failure = nil
             }
@@ -349,7 +387,9 @@ public actor RequestCenter {
         var items: [QueueItem] = []
         for data in filed.mails {
             switch reader.read(data, now: now()) {
-            case .company(let item): items.append(item)
+            case .company(var item):
+                if item.deliveredTo != nil { item.mailboxID = account.id }
+                items.append(item)
             case .unclear(let subject): report.unclearFiledMails.append(subject)
             }
         }

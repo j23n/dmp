@@ -154,6 +154,7 @@ struct WholeFlowTests {
         #expect(report.newQueueItems == 2 && report.unclearFiledMails == ["Lunch"])
         #expect(Set(try await store.queue().compactMap(\.directoryID)) == ["spotify", "netflix"])
         #expect(try await store.queue().allSatisfy { $0.mark == .erase })
+        #expect(try await store.queue().first { $0.directoryID == "spotify" }?.mailboxID == account.id)
         // Only new mail counts next time, so a company the person took out stays out.
         try await store.save([QueueItem]())
         #expect(try await center.check().newQueueItems == 0)

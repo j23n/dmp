@@ -68,6 +68,41 @@ struct FiledMailTests {
         #expect(item.filedSubject == "Your week")
     }
 
+    @Test func findsTheAliasTheCompanyWroteTo() {
+        // The server delivered it to the real mailbox, but the company only knows the alias.
+        let headers = "From: Spotify <no-reply@spotify.com>\nDelivered-To: ada@me.net\nSubject: x\n"
+        guard case .company(let item) = read(headers + "To: spotify@ada.example.org\n\n") else { Issue.record("no company"); return }
+        #expect(item.accountEmails == ["spotify@ada.example.org"] && item.deliveredTo == "spotify@ada.example.org")
+    }
+
+    @Test(arguments: [
+        // Hidden recipients: what the server noted down.
+        ("To: undisclosed-recipients:;\nX-Original-To: shop@ada.example.org\n", "shop@ada.example.org"),
+        // Only the company's own address is named.
+        ("To: news@spotify.com\nDelivered-To: ada@me.net\n", "ada@me.net"),
+        // Several people: the one the server delivered to, or nobody.
+        ("To: bob@example.net, x@ada.example.org\nX-Original-To: x@ada.example.org\n", "x@ada.example.org"),
+        ("To: bob@example.net, eve@example.net\n", nil),
+        ("To: bob@example.net\nCc: ada@me.net\n", "ada@me.net"),
+        ("", nil),
+    ])
+    func takesOnlyAnAddressItCanBeSureOf(headers: String, expected: String?) {
+        guard case .company(let item) = read("From: Spotify <no-reply@spotify.com>\nSubject: x\n\(headers)\n") else { Issue.record("no company"); return }
+        #expect(item.deliveredTo == expected && item.accountEmails == (expected.map { [$0] } ?? []))
+    }
+
+    @Test(arguments: [
+        ("From: Spotify <no-reply@spotify.com>\nDate: x\nSubject: x\nTo: <music@ada.example.org>\n", "music@ada.example.org"),
+        ("> Von: \"Spotify\" <no-reply@spotify.com>\n> Betreff: x\n> An: music@ada.example.org\n", "music@ada.example.org"),
+        ("From: Spotify <no-reply@spotify.com>\n\nTo do: write to help@example.net\n", nil),
+    ])
+    func findsTheAliasInAForwardedMail(body: String, expected: String?) {
+        guard case .company(let item) = read("From: Ada <ada@me.net>\nTo: ada@icloud.com\nSubject: Fwd: x\n\n\(body)") else { Issue.record("no company"); return }
+        #expect(item.accountEmails == (expected.map { [$0] } ?? []))
+        // It may have arrived in another mailbox, so the request can't go out from it.
+        #expect(item.deliveredTo == nil)
+    }
+
     @Test func keepsAnUnknownCompanysName() {
         guard case .company(let item) = read("From: \"Small Shop\" <hi@mail.small-shop.org>\nSubject: x\n\n") else { Issue.record("no company"); return }
         #expect(item.companyName == "Small Shop" && item.domain == "small-shop.org" && item.contactEmail == nil)
