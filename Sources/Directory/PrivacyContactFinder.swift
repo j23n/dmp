@@ -10,6 +10,11 @@ public struct PrivacyContactFinder: Sendable {
         public var email: String
         /// The page it's on, so the person can look.
         public var page: URL
+
+        public init(email: String, page: URL) {
+            self.email = email
+            self.page = page
+        }
     }
 
     private let load: Loader

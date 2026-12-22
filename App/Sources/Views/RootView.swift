@@ -1,0 +1,238 @@
+import SwiftUI
+
+extension EnvironmentValues {
+    /// Whether there is room for columns: on a Mac, and on an iPad that isn't sharing its screen.
+    @Entry var isWide = false
+}
+
+/// The app: the first steps while there is no mailbox, then its three places.
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
+    private var isWide: Bool {
+        #if os(macOS)
+        true
+        #else
+        sizeClass == .regular
+        #endif
+    }
+
+    private var needsMailbox: Bool { model.accounts.isEmpty && model.cases.isEmpty }
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.paper).ignoresSafeArea()
+            if model.isLoaded {
+                content
+                if let question = navigator.question { QuestionPanel(question: question) }
+            }
+        }
+        .foregroundStyle(.ink)
+        .tint(.ink)
+        .environment(\.isWide, isWide)
+        // The design is black on white, so far without a dark version.
+        .preferredColorScheme(.light)
+        .alert("That didn’t work", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } }) {
+            Button("OK") {}
+        } message: {
+            Text(verbatim: model.problem?.message ?? "")
+        }
+        #if FEEDBACK
+        .onChange(of: navigator.path, initial: true) { updateFeedback() }
+        .onChange(of: navigator.place) { updateFeedback() }
+        #endif
+        #if os(macOS)
+        .frame(minWidth: 980, minHeight: 600)
+        #endif
+    }
+
+    @ViewBuilder private var content: some View {
+        if navigator.isSettingUp || needsMailbox {
+            Stack(path: Binding { navigator.path } set: { navigator.path = $0 }) { WelcomeView() }
+        } else if isWide {
+            WideLayout()
+        } else {
+            let place = navigator.place
+            Stack(path: Binding { navigator.path(of: place) } set: { navigator.set($0, of: place) }) {
+                PlaceView(place: place).safeAreaInset(edge: .bottom, spacing: 0) { BottomBar() }
+            }
+            .id(place)
+        }
+    }
+
+    #if FEEDBACK
+    private func updateFeedback() {
+        let name = navigator.path.last?.name ?? String(describing: navigator.place)
+        Feedback.center.currentScreen = { name }
+    }
+    #endif
+}
+
+/// One screen on top of the other, with the design's own bar instead of the system's.
+private struct Stack<Root: View>: View {
+    @Environment(\.isWide) private var isWide
+    @Binding var path: [Screen]
+    @ViewBuilder let root: Root
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            bare(root).navigationDestination(for: Screen.self) { bare(ScreenView(screen: $0)) }
+        }
+    }
+
+    private func bare(_ view: some View) -> some View {
+        view
+            .foregroundStyle(.ink)
+            .background { Rectangle().fill(.paper).ignoresSafeArea() }
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            .background { SwipeBack() }
+            #endif
+            // What opens on a stack doesn't get the values set outside it on every system.
+            .environment(\.isWide, isWide)
+    }
+}
+
+/// The root screen of a place.
+struct PlaceView: View {
+    let place: Place
+
+    var body: some View {
+        switch place {
+        case .queue: QueueView()
+        case .cases: CasesView()
+        case .settings: SettingsView()
+        }
+    }
+}
+
+struct ScreenView: View {
+    let screen: Screen
+
+    var body: some View {
+        switch screen {
+        case .provider: ProviderView()
+        case .signIn(let provider, let account): SignInView(providerID: provider, accountID: account)
+        case .yourDetails: YourDetailsView()
+        case .watchedFolder: WatchedFolderView()
+        case .addCompanies: AddCompaniesView()
+        case .imported(let summary): ImportedView(summary: summary)
+        case .sort(let kept): SortView(startsWithKept: kept)
+        case .search: SearchView()
+        case .company(let id): CompanyView(id: id)
+        case .review: ReviewView()
+        case .letter(let id): LetterView(id: id)
+        case .sending: SendingView()
+        case .sent(let count): SentView(count: count)
+        case .privacyCase(let id): CaseView(id: id)
+        case .mail(let id, let mail): MailView(caseID: id, mailID: mail)
+        case .label(let id, let mail): LabelView(caseID: id, mailID: mail)
+        case .draft(let id, let kind, let reply): DraftView(caseID: id, kind: kind, answering: reply)
+        case .markByHand(let id): MarkByHandView(caseID: id)
+        case .complaint(let id): ComplaintFileView(caseID: id)
+        case .mailbox(let id): MailboxView(id: id)
+        }
+    }
+}
+
+/// The three places at the bottom of a phone's screen.
+private struct BottomBar: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Rule()
+            HStack {
+                ForEach(Place.allCases, id: \.self) { place in
+                    if place != .queue { Spacer() }
+                    PlaceButton(place: place)
+                }
+            }
+            .padding(.horizontal, Metric.margin)
+            .padding(.vertical, 8)
+        }
+        .background { Rectangle().fill(.paper).ignoresSafeArea() }
+    }
+}
+
+struct PlaceButton: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigator.self) private var navigator
+    let place: Place
+    var size: CGFloat = 18
+
+    private var count: Int {
+        switch place {
+        case .queue: model.ready.count + model.unclearMails.count
+        case .cases: model.needingYou.count
+        case .settings: 0
+        }
+    }
+
+    var body: some View {
+        Button {
+            // A second tap goes back to the place's first screen.
+            if navigator.place == place { navigator.path = [] } else { navigator.place = place }
+        } label: {
+            HStack(spacing: 8) {
+                place.title.type(TypeStyle(size: size, weight: 800, relativeTo: .headline)).padding(.bottom, 4)
+                    .overlay(alignment: .bottom) { if navigator.place == place { Rectangle().fill(.ink).frame(height: 4) } }
+                if count > 0 {
+                    Text(verbatim: "\(count)").type(.label).padding(.horizontal, 6).padding(.vertical, 3).background(.marker)
+                }
+            }
+            .frame(minHeight: 48)
+        }
+        .buttonStyle(.row)
+        .accessibilityAddTraits(navigator.place == place ? .isSelected : [])
+    }
+}
+
+extension Place {
+    var title: Text {
+        switch self {
+        case .queue: Text("Queue")
+        case .cases: Text("Cases")
+        case .settings: Text("Settings")
+        }
+    }
+}
+
+/// The places in the menu bar, with their keys.
+struct PlaceCommands: Commands {
+    let navigator: Navigator
+
+    var body: some Commands {
+        CommandGroup(before: .toolbar) {
+            Button("Queue") { navigator.go(to: .queue) }.keyboardShortcut("1")
+            Button("Cases") { navigator.go(to: .cases) }.keyboardShortcut("2")
+            Button("Settings") { navigator.go(to: .settings) }.keyboardShortcut("3")
+        }
+    }
+}
+
+#if os(iOS)
+/// Keeps the swipe from the edge, which the system switches off together with its bar.
+private struct SwipeBack: UIViewControllerRepresentable {
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            navigationController?.interactivePopGestureRecognizer?.delegate = self
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = self
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
+    }
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+}
+#endif

@@ -11,7 +11,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "App/Resources/Localizable.xcstrings"
 # Strings that look like a text but aren't shown, or aren't translated, such as a mailbox folder's name.
-NOT_TEXT = {"Library", "Helvetica", "Privacy requests", "%@: %@", "%@: %@\n", "%@.refresh", "%@ %@.pdf"}
+NOT_TEXT = {"Library", "Helvetica", "Privacy requests", "%@: %@", "%@: %@\n", "%@.refresh", "%@ %@.pdf", "Archivo", "%lld", "%@", "%@, %@", "%@: %@, %@"}
+# The interpolations that are numbers, whose keys say %lld instead of %@.
+NUMBER = re.compile(r"(-?model\.rules\.daysLeft\(.*|min\(.*|.*\.count( \{.*\})?|(clock\.|summary\.)?(days( \+ 1)?|gone|total|left|count|needing|waiting|mails))$", re.DOTALL)
 # Made-up names, and what the model reads.
 SKIPPED_FILES = {"Demo.swift", "Feedback.swift", "OnDeviceLabeler.swift"}
 
@@ -24,6 +26,7 @@ def literals(source):
         if line.lstrip().startswith("//"):
             index = source.find("\n", index)
             continue
+        is_text = source.endswith(("localized: ", "Text("), 0, index)
         index += 1
         text = ""
         while source[index] != '"':
@@ -35,7 +38,7 @@ def literals(source):
                         index = source.index('"', index + 1)
                     depth += {"(": 1, ")": -1}.get(source[index], 0)
                     index += 1
-                number = re.search(r"(\.count( - before)?|^days)$", source[start:index - 1])
+                number = NUMBER.match(source[start:index - 1])
                 text += "%lld" if number else "%@"
             elif source[index] == "\\":
                 text += {"n": "\n"}.get(source[index + 1], source[index + 1])
@@ -44,15 +47,15 @@ def literals(source):
                 text += source[index]
                 index += 1
         index += 1
-        yield text
+        yield text, is_text
 
 
 def texts():
     for path in sorted((ROOT / "App/Sources").rglob("*.swift")):
         if path.name in SKIPPED_FILES:
             continue
-        for text in literals(path.read_text()):
-            if re.match(r"[A-Z“%0-9]", text) and text not in NOT_TEXT:
+        for text, is_text in literals(path.read_text()):
+            if (is_text or " " in text or re.match(r"[A-Z“%0-9]", text)) and text not in NOT_TEXT and not re.fullmatch(r"[A-Z]{2}|\d|Outlook\.com", text):
                 yield text
 
 
