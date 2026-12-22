@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action {{form_action}}">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<link rel="icon" href="{{root}}assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<script src="{{root}}assets/site.js" type="module"></script>
+</head>
+<body>
+<header class="wrap">
+<a class="wordmark" href="{{root}}">Deletemeplease</a>
+<nav aria-label="Main">
+<a href="{{root}}companies/">Companies</a>
+<a href="{{root}}#how">How it works</a>
+<a href="{{repository}}">GitHub</a>
+</nav>
+</header>
+<main>
+{{main}}
+</main>
+<footer class="wrap">
+<nav aria-label="More">
+<a href="{{root}}companies/">Companies</a>
+<a href="{{root}}authorities/">Authorities</a>
+<a href="{{root}}privacy/">Privacy</a>
+{{imprint_link}}
+<a href="{{repository}}/issues">Contact</a>
+<a href="{{repository}}">Source code</a>
+</nav>
+<p>The company contacts come from <a href="https://github.com/datenanfragen/data">datenanfragen/data</a>, which is in the public domain. This site helps you use your rights. It doesn’t give legal advice.</p>
+</footer>
+</body>
+</html>

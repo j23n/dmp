@@ -11,6 +11,7 @@ Guidance for engineers and AI sessions working in this repository, after the sha
 make test            # the package's tests (macOS and Linux)
 make test-mail       # the whole flow against a local mail server (needs dovecot-imapd)
 make check-strings   # every text in the app has a German translation
+make website         # the website, in .build/website
 make build           # the app for the iOS Simulator and the Mac (a Mac only)
 make test-app        # the app's own tests (a Mac only)
 ```
@@ -32,6 +33,15 @@ make test-app        # the app's own tests (a Mac only)
 | `App/` | The SwiftUI app: screens, keychain, on-device model, notifications, the PDF | all of the above |
 
 Dependencies only point the way the table says. The library modules use Foundation only and have no third-party dependencies.
+
+## Website
+
+`website/` holds the pages, the style and the script of the site on GitHub Pages, and `tools/build-website.py` builds it with a page for each company. `.github/workflows/website.yml` deploys it from `main`.
+
+- **The companies and the letter come from the app:** `Sources/Directory/Resources` and the erasure request in `Sources/Letters`. A change to that request can stop the build, which then says what it no longer finds.
+- **The site keeps the app's promises:** no cookies, analytics or anything loaded from another address. The `Content-Security-Policy` in `website/pages/layout.html` enforces that. Say on the privacy page what changes when that changes.
+- **Say only what's true today.** Real companies get no made-up numbers or experiences. The made-up ones are labeled as an example.
+- `website/settings.json` holds what only the owner can fill in: the TestFlight link, the waitlist's form and the imprint. The site leaves out whatever is empty.
 
 ## Rules the app promises people
 
