@@ -153,21 +153,36 @@ struct LetterView: View {
     }
 
     @ViewBuilder private func wideHead(_ request: PreparedRequest) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            NameTitle(name: request.item.companyName)
-            leaveOut
-            Button("Send \(model.review.count) requests") { navigator.question = .send }.buttonStyle(BlockStyle(kind: .main, fills: false))
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                NameTitle(name: request.item.companyName)
+                leaveOut
+                sendAll
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                NameTitle(name: request.item.companyName)
+                HStack(spacing: 8) {
+                    sendAll
+                    leaveOut
+                }
+            }
         }
         RuledList {
             ValueRow(label: "To", value: request.privacyCase.company.email)
             addressMenu(request)
         }
-        HStack(spacing: 16) {
-            language(request).frame(width: 240)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 16) {
+                language(request).frame(width: 240)
+                Spacer()
+                editButton
+            }
             Note("Changing the address or the language discards your edits.")
-            Spacer()
-            editButton
         }
+    }
+
+    private var sendAll: some View {
+        Button("Send \(model.review.count) requests") { navigator.question = .send }.buttonStyle(BlockStyle(kind: .main, fills: false))
     }
 
     private func language(_ request: PreparedRequest) -> some View {

@@ -6,7 +6,7 @@ struct BlockStyle: ButtonStyle {
     enum Kind { case main, second, text }
 
     var kind: Kind
-    /// Whether it's as wide as its column.
+    /// Whether it's as wide as its column. One next to other things is smaller.
     var fills = true
     @Environment(\.isEnabled) private var isEnabled
 
@@ -22,9 +22,10 @@ struct BlockStyle: ButtonStyle {
         configuration.label
             .type(.action)
             .multilineTextAlignment(kind == .text ? .center : .leading)
-            .padding(.horizontal, 20)
+            .lineLimit(fills ? nil : 1)
+            .padding(.horizontal, fills ? 20 : 16)
             .padding(.vertical, 8)
-            .frame(maxWidth: fills ? .infinity : nil, minHeight: kind == .text ? 46 : 54, alignment: kind == .text ? .center : .leading)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: !fills ? 44 : kind == .text ? 46 : 54, alignment: kind == .text ? .center : .leading)
             .foregroundStyle(kind == .main ? Color.paper : Color.ink)
             .background(background, in: .rect(cornerRadius: Metric.corner))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
