@@ -76,11 +76,7 @@ struct CaseView: View {
             if hasRoom, let mail = step.mail(in: item) {
                 HStack(alignment: .top, spacing: 28) {
                     main(item, step, showsMailLink: false).frame(maxWidth: .infinity, alignment: .topLeading)
-                    VStack(alignment: .leading, spacing: 20) {
-                        Hairline()
-                        MailText(item: item, mail: mail)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    MailText(item: item, mail: mail).frame(maxWidth: .infinity, alignment: .topLeading)
                 }
             } else {
                 main(item, step, showsMailLink: true)
