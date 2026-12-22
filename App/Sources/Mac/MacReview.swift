@@ -7,8 +7,10 @@ import SwiftUI
 struct MacReview: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
-    @State var selected: QueueItem.ID?
+    @State private var selected: QueueItem.ID?
     @State private var isEditing = false
+
+    init(selected: QueueItem.ID? = nil) { _selected = State(initialValue: selected) }
 
     private var request: PreparedRequest? { model.review.first { $0.id == selected } ?? model.review.first }
 

@@ -56,11 +56,13 @@ struct RootView: View {
         } else if isWide {
             WideLayout()
         } else {
+            #if os(iOS)
             let place = navigator.place
             Stack(path: Binding { navigator.path(of: place) } set: { navigator.set($0, of: place) }) {
                 PlaceView(place: place).safeAreaInset(edge: .bottom, spacing: 0) { BottomBar() }
             }
             .id(place)
+            #endif
         }
     }
 
@@ -97,22 +99,20 @@ private struct Stack<Root: View>: View {
     }
 }
 
+#if os(iOS)
 /// The root screen of a place on a phone.
-struct PlaceView: View {
+private struct PlaceView: View {
     let place: Place
 
     var body: some View {
         switch place {
         case .queue: QueueView()
         case .cases: CasesView()
-        #if os(macOS)
-        case .settings: EmptyView()
-        #else
         case .settings: SettingsView()
-        #endif
         }
     }
 }
+#endif
 
 struct ScreenView: View {
     #if os(iOS)
@@ -157,6 +157,7 @@ struct ScreenView: View {
     }
 }
 
+#if os(iOS)
 /// The three places at the bottom of a phone's screen.
 private struct BottomBar: View {
     var body: some View {
@@ -199,6 +200,7 @@ private struct PlaceButton: View {
         .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 }
+#endif
 
 extension AppModel {
     /// What waits for the person in a place.
