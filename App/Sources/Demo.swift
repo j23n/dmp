@@ -163,7 +163,7 @@ private struct DemoWriter {
                 quote: step.quote, highlight: step.highlight, handledAt: outcome == nil ? nil : day(step.day)
             )
             if mail.delivery == .failed { mail.failure = failure }
-            let original = step.attachment.map { Self.mail(outgoing, with: $0) } ?? outgoing.data()
+            let original = try step.attachment.map { Self.mail(outgoing, with: $0) } ?? outgoing.data()
             try original.write(to: mailFolder.appending(path: "\(mail.id.uuidString).eml"))
             item.mails.append(mail)
         }
