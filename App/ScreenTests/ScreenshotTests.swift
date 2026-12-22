@@ -42,7 +42,7 @@ struct ScreenshotTests {
         #expect(model.problem == nil)
     }
 
-    private static let setup: [Shot] = [
+    private nonisolated static let setup: [Shot] = [
         Shot("welcome", .start) { _, _ in },
         Shot("provider", .start) { navigator, _ in navigator.startSetup() },
         Shot("sign-in", .start) { navigator, _ in
@@ -59,7 +59,7 @@ struct ScreenshotTests {
         },
     ]
 
-    private static let queue: [Shot] = [
+    private nonisolated static let queue: [Shot] = [
         Shot("queue", .firstRequests) { _, _ in },
         Shot("queue-unclear-mail", .deadlines) { _, _ in },
         Shot("add-companies", .firstRequests) { navigator, _ in navigator.go(to: .queue, [.addCompanies]) },
@@ -89,7 +89,7 @@ struct ScreenshotTests {
         Shot("sent") { navigator, _ in navigator.go(to: .queue, [.sent(7)]) },
     ]
 
-    private static let cases: [Shot] = [
+    private nonisolated static let cases: [Shot] = [
         Shot("cases") { navigator, _ in navigator.go(to: .cases) },
         .ofCase("case-waiting", "Gymnari"),
         .ofCase("case-asks-for-id", "Tripvella"),
@@ -108,7 +108,7 @@ struct ScreenshotTests {
         },
     ]
 
-    private static let deadlines: [Shot] = [
+    private nonisolated static let deadlines: [Shot] = [
         Shot("cases-later", .deadlines) { navigator, _ in navigator.go(to: .cases) },
         .ofCase("case-overdue", "Gymnari", .deadlines),
         .ofCase("reminder", "Gymnari", .deadlines) { .draft($0.id, .reminder, answering: nil) },
@@ -124,7 +124,7 @@ struct ScreenshotTests {
         .ofCase("case-with-authority", "Reisekauz", .deadlines),
     ]
 
-    private static let settings: [Shot] = [
+    private nonisolated static let settings: [Shot] = [
         Shot("settings") { navigator, _ in navigator.go(to: .settings) },
         Shot("mailbox") { navigator, model in navigator.go(to: .settings, [.mailbox(try #require(model.accounts.first).id)]) },
         Shot("disconnect") { navigator, model in
