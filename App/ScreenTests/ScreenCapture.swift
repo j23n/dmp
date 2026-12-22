@@ -59,7 +59,7 @@ enum ScreenCapture {
 }
 
 #if os(macOS)
-/// A Mac window holding the view, with its title and toolbar, as the app's own.
+/// A Mac window holding the view, as the app's own.
 @MainActor
 private final class CaptureWindow {
     private let window: NSWindow
@@ -70,6 +70,10 @@ private final class CaptureWindow {
         controller.sizingOptions = [.minSize]
         window = NSWindow(contentViewController: controller)
         window.isReleasedWhenClosed = false
+        // As the app's own window has it: `.windowStyle(.hiddenTitleBar)`.
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.styleMask.insert(.fullSizeContentView)
         window.setContentSize(size)
         window.makeKeyAndOrderFront(nil)
     }
