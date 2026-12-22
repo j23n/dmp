@@ -354,12 +354,14 @@ final class AppModel {
     var waiting: [PrivacyCase] { openCases.filter { !step(of: $0).needsPerson } + closedCases.filter { $0.outcome?.kind == .complaintFiled } }
     var done: [PrivacyCase] { closedCases.filter { $0.outcome?.kind != .complaintFiled } }
 
-    /// Cases that wait for the person first, then the ones whose deadline comes soonest.
+    /// Cases that wait for the person first, then the ones whose deadline comes soonest,
+    /// and the older one where that's the same day.
     var openCases: [PrivacyCase] {
         cases.filter(\.isOpen).sorted { left, right in
             let leftNeeds = step(of: left).needsPerson, rightNeeds = step(of: right).needsPerson
             if leftNeeds != rightNeeds { return leftNeeds }
-            return (left.currentLastDay(rules: rules) ?? .distantPast) < (right.currentLastDay(rules: rules) ?? .distantPast)
+            let leftDay = left.currentLastDay(rules: rules) ?? .distantPast, rightDay = right.currentLastDay(rules: rules) ?? .distantPast
+            return (leftDay, left.createdAt, left.reference) < (rightDay, right.createdAt, right.reference)
         }
     }
 

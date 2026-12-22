@@ -148,6 +148,21 @@ struct RequestCenterTests {
         #expect(german.privacyCase.language == .german && german.privacyCase.reference == request.privacyCase.reference)
     }
 
+    @Test func requestsGoOutInTheOrderOfTheReview() async throws {
+        let builder = try await center.queueBuilder()
+        let items = (1...8).map { number in
+            var item = builder.item(forDomain: "shop\(number).example", source: .manual, now: clock.now)
+            item.mark = .erase
+            item.contactEmail = "privacy@shop\(number).example"
+            return item
+        }
+        try await center.enqueue(items)
+        let requests = Array(try await center.prepare(Set(items.map(\.id))).reversed())
+        try await center.approve(requests)
+        try await center.sendQueued()
+        #expect(await mailbox.sent.compactMap { MIMEMessage($0).to.first?.address } == requests.map(\.privacyCase.company.email))
+    }
+
     @Test func aRefusedMailCanGoToAnotherAttempt() async throws {
         await mailbox.set(.refuse)
         let item = try await sendRequest()

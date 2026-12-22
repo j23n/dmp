@@ -172,8 +172,11 @@ public actor RequestCenter {
     /// Takes the person's approval: each request becomes a case with a mail that waits to go out. Call
     /// `sendQueued` to send them.
     public func approve(_ requests: [PreparedRequest]) async throws {
-        for request in requests {
+        let approved = now()
+        for (index, request) in requests.enumerated() {
             var privacyCase = request.privacyCase
+            // A second apart, which is as exact as the store is, so that they go out in the order the person saw.
+            privacyCase.createdAt = approved.addingTimeInterval(TimeInterval(index + 1 - requests.count))
             privacyCase.queueItem = request.item
             try await enqueue(request.letter, kind: .request, to: privacyCase.company.email, in: privacyCase, isNew: true)
             try await store.updateQueue { $0.removeAll { $0.id == request.id } }
@@ -269,7 +272,7 @@ public actor RequestCenter {
     public func stopSending() { isStopping = isSending }
 
     private func returnUnsent() async throws {
-        for item in try await store.cases().cases {
+        for item in try await store.cases().cases.reversed() {
             guard let queueItem = item.queueItem, item.mails.count == 1, item.mails[0].delivery == .queued else { continue }
             try await store.updateQueue { $0.append(queueItem) }
             try await store.deleteCase(item.id)
