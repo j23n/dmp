@@ -179,8 +179,8 @@ struct PlaceButton: View {
                 .background(isOpen ? Color.shade : Color.clear, in: .rect(cornerRadius: 9))
             } else {
                 VStack(spacing: 3) {
-                    symbol.frame(height: 24).overlay(alignment: .topTrailing) {
-                        if count > 0 { CountBadge(count: count).fixedSize().alignmentGuide(.trailing) { $0[.leading] + 8 }.offset(y: -3) }
+                    symbol.frame(height: 24).overlay(alignment: .topLeading) {
+                        if count > 0 { CountBadge(count: count).fixedSize().offset(x: 17, y: -4) }
                     }
                     place.title.type(TypeStyle(size: 12, weight: isOpen ? 650 : 500, relativeTo: .caption)).foregroundStyle(isOpen ? Color.ink : Color.quiet)
                 }
