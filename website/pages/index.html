@@ -1,0 +1,105 @@
+<section class="wrap section hero">
+<div class="stack">
+<h1>Get companies to delete your data</h1>
+<p>Deletemeplease sends erasure requests from your own mailbox and tracks the replies. It’s an app for iPhone, iPad and Mac, and {{status}}.</p>
+<div class="buttons">{{hero_buttons}}</div>
+</div>
+<div class="example">
+<div class="phone">
+<p class="big">5</p>
+<p class="small grey">of 7 companies no longer have your account</p>
+<ul class="rows">
+<li><span><b>Streamhollow</b>streaming@alex.example</span><span class="right">26 days left</span></li>
+<li><span><b>Gymnari</b>gym@alex.example</span><span class="right">Complaint filed</span></li>
+<li><span><b>Kaufnest</b><span class="erased" role="img" aria-label="Your address, erased">kaufnest@alex.example</span><br>They keep your invoices</span><span class="right">Erased 29 Dec</span></li>
+<li><span><b>Tripvella</b><span class="erased" role="img" aria-label="Your address, erased">alex+trips@example.org</span></span><span class="right">Erased 5 Jan</span></li>
+<li><span><b>Forumwald</b><span class="erased" role="img" aria-label="Your address, erased">forum@alex.example</span></span><span class="right">Erased 20 Jan</span></li>
+<li><span><b>Ticketlark</b><span class="erased" role="img" aria-label="Your address, erased">alex@example.org</span><br>They keep your invoices</span><span class="right">Erased 11 Jan</span></li>
+<li><span><b>Pixelkeep</b><span class="erased" role="img" aria-label="Your address, erased">alex@example.org</span><br>They sent a copy first</span><span class="right">Erased 2 Feb</span></li>
+</ul>
+</div>
+<p>An example with made-up companies</p>
+</div>
+</section>
+
+<section class="wrap how" id="how">
+<h2>How it works</h2>
+<div class="step columns">
+<div class="stack"><h3>1. Add the companies</h3><p class="grey">Import the logins saved in your browser or password manager, search the list, or move a company’s mail into a folder in your mail program.</p></div>
+<ul class="rows open">
+<li><span><b>Import your saved logins</b><span class="small grey">Passwords are skipped</span></span></li>
+<li><span><b>Search or pick common services</b><span class="small grey">For accounts you remember</span></span></li>
+<li><span><b>Move a mail into “Remove me”</b><span class="small grey">From any mail program</span></span></li>
+</ul>
+</div>
+<div class="step columns">
+<div class="stack"><h3>2. Read and approve each letter</h3><p class="grey">You see the whole letter first, in English or German. It goes out from the address that company knows, even if that’s an alias.</p></div>
+<div class="mail">
+<p><span class="grey">To</span> privacy@tripvella.example<br><span class="grey">From</span> alex+trips@example.org</p>
+<p><strong>Request for erasure under Article 17 GDPR</strong></p>
+<p>I request that you erase all personal data concerning me without undue delay, under Article 17(1) GDPR. This includes my account with tripvella.example.</p>
+</div>
+</div>
+<div class="step columns">
+<div class="stack"><h3>3. Wait for the answer</h3><p class="grey">A company has one month to answer. The app finds the reply in your mailbox and tells you what to do next.</p></div>
+<div class="stack">
+<p class="quote">“<mark>We have deleted your customer account and all personal data.</mark> Invoices are kept until 31 December 2034 as tax law requires.”</p>
+<div class="days" role="img" aria-label="Answered on day 6 of 31"></div>
+<p class="ends"><span>Answered after 6 days</span><span>Due 22 Jan</span></p>
+</div>
+</div>
+<div class="step columns">
+<div class="stack"><h3>4. Follow up if they don’t answer</h3><p class="grey">The app prepares the letters. If nothing helps, it puts everything into one file for your data protection authority.</p></div>
+<ul class="rows open">
+<li><span><b>Reminder</b><span class="small grey">Two more weeks</span></span><span class="right">After 1 month</span></li>
+<li><span><b>Final notice</b><span class="small grey">Two more weeks</span></span><span class="right">2 weeks later</span></li>
+<li><span><b>Complaint to your authority</b><span class="small grey">Free of charge</span></span><span class="right">2 weeks later</span></li>
+</ul>
+</div>
+</section>
+
+<section class="filled">
+<div class="wrap section columns">
+<div class="stack">
+<h2>Look up a company</h2>
+<p>Each of the {{company_count}} pages has the privacy contact, the steps and a letter you can copy. It’s free and works without the app.</p>
+</div>
+<div class="stack">
+<form id="lookup" class="fields" action="companies/">
+<div class="field wide"><label class="label" for="search">Company or website</label><input id="search" type="search" placeholder="spotify.com" autocomplete="off"></div>
+<button class="button">Search</button>
+</form>
+<ul class="rows">
+{{examples}}
+</ul>
+<p><a class="link" href="companies/">All companies</a></p>
+</div>
+</div>
+</section>
+
+<section class="wrap section columns">
+<div class="stack">
+<h2>Where your data goes</h2>
+<p class="grey">The app works without an account and without our servers.</p>
+</div>
+<dl class="rows facts">
+<div><dt>Your mail, password and cases</dt><dd>Stay on your device.</dd></div>
+<div><dt>The letters you approve</dt><dd>Go from your mailbox to the company.</dd></div>
+<div><dt>Your visit to this website</dt><dd>No cookies and no tracking. GitHub hosts the site and logs IP addresses. <a href="privacy/">Privacy</a></dd></div>
+{{waitlist_row}}
+</dl>
+</section>
+
+<section class="wrap section columns">
+<h2>Questions</h2>
+<div>
+<details open><summary>Does a company have to delete my data?</summary><p>Usually, if you no longer use its service. It can keep what the law tells it to keep, such as invoices. It has to say what it keeps and for how long.</p></details>
+<details><summary>Can they ask for my ID?</summary><p>Only if they have reasonable doubts about who you are. The app writes the answer for you.</p></details>
+<details><summary>How do I get the app?</summary><p>{{how_to_get}}</p></details>
+<details><summary>Can I see the code?</summary><p>Yes, it’s <a href="{{repository}}">on GitHub</a>.</p></details>
+<details><summary>Does it work with my mailbox?</summary><p>Gmail, iCloud and most providers with IMAP work. Gmail needs an app password. Outlook.com doesn’t work yet.</p></details>
+<details><summary>Is there an Android or Windows version?</summary><p>No. You can still use the <a href="companies/">company pages</a> and copy the letter from there.</p></details>
+</div>
+</section>
+
+{{get}}

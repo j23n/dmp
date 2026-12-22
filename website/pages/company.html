@@ -1,0 +1,46 @@
+<section class="wrap company">
+<a class="back" href="../"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>Companies</a>
+<div class="columns">
+<div class="stack">
+<h1{{name_class}}>{{name}}</h1>
+<div class="stack contact">
+<h2 class="label">Privacy contact</h2>
+{{contact}}
+<p class="small grey">{{quality}}</p>
+<p><a class="link small" href="{{correction}}">Report a wrong contact</a></p>
+</div>
+</div>
+<div class="stack">
+{{note}}
+<dl class="rows facts">
+{{facts}}
+</dl>
+</div>
+</div>
+</section>
+<section class="wrap section columns">
+<div>
+<h2>How to get your data erased</h2>
+<ol class="steps">
+{{steps}}
+</ol>
+</div>
+<div class="letter" id="letter">
+<div class="letter-tools">
+<fieldset class="languages" aria-label="Language of the letter">
+<input type="radio" name="language" id="german"{{german_checked}}><label for="german">German</label>
+<input type="radio" name="language" id="english"{{english_checked}}><label for="english">English</label>
+</fieldset>
+<button class="button" data-copy=".letter-text" hidden>Copy letter</button>
+</div>
+<div lang="de">
+<p><strong>{{german_subject}}</strong></p><br>
+<div class="letter-text">{{german_body}}</div>
+</div>
+<div lang="en">
+<p><strong>{{english_subject}}</strong></p><br>
+<div class="letter-text">{{english_body}}</div>
+</div>
+</div>
+</section>
+{{get}}

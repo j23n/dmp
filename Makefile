@@ -15,13 +15,14 @@ TEST_APP_FLAGS := CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO
 
 include .apple-ci/apple.mk
 
-.PHONY: help bootstrap test test-mail check-strings ci-linux ci-macos clean
+.PHONY: help bootstrap test test-mail check-strings website ci-linux ci-macos clean
 
 help:
 	@echo "make bootstrap    XcodeGen and the Xcode project"
 	@echo "make signing TEAM=…   your team, in Signing.xcconfig (git ignores it)"
 	@echo "make test         the package's tests (macOS and Linux)"
 	@echo "make test-mail    the whole flow against a local mail server (needs Dovecot)"
+	@echo "make website      the website, in .build/website"
 	@echo "make build        the app for the iOS Simulator and the Mac, unsigned"
 	@echo "make test-app     the app's own tests on the Mac"
 	@echo "make ci-linux | ci-macos   what CI runs"
@@ -38,7 +39,11 @@ test-mail:
 check-strings:
 	python3 tools/check-strings.py
 
-ci-linux: check-strings test test-mail
+# The website that GitHub Pages serves. It stops if a link inside the site leads nowhere.
+website:
+	python3 tools/build-website.py $(WEBSITE_FLAGS)
+
+ci-linux: check-strings website test test-mail
 
 ci-macos: test build test-app
 

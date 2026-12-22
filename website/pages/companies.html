@@ -1,0 +1,24 @@
+<section class="wrap section top">
+<div class="stack">
+<h1>Companies</h1>
+<p class="narrow">Find a company’s privacy contact and the letter to send. Common services come first.</p>
+</div>
+<div class="fields" id="filters" hidden>
+<div class="field wide"><label class="label" for="search">Company or website</label><input id="search" type="search" placeholder="Search" autocomplete="off"></div>
+<div class="field"><label class="label" for="kind">Kind</label><select id="kind"><option value="">All</option>{{kind_options}}</select></div>
+<div class="field"><label class="label" for="country">Country</label><select id="country"><option value="">All</option>{{country_options}}</select></div>
+</div>
+<p class="label" id="count" role="status">{{company_count}} companies</p>
+<ul class="companies" id="companies">
+{{companies}}
+</ul>
+<button class="button light" id="more" hidden>Show more</button>
+<div class="stack" id="nothing" hidden>
+<p>No company matches. You can still look for the privacy contact in the privacy policy on its website.</p>
+<div><button class="button light" id="clear">Clear the search</button></div>
+</div>
+</section>
+<section class="wrap section columns">
+<div class="stack"><h2>A company is missing or wrong</h2><p class="grey">Tell us the website or the right contact on GitHub. What you write there is public.</p><p><a class="link" href="{{repository}}/issues/new?title=Company%20contact%3A%20">Send a correction</a></p></div>
+</section>
+{{get}}
