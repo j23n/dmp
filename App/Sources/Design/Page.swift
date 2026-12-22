@@ -18,7 +18,6 @@ struct Page<Actions: View, Content: View, Footer: View>: View {
     var way: WayBack?
     /// A name in the middle of the bar, for screens without a large title.
     var title: String?
-    var isDark = false
     /// The widest the content gets, or nil for all the room there is.
     var width: CGFloat? = Metric.readable
     var spacing: CGFloat = 24
@@ -36,8 +35,8 @@ struct Page<Actions: View, Content: View, Footer: View>: View {
                 scroll(height: space.size.height)
             }
         }
-        .foregroundStyle(isDark ? Color.paper : Color.ink)
-        .background { Rectangle().fill(isDark ? Color.ink : Color.paper).ignoresSafeArea() }
+        .foregroundStyle(.ink)
+        .background { Rectangle().fill(.paper).ignoresSafeArea() }
     }
 
     private var hasBar: Bool { way != nil || Actions.self != EmptyView.self }
@@ -48,7 +47,7 @@ struct Page<Actions: View, Content: View, Footer: View>: View {
                 VStack(alignment: .leading, spacing: spacing) { content }
                 if Footer.self != EmptyView.self {
                     Spacer(minLength: spacing)
-                    VStack(alignment: .leading, spacing: 14) { footer }
+                    VStack(alignment: .leading, spacing: 10) { footer }
                 }
             }
             .frame(maxWidth: width ?? .infinity, alignment: .topLeading)
@@ -65,10 +64,10 @@ struct Page<Actions: View, Content: View, Footer: View>: View {
 
 extension Page where Actions == EmptyView {
     init(
-        _ way: WayBack? = nil, title: String? = nil, isDark: Bool = false, width: CGFloat? = Metric.readable, spacing: CGFloat = 24,
+        _ way: WayBack? = nil, title: String? = nil, width: CGFloat? = Metric.readable, spacing: CGFloat = 24,
         @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer = { EmptyView() }
     ) {
-        self.init(way: way, title: title, isDark: isDark, width: width, spacing: spacing, refresh: nil, actions: { EmptyView() }, content: content, footer: footer)
+        self.init(way: way, title: title, width: width, spacing: spacing, refresh: nil, actions: { EmptyView() }, content: content, footer: footer)
     }
 }
 
@@ -87,9 +86,8 @@ struct PageBar<Actions: View>: View {
             if let way {
                 Button { if let action = way.action { action() } else { navigator.back() } } label: {
                     HStack(spacing: 6) {
-                        if way.hasArrow { Image(systemName: "chevron.left").font(.system(size: 15, weight: .heavy)) }
-                        Text(way.title).type(.link).padding(.bottom, 4)
-                            .overlay(alignment: .bottom) { Rectangle().frame(height: Metric.rule) }
+                        if way.hasArrow { Image(systemName: "chevron.left").font(.system(size: 16, weight: .medium)) }
+                        Text(way.title).type(.action)
                     }
                     .frame(minHeight: 44)
                 }
@@ -97,7 +95,7 @@ struct PageBar<Actions: View>: View {
                 .keyboardShortcut(way.hasArrow ? KeyboardShortcut("[") : .cancelAction)
             }
             Spacer(minLength: 0)
-            if let title { Text(verbatim: title).type(.link).lineLimit(1) }
+            if let title { Text(verbatim: title).type(.action).lineLimit(1) }
             Spacer(minLength: 0)
             actions
         }
@@ -122,8 +120,8 @@ struct Headline: View {
     private let text: Text
     private let size: CGFloat
 
-    init(_ text: LocalizedStringKey, size: CGFloat = 34) { self.init(Text(text), size: size) }
-    init(_ text: Text, size: CGFloat = 34) {
+    init(_ text: LocalizedStringKey, size: CGFloat = 26) { self.init(Text(text), size: size) }
+    init(_ text: Text, size: CGFloat = 26) {
         self.text = text
         self.size = size
     }

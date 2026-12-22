@@ -99,11 +99,11 @@ extension CaseMail {
 extension CaseOutcome.Kind {
     var title: String {
         switch self {
-        case .erased: String(localized: "data erased")
-        case .dataReceived: String(localized: "data received")
-        case .refusalAccepted: String(localized: "refusal accepted")
-        case .complaintFiled: String(localized: "complaint filed")
-        case .withdrawn: String(localized: "withdrawn")
+        case .erased: String(localized: "Data erased")
+        case .dataReceived: String(localized: "Data received")
+        case .refusalAccepted: String(localized: "Refusal accepted")
+        case .complaintFiled: String(localized: "Complaint filed")
+        case .withdrawn: String(localized: "Withdrawn")
         }
     }
 }

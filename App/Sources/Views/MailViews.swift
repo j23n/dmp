@@ -27,7 +27,7 @@ struct MailView: View {
                 }
             }
         } else {
-            Page(.back) { Headline("This mail is gone.") }
+            Page(.back) { Headline("This mail is gone") }
         }
     }
 }
@@ -49,8 +49,8 @@ struct MailText: View {
                 ValueRow(label: "To", value: mail.to)
                 ValueRow(label: "Date", value: mail.date.formatted(date: .long, time: .shortened))
             }
-            if mail.foundInSpam { Text(marked: String(localized: "This was in your spam folder")).type(.rowTitle) }
-            Text(verbatim: mail.subject).type(.sectionHead).textSelection(.enabled)
+            if mail.foundInSpam { Text(marked: String(localized: "This was in your spam folder")).type(.rowTitle).drawsMarks() }
+            Text(verbatim: mail.subject).type(.subject).textSelection(.enabled)
             if let message {
                 Text(verbatim: message.text).type(.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 if !message.attachments.isEmpty { AttachmentList(item: item, mailID: mail.id) }
@@ -262,7 +262,7 @@ struct MarkByHandView: View {
             .photosPicker(isPresented: $isPicking, selection: $picked, matching: .images)
             .task(id: picked) { if let picked { photo = try? await picked.loadTransferable(type: Data.self) } }
         } else {
-            Page(.cancel) { Headline("This case is gone.") }
+            Page(.cancel) { Headline("This case is gone") }
         }
     }
 

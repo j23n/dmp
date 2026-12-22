@@ -3,30 +3,33 @@ import SwiftUI
 
 /// The three places with room for columns: a sidebar on the Mac, a bar at the top on the iPad.
 struct WideLayout: View {
+    @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
         #if os(macOS)
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Place.allCases, id: \.self) { PlaceButton(place: $0, size: 20) }
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Place.allCases, id: \.self) { PlaceButton(place: $0, isInSidebar: true) }
                 Spacer()
-                Note("Checks your mail every 15 minutes while it’s open")
+                Note("Checks your mail every 15 minutes while it’s open").padding(.horizontal, Metric.inset)
             }
-            .padding(Metric.margin)
-            .frame(width: 188, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, Metric.margin)
+            .frame(width: 200, alignment: .leading)
             Divide()
             columns
         }
         #else
         VStack(spacing: 0) {
-            HStack(spacing: 32) {
-                ForEach(Place.allCases, id: \.self) { PlaceButton(place: $0, size: 20) }
-                Spacer()
+            Segments(choices: Place.allCases, chosen: navigator.place, fills: false, choose: { navigator.choose($0) }) { place in
+                HStack(spacing: 8) {
+                    place.title
+                    if model.count(in: place) > 0 { CountBadge(count: model.count(in: place)) }
+                }
             }
-            .padding(.horizontal, 28)
             .padding(.vertical, 8)
-            Rule()
+            Hairline()
             columns
         }
         #endif
@@ -41,9 +44,9 @@ struct WideLayout: View {
     }
 }
 
-/// The thick line between two columns.
+/// The line between two columns.
 struct Divide: View {
-    var body: some View { Rectangle().fill(.ink).frame(width: Metric.rule).ignoresSafeArea().accessibilityHidden(true) }
+    var body: some View { Rectangle().fill(.hairline).frame(width: 1).ignoresSafeArea().accessibilityHidden(true) }
 }
 
 /// The front screen of the place, or its first one.

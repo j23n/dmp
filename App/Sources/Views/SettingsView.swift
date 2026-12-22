@@ -12,7 +12,7 @@ struct SettingsView: View {
 
     var body: some View {
         Page {
-            Text("Settings").type(.display(56)).accessibilityAddTraits(.isHeader)
+            Text("Settings").type(.placeTitle).accessibilityAddTraits(.isHeader)
             Block("Mailboxes") {
                 RuledList {
                     ForEach(model.accounts) { account in
@@ -47,12 +47,12 @@ struct SettingsView: View {
                             ? Text("Uses Apple’s model on this device. It never writes or sends.")
                             : Text("Needs Apple Intelligence, which isn’t available here. You sort them yourself."))
                     }
-                    .toggleStyle(SquareToggleStyle())
+                    .toggleStyle(RowToggleStyle())
                     .disabled(!OnDeviceLabeler.isAvailable)
                     Toggle(isOn: Binding { model.settings.sendsNotifications } set: { isOn in Task { await model.setNotifications(isOn) } }) {
                         Row(Text("Notifications"), Text("Replies and deadlines"))
                     }
-                    .toggleStyle(SquareToggleStyle())
+                    .toggleStyle(RowToggleStyle())
                 }
             }
             Block("Your data") {
@@ -97,7 +97,7 @@ struct MailboxView: View {
     var body: some View {
         if let account = model.accounts.first(where: { $0.id == id }) {
             Page(.to("Settings")) {
-                Text(verbatim: account.address).type(.display(30)).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                Text(verbatim: account.address).type(.headline).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 Block("Collect companies") {
                     RuledList {
                         MenuRow(title: Text("Watched folder"), value: account.watchedFolder.map(MailFolder.plainName) ?? String(localized: "Off")) {
@@ -108,7 +108,7 @@ struct MailboxView: View {
                             Button("Create a folder for it") { navigator.open(.watchedFolder(account.id)) }.buttonStyle(.underlined).padding(.vertical, 4)
                         }
                     }
-                    if let failure { Text(marked: failure).type(.note).fixedSize(horizontal: false, vertical: true) }
+                    if let failure { Text(marked: failure).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true) }
                     Note("Move any company’s mail there, and it shows up in your queue.")
                 }
                 Block("Tidy up") {
@@ -118,7 +118,7 @@ struct MailboxView: View {
                         }) {
                             Row(Text("Move request mail out of the inbox"), Text("Into a folder called “\(Self.filingFolder)”"))
                         }
-                        .toggleStyle(SquareToggleStyle())
+                        .toggleStyle(RowToggleStyle())
                     }
                     Note("Off: the app only adds what it sends to your Sent folder and touches nothing else. On: replies move once the app has its copy. Either way it never deletes mail.")
                 }
@@ -129,14 +129,14 @@ struct MailboxView: View {
                     }
                     .buttonStyle(.row)
                 }
-                Button("Disconnect this mailbox") { navigator.question = .disconnect(account.id) }.buttonStyle(.underlined)
+                Button("Disconnect this mailbox") { navigator.question = .disconnect(account.id) }.buttonStyle(.text)
             }
             .task {
                 guard !model.isDemo else { return }
                 do { folders = try await model.folders(of: account) } catch { failure = ErrorText.describe(error) }
             }
         } else {
-            Page(.to("Settings")) { Headline("This mailbox is disconnected.") }
+            Page(.to("Settings")) { Headline("This mailbox is disconnected") }
         }
     }
 

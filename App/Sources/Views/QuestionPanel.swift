@@ -12,13 +12,16 @@ struct QuestionPanel: View {
 
     var body: some View {
         ZStack(alignment: isWide ? .center : .bottom) {
-            Rectangle().fill(.ink).opacity(0.72).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
+            Rectangle().fill(.ink).opacity(0.45).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
             ViewThatFits(in: .vertical) {
                 panel
                 ScrollView { panel }
             }
             .frame(maxWidth: isWide ? 460 : .infinity)
-            .background { Rectangle().fill(.paper).ignoresSafeArea(edges: isWide ? [] : .bottom) }
+            .background {
+                UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: isWide ? 24 : 0, bottomTrailingRadius: isWide ? 24 : 0, topTrailingRadius: 24)
+                    .fill(.paper).ignoresSafeArea(edges: isWide ? [] : .bottom)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
@@ -54,15 +57,15 @@ struct QuestionPanel: View {
         Headline("Send these \(model.review.count) requests?")
         if !names(.erasure).isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Erase my data").type(.sectionHead)
+                SectionHead("Erase my data")
                 Prose(Text(verbatim: names(.erasure).formatted(.list(type: .and))))
-                Text(marked: String(localized: "A company can’t undo this. Your accounts there will be gone.")).type(.detail).fixedSize(horizontal: false, vertical: true)
+                Text(marked: String(localized: "A company can’t undo this. Your accounts there will be gone.")).type(.detail).drawsMarks().fixedSize(horizontal: false, vertical: true)
             }
         }
         if !names(.access).isEmpty {
             if !names(.erasure).isEmpty { Hairline() }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Send me a copy of my data").type(.sectionHead)
+                SectionHead("Send me a copy of my data")
                 Prose(Text(verbatim: names(.access).formatted(.list(type: .and))))
             }
         }
@@ -71,7 +74,7 @@ struct QuestionPanel: View {
             Task { if await model.approveReview() { navigator.path = [.sending] } }
         }
         .buttonStyle(.main)
-        Button("Go back", action: close).buttonStyle(.underlined)
+        Button("Go back", action: close).buttonStyle(.text)
     }
 
     // MARK: Erasing where it can do harm
@@ -88,7 +91,7 @@ struct QuestionPanel: View {
         Prose("This can close an account you still use or cost you records you need. The company can’t undo it. Banks, insurers and public bodies also have to keep some data by law.")
         Button("Keep it") { mark(item, .keep) }.buttonStyle(.main)
         Button("See my data first") { mark(item, .access) }.buttonStyle(.second)
-        Button("Erase anyway") { mark(item, .erase) }.buttonStyle(.underlined)
+        Button("Erase anyway") { mark(item, .erase) }.buttonStyle(.text)
     }
 
     // MARK: Deleting and disconnecting
@@ -120,7 +123,7 @@ struct QuestionPanel: View {
     // MARK: Help
 
     @ViewBuilder private var howToExport: some View {
-        Headline("How to export your logins", size: 28)
+        Headline("How to export your logins")
         RuledList {
             Row(Text("Apple Passwords, on a Mac"), Text("File, then Export All Passwords to File"))
             Row(Text("Chrome"), Text("Settings, Google Password Manager, Settings, Download file"))
@@ -133,7 +136,7 @@ struct QuestionPanel: View {
     }
 
     @ViewBuilder private func howToSetUpAlias(_ alias: String) -> some View {
-        Headline("Send from an alias in Gmail", size: 28)
+        Headline("Send from an alias in Gmail")
         Prose("Open Gmail in a browser on a computer. Go to Settings, See all settings, Accounts. Under “Send mail as”, choose “Add another email address” and enter \(alias).")
         Prose("Gmail sends a code to that address. Enter it, and requests can go out from the alias.")
         Button("Got it", action: close).buttonStyle(.main)

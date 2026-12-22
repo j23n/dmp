@@ -62,7 +62,7 @@ struct CaseView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         } else {
-            Page(isWide ? nil : .to("Cases")) { Headline("This case is gone.") }
+            Page(isWide ? nil : .to("Cases")) { Headline("This case is gone") }
         }
     }
 
@@ -77,7 +77,7 @@ struct CaseView: View {
                 HStack(alignment: .top, spacing: 28) {
                     main(item, step, showsMailLink: false).frame(maxWidth: .infinity, alignment: .topLeading)
                     VStack(alignment: .leading, spacing: 20) {
-                        Rule()
+                        Hairline()
                         MailText(item: item, mail: mail)
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -166,11 +166,10 @@ struct NextCaseButton: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let item: PrivacyCase
-    var style = BlockStyle.main
 
     var body: some View {
         let actions = CaseActions(model: model, navigator: navigator, item: item)
-        if let next = actions.next { Button("Next: \(next.company.name)") { actions.goToNext() }.buttonStyle(style) }
+        if let next = actions.next { Button("Next: \(next.company.name)") { actions.goToNext() }.buttonStyle(.main) }
     }
 }
 
@@ -189,31 +188,20 @@ private struct ClosedView: View {
     }
 
     var body: some View {
-        Page(way: isWide ? nil : .to("Cases"), isDark: true, spacing: 18, refresh: nil) {
+        Page(way: isWide ? nil : .to("Cases"), spacing: 18, refresh: nil) {
             CaseMenu(item: item)
         } content: {
-            HStack(spacing: 0) {
-                Text(verbatim: String(item.company.name.prefix(1))).type(.display(66)).foregroundStyle(.ink).padding(.leading, Metric.margin)
-                Rectangle().fill(.ink).frame(height: 66)
-            }
-            .padding(.vertical, 10)
-            .padding(.trailing, Metric.margin)
-            .background(.paper)
-            .padding(.horizontal, -Metric.margin)
-            .padding(.top, 40)
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: item.company.name))
-            .accessibilityAddTraits(.isHeader)
-            Text("has nothing on you any more.").type(.display(42)).fixedSize(horizontal: false, vertical: true)
+            NameTitle(name: item.company.name).padding(.top, isWide ? 0 : 40)
+            Text("has nothing on you any more").type(.display(36)).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
                 if let days { Text("\(item.company.name) erased your data after \(days) days.") } else { Text("\(item.company.name) erased your data.") }
                 if let note = item.outcome?.note, !note.isEmpty { Text(verbatim: note) }
             }
-            .type(TypeStyle(size: 18, weight: 500, leading: 5))
+            .type(TypeStyle(size: 17, weight: 400, leading: 4))
             if let confirmation { Button("Their confirmation is saved") { navigator.open(.mail(item.id, confirmation.id)) }.buttonStyle(.underlined) }
         } footer: {
-            NextCaseButton(item: item, style: .loud)
-            if !isWide { Button("All cases") { navigator.path = [] }.buttonStyle(.bare) }
+            NextCaseButton(item: item)
+            if !isWide { Button("All cases") { navigator.path = [] }.buttonStyle(.text) }
         }
     }
 }
@@ -229,7 +217,7 @@ private struct AnswerDue: View {
         if let clock = model.clock(of: item) {
             Block("Answer due \(clock.end.formatted(.dateTime.day().month(.wide)))") {
                 VStack(alignment: .leading, spacing: 10) {
-                    Rule().padding(.bottom, 6)
+                    Hairline().padding(.bottom, 6)
                     DayBar(days: clock.days, gone: clock.gone)
                     DayLabels(start: Text(verbatim: clock.start.shortDay), middle: Text("Day \(clock.gone)"), end: Text(verbatim: clock.end.shortDay))
                     Note("The month keeps running while you two talk.")

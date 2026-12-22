@@ -38,9 +38,12 @@ Dependencies only point the way the table says. The library modules use Foundati
 ## Design
 
 - `App/Sources/Design/` holds every color, type style and control. Screens use those, never the system's own colors, fonts or button styles.
-- Black on white, and light only. **Yellow means that something needs the person,** or marks the words of a reply that matter. Nothing is red, not even a late case.
-- Company names and headlines are Archivo at weight 900. Rules of 3 pt open and close a list, hairlines separate its rows. No cards, shadows or rounded corners.
-- A screen has at most one black button: what the person most likely wants next.
+- Dark on white, and light only. **Yellow means that something needs the person,** or marks the words of a reply that matter. Nothing is red, not even a late case.
+- Company names and headlines are Archivo at weight 740, text is 400, buttons and row titles 650. Section heads are small and grey, so names stay the loudest thing on a screen. A headline has no period.
+- Hairlines open, divide and close a list. Buttons have 12 pt corners, fields 10. No cards or shadows.
+- **Company names are always shown in full.** The app deletes the person's data, not the company, so a black bar only ever covers something about the person (the welcome text).
+- `Text(marked:)`, `Text(covered:)` and `Text(quote:highlight:)` only show their marks in a view with `drawsMarks()`.
+- A screen has at most one dark button: what the person most likely wants next.
 - `Navigator` holds where the person is. Screens open others through it and never keep a path of their own.
 - `\.isWide` says whether there is room for columns: always on a Mac, and on an iPad that isn't sharing its screen.
 

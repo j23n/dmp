@@ -14,7 +14,7 @@ struct QueueView: View {
         Page(refresh: { await model.check() }) {
             QueueActions()
         } content: {
-            Text("Queue").type(.display(56)).accessibilityAddTraits(.isHeader)
+            Text("Queue").type(.placeTitle).accessibilityAddTraits(.isHeader)
             QueueProblems()
             if model.queue.isEmpty {
                 if model.unclearMails.isEmpty { EmptyQueue() }
@@ -111,8 +111,8 @@ struct EmptyQueue: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Rule()
-            Headline("Nobody here yet.")
+            Hairline()
+            Headline("Nobody here yet")
             Prose("Add companies, or move one of their mails into your watched folder.", isQuiet: true)
             Button("Add companies") { navigator.open(.addCompanies) }.buttonStyle(.main)
         }
@@ -141,8 +141,8 @@ private struct UnclearMailView: View {
     var body: some View {
         Block("The app can’t tell who this is from") {
             VStack(alignment: .leading, spacing: 14) {
-                Rule()
-                Text(verbatim: "“\(mail.subject)”").type(.sectionHead)
+                Hairline()
+                Text(verbatim: "“\(mail.subject)”").type(.action)
                 Prose("The sender’s address doesn’t name the company, for example because a mailing service sent it.", isQuiet: true)
                 FieldBox(label: "Which company is it?") {
                     TextField(text: $text, prompt: Text("Company or website")) { EmptyView() }.typedExactly()
@@ -162,7 +162,7 @@ private struct UnclearMailView: View {
                 }
                 .buttonStyle(.main)
                 .disabled(domain == nil)
-                Button("Ignore this mail") { Task { await model.resolve(mail, as: nil) } }.buttonStyle(.underlined)
+                Button("Ignore this mail") { Task { await model.resolve(mail, as: nil) } }.buttonStyle(.text)
                 Note("The mail stays in your “\(model.watchedFolder)” folder. The app changes nothing there.")
             }
         }

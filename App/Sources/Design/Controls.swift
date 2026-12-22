@@ -1,9 +1,9 @@
 import Model
 import SwiftUI
 
-/// The square buttons. A screen has one black button at most: the thing to do next.
+/// The large buttons. A screen has one dark button at most: the thing to do next.
 struct BlockStyle: ButtonStyle {
-    enum Kind { case main, second, loud, bare }
+    enum Kind { case main, second, text }
 
     var kind: Kind
     /// Whether it's as wide as its column.
@@ -13,41 +13,45 @@ struct BlockStyle: ButtonStyle {
     private var background: Color {
         switch kind {
         case .main: .ink
-        case .second: .paper
-        case .loud: .marker
-        case .bare: .clear
+        case .second: .shade
+        case .text: .clear
         }
     }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .type(.action)
-            .multilineTextAlignment(.leading)
+            .multilineTextAlignment(kind == .text ? .center : .leading)
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: fills ? .infinity : nil, minHeight: 56, alignment: .leading)
-            .foregroundStyle(kind == .main || kind == .bare ? Color.paper : Color.ink)
-            .background(background, ignoresSafeAreaEdges: [])
-            .overlay { if kind == .second || kind == .main { Rectangle().strokeBorder(.ink, lineWidth: Metric.rule) } }
+            .padding(.vertical, 8)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: kind == .text ? 46 : 54, alignment: kind == .text ? .center : .leading)
+            .foregroundStyle(kind == .main ? Color.paper : Color.ink)
+            .background(background, in: .rect(cornerRadius: Metric.corner))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
             .contentShape(.rect)
     }
 }
 
-/// An action as underlined text.
+/// An action as text: underlined among other text, plain in the bar at the top.
 struct LinkStyle: ButtonStyle {
-    var style = TypeStyle.link
+    var style = TypeStyle.rowTitle
+    var isUnderlined = true
+    /// A symbol before the text.
+    var symbol: String?
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .type(style)
-            .multilineTextAlignment(.leading)
-            .padding(.bottom, 4)
-            .overlay(alignment: .bottom) { Rectangle().frame(height: Metric.rule) }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.35)
-            .frame(minHeight: 44)
-            .contentShape(.rect)
+        HStack(spacing: 8) {
+            if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .medium)).accessibilityHidden(true) }
+            configuration.label
+                .type(style)
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 2)
+                .overlay(alignment: .bottom) { if isUnderlined { Rectangle().frame(height: 1) } }
+        }
+        .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.35)
+        .frame(minHeight: 44)
+        .contentShape(.rect)
     }
 }
 
@@ -61,14 +65,16 @@ struct RowStyle: ButtonStyle {
 extension ButtonStyle where Self == BlockStyle {
     static var main: BlockStyle { BlockStyle(kind: .main) }
     static var second: BlockStyle { BlockStyle(kind: .second) }
-    /// Yellow, on a black screen.
-    static var loud: BlockStyle { BlockStyle(kind: .loud) }
-    /// White text, on a black screen.
-    static var bare: BlockStyle { BlockStyle(kind: .bare) }
+    /// Only text, in the middle.
+    static var text: BlockStyle { BlockStyle(kind: .text) }
 }
 
 extension ButtonStyle where Self == LinkStyle {
     static var underlined: LinkStyle { LinkStyle() }
+    /// Adds something to the list it stands in.
+    static var adding: LinkStyle { LinkStyle(symbol: "plus") }
+    /// In the bar at the top of a screen.
+    static var bar: LinkStyle { LinkStyle(style: .action, isUnderlined: false) }
 }
 
 extension ButtonStyle where Self == RowStyle {
@@ -90,22 +96,26 @@ struct IconLabel: View {
     var symbol: String
 
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44).contentShape(.rect)
+        Image(systemName: symbol).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44).contentShape(.rect)
     }
 }
 
-/// The box of a choice: filled when it's the chosen one, with a check mark where several can be chosen.
-struct ChoiceBox: View {
+/// The circle of a choice: a ring when it's the chosen one, a check mark where several can be chosen.
+struct ChoiceMark: View {
     var isOn: Bool
     var hasCheck = false
 
     var body: some View {
         ZStack {
-            if isOn { Rectangle().fill(.ink) } else { Rectangle().fill(.paper) }
-            Rectangle().strokeBorder(.ink, lineWidth: 2)
-            if isOn, hasCheck { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.paper) }
+            if isOn, hasCheck {
+                Circle().fill(.ink)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.paper)
+            } else {
+                Circle().strokeBorder(isOn ? Color.ink : Color.outline, lineWidth: isOn ? 7 : 1.5)
+            }
         }
         .frame(width: 26, height: 26)
+        .contentShape(.circle)
         .accessibilityHidden(true)
     }
 }
@@ -120,7 +130,7 @@ struct ChoiceRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                ChoiceBox(isOn: isOn)
+                ChoiceMark(isOn: isOn)
                 VStack(alignment: .leading, spacing: 3) {
                     title.type(.rowTitle)
                     detail?.type(.detail).foregroundStyle(.quiet)
@@ -135,16 +145,15 @@ struct ChoiceRow: View {
     }
 }
 
-/// A switch without round corners.
-struct SquareToggleStyle: ToggleStyle {
+/// A switch at the end of a row, the same on the Mac.
+struct RowToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: 12) {
                 configuration.label.frame(maxWidth: .infinity, alignment: .leading)
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    if configuration.isOn { Rectangle().fill(.ink) } else { Rectangle().fill(.paper) }
-                    Rectangle().strokeBorder(.ink, lineWidth: Metric.rule)
-                    Rectangle().fill(configuration.isOn ? Color.paper : Color.ink).frame(width: 22, height: 18).padding(6)
+                    Capsule().fill(configuration.isOn ? Color.ink : Color.outline)
+                    Circle().fill(.paper).padding(3)
                 }
                 .frame(width: 52, height: 30)
             }
@@ -174,7 +183,7 @@ struct MenuRow<Choices: View>: View {
     }
 }
 
-/// A text field in a square box, with its label above.
+/// A text field in its box, with its label above.
 struct FieldBox<Field: View>: View {
     var label: LocalizedStringKey
     @ViewBuilder var field: Field
@@ -184,17 +193,20 @@ struct FieldBox<Field: View>: View {
             Text(label).type(.label).accessibilityHidden(true)
             field
                 .textFieldStyle(.plain)
-                .type(TypeStyle(size: 17, weight: 450))
+                .type(.field)
                 .accessibilityLabel(label)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 48)
-                .overlay { Rectangle().strokeBorder(.ink, lineWidth: 2) }
+                .fieldBorder()
         }
         .padding(.vertical, 12)
     }
 }
 
 extension View {
+    /// The box around something to type in.
+    func fieldBorder() -> some View { overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.outline, lineWidth: 1) } }
+
     /// For addresses and server names: no capitals, and nothing corrected.
     @ViewBuilder func typedExactly(isAddress: Bool = false) -> some View {
         #if os(iOS)
@@ -205,25 +217,40 @@ extension View {
     }
 }
 
+/// A few choices next to each other, of which one is chosen.
+struct Segments<Choice: Hashable, Title: View>: View {
+    var choices: [Choice]
+    var chosen: Choice
+    var fills = true
+    var choose: (Choice) -> Void
+    @ViewBuilder var title: (Choice) -> Title
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(choices, id: \.self) { choice in
+                Button { choose(choice) } label: {
+                    title(choice)
+                        .type(TypeStyle(size: 16, weight: choice == chosen ? 650 : 500))
+                        .padding(.horizontal, fills ? 8 : 22)
+                        .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
+                        .background(choice == chosen ? Color.paper : Color.clear, in: .rect(cornerRadius: Metric.corner - 3))
+                }
+                .buttonStyle(.row)
+                .accessibilityAddTraits(choice == chosen ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(.shade, in: .rect(cornerRadius: Metric.corner))
+    }
+}
+
 /// The language of a letter.
 struct LanguageSwitch: View {
     var language: LetterLanguage
     var choose: (LetterLanguage) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(LetterLanguage.allCases.reversed(), id: \.self) { choice in
-                Button { if choice != language { choose(choice) } } label: {
-                    Text(verbatim: choice.title).type(.link)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .foregroundStyle(choice == language ? Color.paper : Color.ink)
-                        .background(choice == language ? Color.ink : Color.paper)
-                }
-                .buttonStyle(.row)
-                .accessibilityAddTraits(choice == language ? .isSelected : [])
-            }
-        }
-        .overlay { Rectangle().strokeBorder(.ink, lineWidth: Metric.rule) }
+        Segments(choices: LetterLanguage.allCases.reversed(), chosen: language) { if $0 != language { choose($0) } } title: { Text(verbatim: $0.title) }
     }
 }
 

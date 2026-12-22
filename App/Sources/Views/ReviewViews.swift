@@ -36,7 +36,7 @@ struct ReviewView: View {
         }
     }
 
-    private var margin: CGFloat { isWide ? 16 : Metric.margin }
+    private var margin: CGFloat { isWide ? Metric.inset : Metric.margin }
 
     @ViewBuilder private func failure(_ problem: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -47,9 +47,9 @@ struct ReviewView: View {
     }
 
     @ViewBuilder private var content: some View {
-        Text("\(model.review.count) requests to check").type(.display(isWide ? 26 : 36)).padding(.bottom, 24).padding(.top, 8).accessibilityAddTraits(.isHeader)
+        Text("\(model.review.count) requests to check").type(isWide ? .headline : .screenTitle).padding(.bottom, 24).padding(.top, 8).padding(.leading, isWide ? Metric.inset : 0).accessibilityAddTraits(.isHeader)
         if !isWide {
-            Text("In every letter").type(.sectionHead).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
+            SectionHead("In every letter").padding(.bottom, 8)
             RuledList {
                 Row(Text(verbatim: model.settings.fullName), Text("Your name. Address and language are set per company."))
             }
@@ -72,13 +72,13 @@ struct ReviewView: View {
         }
     }
 
-    private func head(_ title: Text) -> some View { title.type(.sectionHead).padding(.bottom, 8).accessibilityAddTraits(.isHeader) }
+    private func head(_ title: Text) -> some View { SectionHead(title).padding(.bottom, 8).padding(.leading, isWide ? Metric.inset : 0) }
 
     @ViewBuilder private func rows(_ requests: [PreparedRequest]) -> some View {
-        Rule()
+        if !isWide { Hairline() }
         ForEach(requests) { request in
             VStack(spacing: 0) {
-                if request.id != requests.first?.id { Hairline() }
+                if !isWide, request.id != requests.first?.id { Hairline() }
                 Button { if isWide { navigator.replace(with: .letter(request.id)) } else { navigator.open(.letter(request.id)) } } label: { row(request) }
                     .buttonStyle(.row)
             }
@@ -86,17 +86,15 @@ struct ReviewView: View {
                 Button("Another day") { model.leaveOut(request.id) }.tint(.ink)
             }
             .contextMenu { Button("Leave it for another day") { model.leaveOut(request.id) } }
-            .listRowBackground(isWide && request.id == selected ? Color.ink : Color.paper)
         }
-        Rule().padding(.bottom, 12)
+        if isWide { Color.clear.frame(height: 12) } else { Hairline().padding(.bottom, 12) }
     }
 
-    @ViewBuilder private func row(_ request: PreparedRequest) -> some View {
-        let isOpen = isWide && request.id == selected
+    private func row(_ request: PreparedRequest) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: request.item.companyName).type(.display(isWide ? 21 : 24)).lineLimit(1).minimumScaleFactor(0.5)
-                Text("from \(model.senderAddress(of: request))").type(.detail).foregroundStyle(isOpen ? Color.paper : Color.quiet).lineLimit(1)
+                Text(verbatim: request.item.companyName).type(.display(isWide ? 20 : 21)).lineLimit(1).minimumScaleFactor(0.5)
+                Text("from \(model.senderAddress(of: request))").type(isWide ? .note : .detail).foregroundStyle(.quiet).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !isWide {
@@ -104,8 +102,8 @@ struct ReviewView: View {
                 Chevron()
             }
         }
-        .padding(.vertical, 11)
-        .foregroundStyle(isOpen ? Color.paper : Color.ink)
+        .padding(.vertical, isWide ? 7 : 11)
+        .modifier(OpenRow(isOpen: isWide && request.id == selected, isWide: isWide))
     }
 }
 
@@ -123,7 +121,7 @@ struct LetterView: View {
                 if isWide { EmptyView() } else { editButton }
             } content: {
                 if isWide { wideHead(request) } else { head(request) }
-                Rule()
+                Hairline()
                 LetterText(letter: request.letter, isEditing: isEditing) { model.changeLetter($0, of: id) }
             } footer: {
                 if !isWide { leaveOut }
@@ -134,7 +132,7 @@ struct LetterView: View {
     }
 
     private var editButton: some View {
-        Button(isEditing ? "Done" : "Edit") { isEditing.toggle() }.buttonStyle(.underlined)
+        Button(isEditing ? "Done" : "Edit") { isEditing.toggle() }.buttonStyle(.bar)
     }
 
     private var leaveOut: some View {
@@ -142,7 +140,7 @@ struct LetterView: View {
             if !isWide { navigator.back() }
             model.leaveOut(id)
         }
-        .buttonStyle(.underlined)
+        .buttonStyle(BlockStyle(kind: .text, fills: !isWide))
     }
 
     @ViewBuilder private func head(_ request: PreparedRequest) -> some View {
@@ -185,7 +183,7 @@ struct LetterView: View {
             HStack(spacing: 8) {
                 Text("From").type(.detail).foregroundStyle(.quiet)
                 Spacer()
-                Text(verbatim: model.senderAddress(of: request)).type(TypeStyle(size: 15, weight: 700, relativeTo: .subheadline)).lineLimit(1)
+                Text(verbatim: model.senderAddress(of: request)).type(.value).lineLimit(1)
                 Chevron(down: true)
             }
             .padding(.vertical, 11)
@@ -207,14 +205,14 @@ struct LetterText: View {
         if isEditing {
             VStack(alignment: .leading, spacing: 14) {
                 TextField(text: Binding { letter.subject } set: { change(Letter(subject: $0, body: letter.body)) }, axis: .vertical) { Text("Subject") }
-                    .textFieldStyle(.plain).type(.sectionHead).padding(12).overlay { Rectangle().strokeBorder(.ink, lineWidth: 2) }
+                    .textFieldStyle(.plain).type(.subject).padding(12).fieldBorder()
                 TextEditor(text: Binding { letter.body } set: { change(Letter(subject: letter.subject, body: $0)) })
-                    .type(.body).scrollContentBackground(.hidden).padding(8).frame(minHeight: 420).overlay { Rectangle().strokeBorder(.ink, lineWidth: 2) }
+                    .type(.body).scrollContentBackground(.hidden).padding(8).frame(minHeight: 420).fieldBorder()
                     .accessibilityLabel("Letter")
             }
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                Text(verbatim: letter.subject).type(.sectionHead)
+                Text(verbatim: letter.subject).type(.subject)
                 ForEach(Array(letter.body.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
                     Text(verbatim: paragraph).type(.body).fixedSize(horizontal: false, vertical: true)
                 }
@@ -245,7 +243,7 @@ struct SendingView: View {
                     let state = state(of: mail(of: outgoing))
                     HStack(spacing: 12) {
                         NameRow(name: outgoing.name, detail: state.text)
-                        Image(systemName: state.symbol).font(.system(size: 17, weight: .heavy)).accessibilityHidden(true)
+                        Image(systemName: state.symbol).font(.system(size: 17, weight: .medium)).accessibilityHidden(true)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -259,7 +257,7 @@ struct SendingView: View {
                     isStopping = true
                     Task { await model.stopSending() }
                 }
-                .buttonStyle(.underlined)
+                .buttonStyle(.text)
             }
         }
         .onChange(of: model.isSending, initial: true) { _, isSending in
@@ -290,9 +288,9 @@ struct SentView: View {
 
     var body: some View {
         Page {
-            Text("\(count) requests are out").type(.display(54)).minimumScaleFactor(0.6).padding(.top, 20).accessibilityAddTraits(.isHeader)
+            Text("\(count) requests are out").type(.placeTitle).minimumScaleFactor(0.6).padding(.top, 20).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 14) {
-                Rule()
+                Hairline()
                 Text("They have until \(lastDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))").type(.bigHead)
                 DayBar(days: days, gone: 0)
                 DayLabels(start: Text("Today"), end: Text(verbatim: lastDay.formatted(.dateTime.day().month(.wide))))
@@ -313,15 +311,15 @@ struct SentView: View {
                     }
                 }
                 .buttonStyle(.main)
-                Button("Without notifications") { navigator.go(to: .cases) }.buttonStyle(.underlined)
+                Button("Without notifications") { navigator.go(to: .cases) }.buttonStyle(.text)
             }
         }
     }
 
     private func next(_ text: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Rule()
-            Text(text).type(TypeStyle(size: 17, weight: 500, leading: 4)).fixedSize(horizontal: false, vertical: true)
+            Hairline()
+            Text(text).type(.body).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

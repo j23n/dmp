@@ -42,13 +42,13 @@ struct CompanyView: View {
                     navigator.back()
                     Task { await model.remove([id]) }
                 }
-                .buttonStyle(.underlined)
+                .buttonStyle(.text)
             }
             .onAppear { customerNumber = item.customerNumber ?? "" }
             .onDisappear { saveCustomerNumber() }
             .task(id: item.mark) { if item.contactEmail == nil, item.mark.right != nil { await model.findContacts(for: [item]) } }
         } else {
-            Page(.to("Queue")) { Headline("This company isn’t in the queue any more.") }
+            Page(.to("Queue")) { Headline("This company isn’t in the queue any more") }
         }
     }
 
@@ -143,7 +143,7 @@ struct CompanyView: View {
                     }
                     Button("Use this address") { useTypedAddress() }.buttonStyle(.underlined).disabled(!EmailAddress.isValid(typedAddress))
                 } else {
-                    Button { isTypingAddress = true } label: { Label { Text("Use another address") } icon: { Image(systemName: "plus") } }.buttonStyle(.underlined)
+                    Button { isTypingAddress = true } label: { Text("Use another address") }.buttonStyle(.adding)
                 }
             }
             if let sender {
@@ -160,8 +160,8 @@ struct CompanyView: View {
 
     private func gmailWarning(_ alias: String, _ mailbox: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Rule()
-            Text(marked: String(localized: "Check this alias in Gmail once")).type(.sectionHead).padding(.top, 8)
+            Hairline()
+            Text(marked: String(localized: "Check this alias in Gmail once")).type(.rowTitle).drawsMarks().drawsMarks().padding(.top, 8)
             Note("If it isn’t set up under “Send mail as”, Gmail may replace it with \(mailbox) without telling the app.")
             Button("How to set it up") { navigator.question = .howToSetUpAlias(alias) }.buttonStyle(.underlined)
         }

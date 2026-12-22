@@ -34,7 +34,7 @@ struct RootView: View {
         .foregroundStyle(.ink)
         .tint(.ink)
         .environment(\.isWide, isWide)
-        // The design is black on white, so far without a dark version.
+        // The design is dark on white, so far without a dark version.
         .preferredColorScheme(.light)
         .alert("That didn’t work", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } }) {
             Button("OK") {}
@@ -143,54 +143,93 @@ struct ScreenView: View {
 private struct BottomBar: View {
     var body: some View {
         VStack(spacing: 0) {
-            Rule()
-            HStack {
-                ForEach(Place.allCases, id: \.self) { place in
-                    if place != .queue { Spacer() }
-                    PlaceButton(place: place)
-                }
+            Hairline()
+            HStack(spacing: 0) {
+                ForEach(Place.allCases, id: \.self) { PlaceButton(place: $0).frame(maxWidth: .infinity) }
             }
             .padding(.horizontal, Metric.margin)
-            .padding(.vertical, 8)
+            .padding(.top, 6)
         }
         .background { Rectangle().fill(.paper).ignoresSafeArea() }
     }
 }
 
+/// Opens a place: its symbol above its name on a phone, next to it in the Mac's sidebar.
 struct PlaceButton: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let place: Place
-    var size: CGFloat = 18
+    var isInSidebar = false
 
-    private var count: Int {
+    private var isOpen: Bool { navigator.place == place }
+
+    var body: some View {
+        let count = model.count(in: place)
+        Button { navigator.choose(place) } label: {
+            if isInSidebar {
+                HStack(spacing: 10) {
+                    symbol.frame(width: 22)
+                    place.title.type(TypeStyle(size: 16, weight: isOpen ? 650 : 500, relativeTo: .headline)).frame(maxWidth: .infinity, alignment: .leading)
+                    if count > 0 { CountBadge(count: count) }
+                }
+                .padding(.horizontal, Metric.inset)
+                .frame(minHeight: 44)
+                .background(isOpen ? Color.shade : Color.clear, in: .rect(cornerRadius: 9))
+            } else {
+                VStack(spacing: 3) {
+                    symbol.frame(height: 24).overlay(alignment: .topTrailing) {
+                        if count > 0 { CountBadge(count: count).fixedSize().alignmentGuide(.trailing) { $0[.leading] + 8 }.offset(y: -3) }
+                    }
+                    place.title.type(TypeStyle(size: 12, weight: isOpen ? 650 : 500, relativeTo: .caption)).foregroundStyle(isOpen ? Color.ink : Color.quiet)
+                }
+                .frame(minWidth: 72, minHeight: 48)
+            }
+        }
+        .buttonStyle(.row)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+
+    private var symbol: some View {
+        Image(systemName: place.symbol).font(.system(size: 18, weight: .medium)).foregroundStyle(isOpen ? Color.ink : Color.quiet).accessibilityHidden(true)
+    }
+}
+
+/// How many things in a place need the person.
+struct CountBadge: View {
+    var count: Int
+
+    var body: some View {
+        Text(verbatim: "\(count)").type(TypeStyle(size: 13, weight: 700, relativeTo: .caption)).padding(.horizontal, 7).padding(.vertical, 1).background(.marker, in: .capsule)
+    }
+}
+
+extension AppModel {
+    /// What waits for the person in a place.
+    func count(in place: Place) -> Int {
         switch place {
-        case .queue: model.ready.count + model.unclearMails.count
-        case .cases: model.needingYou.count
+        case .queue: ready.count + unclearMails.count
+        case .cases: needingYou.count
         case .settings: 0
         }
     }
+}
 
-    var body: some View {
-        Button {
-            // A second tap goes back to the place's first screen.
-            if navigator.place == place { navigator.path = [] } else { navigator.place = place }
-        } label: {
-            HStack(spacing: 8) {
-                place.title.type(TypeStyle(size: size, weight: 800, relativeTo: .headline)).padding(.bottom, 4)
-                    .overlay(alignment: .bottom) { if navigator.place == place { Rectangle().fill(.ink).frame(height: 4) } }
-                if count > 0 {
-                    Text(verbatim: "\(count)").type(.label).padding(.horizontal, 6).padding(.vertical, 3).background(.marker)
-                }
-            }
-            .frame(minHeight: 48)
-        }
-        .buttonStyle(.row)
-        .accessibilityAddTraits(navigator.place == place ? .isSelected : [])
+extension Navigator {
+    /// Opens a place, or goes back to its first screen when it's open already.
+    func choose(_ place: Place) {
+        if self.place == place { path = [] } else { self.place = place }
     }
 }
 
 extension Place {
+    var symbol: String {
+        switch self {
+        case .queue: "tray"
+        case .cases: "folder"
+        case .settings: "gearshape"
+        }
+    }
+
     var title: Text {
         switch self {
         case .queue: Text("Queue")

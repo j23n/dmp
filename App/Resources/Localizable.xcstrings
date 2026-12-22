@@ -587,7 +587,7 @@
         }
       }
     },
-    "%lld need you." : {
+    "%lld need you" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -596,13 +596,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld braucht dich."
+                  "value" : "%lld braucht dich"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld brauchen dich."
+                  "value" : "%lld brauchen dich"
                 }
               }
             }
@@ -614,13 +614,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld needs you."
+                  "value" : "%lld needs you"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld need you."
+                  "value" : "%lld need you"
                 }
               }
             }
@@ -710,7 +710,7 @@
         }
       }
     },
-    "%lld still have time." : {
+    "%lld still have time" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -719,13 +719,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld hat noch Zeit."
+                  "value" : "%lld hat noch Zeit"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld haben noch Zeit."
+                  "value" : "%lld haben noch Zeit"
                 }
               }
             }
@@ -737,13 +737,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld still has time."
+                  "value" : "%lld still has time"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld still have time."
+                  "value" : "%lld still have time"
                 }
               }
             }
@@ -1482,13 +1482,13 @@
         }
       }
     },
-    "Check the names of the servers, their ports and the encryption." : {
+    "Check the names of the servers, their ports and the encryption. Usual ports are 993 for IMAP, and 465 or 587 for SMTP." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüf die Namen der Server, ihre Ports und die Verschlüsselung."
+            "value" : "Prüf die Namen der Server, ihre Ports und die Verschlüsselung. Üblich sind Port 993 für IMAP und 465 oder 587 für SMTP."
           }
         }
       }
@@ -1724,7 +1724,7 @@
         }
       }
     },
-    "complaint filed" : {
+    "Complaint filed" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1900,7 +1900,7 @@
         }
       }
     },
-    "data erased" : {
+    "Data erased" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1911,7 +1911,7 @@
         }
       }
     },
-    "data received" : {
+    "Data received" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2637,13 +2637,13 @@
         }
       }
     },
-    "has nothing on you any more." : {
+    "has nothing on you any more" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hat nichts mehr über dich."
+            "value" : "hat nichts mehr über dich"
           }
         }
       }
@@ -2670,13 +2670,13 @@
         }
       }
     },
-    "Here’s what they had on you." : {
+    "Here’s what they had on you" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das hatten sie über dich."
+            "value" : "Das hatten sie über dich"
           }
         }
       }
@@ -3638,13 +3638,13 @@
         }
       }
     },
-    "Nobody here yet." : {
+    "Nobody here yet" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch niemand hier."
+            "value" : "Noch niemand hier"
           }
         }
       }
@@ -3770,13 +3770,13 @@
         }
       }
     },
-    "Nothing sent yet." : {
+    "Nothing sent yet" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nichts gesendet."
+            "value" : "Noch nichts gesendet"
           }
         }
       }
@@ -4218,6 +4218,17 @@
         }
       }
     },
+    "Receiving mail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails empfangen"
+          }
+        }
+      }
+    },
     "Reference" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4229,7 +4240,7 @@
         }
       }
     },
-    "refusal accepted" : {
+    "Refusal accepted" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4682,6 +4693,17 @@
         }
       }
     },
+    "Sending mail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mails senden"
+          }
+        }
+      }
+    },
     "Sending now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5001,13 +5023,13 @@
         }
       }
     },
-    "Still nothing." : {
+    "Still nothing" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immer noch nichts."
+            "value" : "Immer noch nichts"
           }
         }
       }
@@ -5688,13 +5710,13 @@
         }
       }
     },
-    "Their last day." : {
+    "Their last day" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr letzter Tag."
+            "value" : "Ihr letzter Tag"
           }
         }
       }
@@ -5765,13 +5787,13 @@
         }
       }
     },
-    "They can, once." : {
+    "They can, once" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das dürfen sie, einmal."
+            "value" : "Das dürfen sie, einmal"
           }
         }
       }
@@ -5820,13 +5842,13 @@
         }
       }
     },
-    "They kept part of it." : {
+    "They kept part of it" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einen Teil haben sie behalten."
+            "value" : "Einen Teil haben sie behalten"
           }
         }
       }
@@ -5875,13 +5897,13 @@
         }
       }
     },
-    "They said nothing." : {
+    "They said nothing" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie haben nichts gesagt."
+            "value" : "Sie haben nichts gesagt"
           }
         }
       }
@@ -5904,17 +5926,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sie sagen, es ist erledigt"
-          }
-        }
-      }
-    },
-    "They say it’s done." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie sagen, es ist erledigt."
           }
         }
       }
@@ -5952,13 +5963,13 @@
         }
       }
     },
-    "They want to keep part of it." : {
+    "They want to keep part of it" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einen Teil wollen sie behalten."
+            "value" : "Einen Teil wollen sie behalten"
           }
         }
       }
@@ -5996,17 +6007,6 @@
         }
       }
     },
-    "They wrote to you." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie haben dir geschrieben."
-          }
-        }
-      }
-    },
     "This app helps you use your rights. It doesn’t give legal advice." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6029,13 +6029,13 @@
         }
       }
     },
-    "This case is gone." : {
+    "This case is gone" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diesen Fall gibt es nicht mehr."
+            "value" : "Diesen Fall gibt es nicht mehr"
           }
         }
       }
@@ -6051,13 +6051,13 @@
         }
       }
     },
-    "This company isn’t in the queue any more." : {
+    "This company isn’t in the queue any more" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Firma ist nicht mehr in der Warteschlange."
+            "value" : "Diese Firma ist nicht mehr in der Warteschlange"
           }
         }
       }
@@ -6095,13 +6095,13 @@
         }
       }
     },
-    "This mail is gone." : {
+    "This mail is gone" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Mail gibt es nicht mehr."
+            "value" : "Diese Mail gibt es nicht mehr"
           }
         }
       }
@@ -6128,13 +6128,13 @@
         }
       }
     },
-    "This mailbox is disconnected." : {
+    "This mailbox is disconnected" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Postfach ist getrennt."
+            "value" : "Dieses Postfach ist getrennt"
           }
         }
       }
@@ -6172,6 +6172,17 @@
         }
       }
     },
+    "Time is up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeit ist um"
+          }
+        }
+      }
+    },
     "Time is up for %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6194,17 +6205,6 @@
         }
       }
     },
-    "Time is up." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zeit ist um."
-          }
-        }
-      }
-    },
     "Time is up. Send a reminder." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6223,17 +6223,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeit für eine Beschwerde"
-          }
-        }
-      }
-    },
-    "Time to complain." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeit für eine Beschwerde."
           }
         }
       }
@@ -6425,6 +6414,17 @@
         }
       }
     },
+    "Waiting to go out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf den Versand"
+          }
+        }
+      }
+    },
     "waiting to go out" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6432,17 +6432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "wartet auf den Versand"
-          }
-        }
-      }
-    },
-    "Waiting to go out." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wartet auf den Versand."
           }
         }
       }
@@ -6612,17 +6601,6 @@
         }
       }
     },
-    "With the authority." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei der Behörde."
-          }
-        }
-      }
-    },
     "With your details and theirs" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6645,13 +6623,13 @@
         }
       }
     },
-    "withdrawn" : {
+    "Withdrawn" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zurückgezogen"
+            "value" : "Zurückgezogen"
           }
         }
       }
@@ -6821,46 +6799,57 @@
         }
       }
     },
-    "You don’t have to use it." : {
+    "You don’t have to" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das musst du nicht nutzen."
+            "value" : "Das musst du nicht"
           }
         }
       }
     },
-    "You don’t have to." : {
+    "You don’t have to use it" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das musst du nicht."
+            "value" : "Das musst du nicht nutzen"
           }
         }
       }
     },
-    "You have your data." : {
+    "You find the servers in your provider’s help pages, often under “Set up a mail program”." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast deine Daten."
+            "value" : "Die Server findest du in den Hilfeseiten deines Anbieters, oft unter „Mailprogramm einrichten“."
           }
         }
       }
     },
-    "You let it go." : {
+    "You have your data" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast es gut sein lassen."
+            "value" : "Du hast deine Daten"
+          }
+        }
+      }
+    },
+    "You let it go" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast es gut sein lassen"
           }
         }
       }
@@ -7081,6 +7070,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Anfrage gilt so, wie sie ist. Das steht auch im Entwurf. Ist das Formular kurz, geht es damit vielleicht trotzdem schneller."
+          }
+        }
+      }
+    },
+    "“%@%@%@”" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@%@%@“"
           }
         }
       }

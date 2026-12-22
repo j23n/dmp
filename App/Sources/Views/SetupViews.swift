@@ -69,6 +69,9 @@ struct SignInView: View {
     var body: some View {
         Page(.back) {
             if let provider { ScreenTitle("Connect \(provider.name)") } else { ScreenTitle("Connect your mailbox") }
+            if provider == nil, known == nil, failure == nil {
+                Prose("You find the servers in your provider’s help pages, often under “Set up a mail program”.", isQuiet: true)
+            }
             if let failure { problem(failure) } else { steps }
             fields
             if failure == nil { promise }
@@ -88,7 +91,7 @@ struct SignInView: View {
     @ViewBuilder private var steps: some View {
         if let provider {
             VStack(alignment: .leading, spacing: 14) {
-                Rule()
+                Hairline()
                 if usesAppPassword {
                     Prose("\(provider.name) asks for a password made just for this app. Your normal one won’t work.")
                     if let passwordPage {
@@ -109,15 +112,15 @@ struct SignInView: View {
 
     private func step(_ number: Int, _ text: Text) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(verbatim: "\(number)").type(.chip).foregroundStyle(.paper).frame(width: 26, height: 26).background(.ink)
+            Text(verbatim: "\(number)").type(.chip).foregroundStyle(.paper).frame(width: 26, height: 26).background(.ink, in: .circle)
             text.type(.body).padding(.top, 2)
         }
     }
 
     private func problem(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Rule()
-            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) said no") : String(localized: "That didn’t work")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
+            Hairline()
+            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) said no") : String(localized: "That didn’t work")).type(.headline).drawsMarks().fixedSize(horizontal: false, vertical: true)
             if wasRefused {
                 Prose("The address or the password is wrong. The usual reasons:")
                 if usesAppPassword {
@@ -130,14 +133,14 @@ struct SignInView: View {
                 if let passwordPage { Link(destination: passwordPage) { Text("Make a new app password") }.buttonStyle(.second) }
             } else {
                 Prose(Text(verbatim: text))
-                if showsServers { Prose("Check the names of the servers, their ports and the encryption.") }
+                if showsServers { Prose("Check the names of the servers, their ports and the encryption. Usual ports are 993 for IMAP, and 465 or 587 for SMTP.", isQuiet: true) }
             }
         }
     }
 
     // MARK: The form
 
-    private var fields: some View {
+    @ViewBuilder private var fields: some View {
         RuledList {
             FieldBox(label: "Mail address") {
                 TextField(text: $address, prompt: Text(verbatim: "alex@example.org")) { EmptyView() }
@@ -146,12 +149,19 @@ struct SignInView: View {
             FieldBox(label: usesAppPassword ? "App password" : "Password") {
                 SecureField(text: $password) { EmptyView() }.onSubmit { if isComplete { connect() } }
             }
-            if showsServers {
-                ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $incoming)
-                ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
-                Note("Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.").padding(.vertical, 12)
-            } else {
-                Button("Change servers and ports") { changeServers() }.buttonStyle(.underlined).padding(.vertical, 4)
+            if !showsServers { Button("Change servers and ports") { changeServers() }.buttonStyle(.underlined).padding(.vertical, 4) }
+        }
+        if showsServers {
+            Block("Receiving mail") {
+                RuledList {
+                    ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $incoming)
+                }
+            }
+            Block("Sending mail") {
+                RuledList {
+                    ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
+                }
+                Note("Any port works. SSL/TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.")
             }
         }
     }
@@ -183,7 +193,7 @@ struct SignInView: View {
     private var promise: some View {
         Block("What the app does with access") {
             VStack(alignment: .leading, spacing: 12) {
-                Rule()
+                Hairline()
                 point("checkmark", "Sends the mails you approve")
                 point("checkmark", "Looks for replies to them, in spam and trash too")
                 point("checkmark", "Reads the one folder you choose")
@@ -195,7 +205,7 @@ struct SignInView: View {
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .heavy)).frame(width: 20).accessibilityHidden(true)
+            Image(systemName: symbol).font(.system(size: 14, weight: .medium)).frame(width: 20).accessibilityHidden(true)
             Text(text).type(.detail)
         }
     }
@@ -302,7 +312,7 @@ struct YourDetailsView: View {
         Page(navigator.isSettingUp ? nil : .to("Settings")) {
             VStack(alignment: .leading, spacing: 12) {
                 if navigator.isSettingUp, let account = model.accounts.first {
-                    Label { Text("\(account.address) is connected").type(.rowTitle) } icon: { Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)) }
+                    Label { Text("\(account.address) is connected").type(.rowTitle) } icon: { Image(systemName: "checkmark").font(.system(size: 14, weight: .medium)) }
                 }
                 ScreenTitle("How do companies know you?")
             }
@@ -405,7 +415,7 @@ struct WatchedFolderView: View {
             ScreenTitle("Collect companies while you read mail")
             Prose("The app can add a folder called “\(folder)” to your mailbox. Move any company’s mail into it, in any mail program, and that company shows up in your queue.", isQuiet: true)
             VStack(alignment: .leading, spacing: 16) {
-                Rule()
+                Hairline()
                 VStack(alignment: .leading, spacing: 0) {
                     example("tray", Text("Inbox"))
                     example("folder", Text("Sent"))
@@ -417,7 +427,7 @@ struct WatchedFolderView: View {
                     FieldBox(label: "Folder name") { TextField(text: $name) { EmptyView() } }
                 }
                 Note("In Gmail this is a label. Moving mail there sends nothing: you decide in the app first.")
-                if let failure { Text(marked: failure).type(.body).fixedSize(horizontal: false, vertical: true) }
+                if let failure { Text(marked: failure).type(.body).drawsMarks().fixedSize(horizontal: false, vertical: true) }
                 if !existing.isEmpty {
                     RuledList {
                         MenuRow(title: Text("Or use a folder you have"), value: String(localized: "Choose")) {
@@ -431,7 +441,7 @@ struct WatchedFolderView: View {
                 Busy(text: "Creating the folder")
             } else {
                 Button("Create the folder") { create() }.buttonStyle(.main).disabled(folder.isEmpty)
-                Button("Not now") { goOn() }.buttonStyle(.underlined)
+                Button("Not now") { goOn() }.buttonStyle(.text)
             }
         }
         .task {
@@ -442,13 +452,13 @@ struct WatchedFolderView: View {
 
     private func example(_ symbol: String, _ title: Text, isChosen: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).frame(width: 22)
-            title.type(TypeStyle(size: 17, weight: isChosen ? 800 : 500))
+            Image(systemName: symbol).font(.system(size: 15, weight: .medium)).frame(width: 22)
+            title.type(isChosen ? .rowTitle : .body)
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
         .foregroundStyle(isChosen ? Color.paper : Color.ink)
-        .background(isChosen ? Color.ink : Color.clear)
+        .background(isChosen ? Color.ink : Color.clear, in: .rect(cornerRadius: 9))
     }
 
     private func create() {

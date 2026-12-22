@@ -18,14 +18,14 @@ struct AddCompaniesView: View {
             ScreenTitle("Who has your data?")
             Prose("Start with the first one. It finds the most accounts.", isQuiet: true)
             VStack(alignment: .leading, spacing: 14) {
-                Rule()
+                Hairline()
                 HStack(spacing: 12) {
-                    Image(systemName: "square.and.arrow.down").font(.system(size: 19, weight: .bold)).accessibilityHidden(true)
+                    Image(systemName: "square.and.arrow.down").font(.system(size: 19, weight: .medium)).accessibilityHidden(true)
                     Text("Import your saved logins").type(.bigHead).accessibilityAddTraits(.isHeader)
                 }
                 Text("Export a CSV file from your password manager or browser. The app keeps the websites and your user names, and skips passwords and notes.")
                     .type(.detail).foregroundStyle(.quiet)
-                if let failure { Text(marked: failure).type(.body).fixedSize(horizontal: false, vertical: true) }
+                if let failure { Text(marked: failure).type(.body).drawsMarks().fixedSize(horizontal: false, vertical: true) }
                 Button("Choose the file") { isImporting = true }.buttonStyle(.main)
                 Button("How do I export it?") { navigator.question = .howToExport }.buttonStyle(.underlined)
             }
@@ -44,7 +44,7 @@ struct AddCompaniesView: View {
                 }
             }
         } footer: {
-            Button("Go to the queue") { navigator.go(to: .queue) }.buttonStyle(.underlined)
+            Button("Go to the queue") { navigator.go(to: .queue) }.buttonStyle(.text)
         }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.commaSeparatedText, .plainText]) { read($0) }
     }
@@ -77,26 +77,26 @@ struct ImportedView: View {
         Page(.back) {
             ScreenTitle("\(summary.total) companies found")
             VStack(alignment: .leading, spacing: 18) {
-                Rule()
+                Hairline()
                 line(summary.withContact, "have a privacy contact in the app’s directory")
                 line(summary.withoutContact, "need a contact. The app looks for it on their website when you want to write to them.")
                 line(summary.kept, "are marked Keep, such as your bank, insurer and mail provider")
-                Rule()
+                Hairline()
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "trash").font(.system(size: 17, weight: .bold)).accessibilityHidden(true)
+                    Image(systemName: "trash").font(.system(size: 17, weight: .medium)).accessibilityHidden(true)
                     Text("Delete the export file now. It holds your passwords in plain text.").type(.detail)
                 }
             }
             Prose("Next, choose what each company should do. Nothing is sent yet.", isQuiet: true)
         } footer: {
             Button("Sort the list") { navigator.open(.sort(kept: false)) }.buttonStyle(.main)
-            Button("Later") { navigator.go(to: .queue) }.buttonStyle(.underlined)
+            Button("Later") { navigator.go(to: .queue) }.buttonStyle(.text)
         }
     }
 
     private func line(_ count: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            Text(verbatim: "\(count)").type(TypeStyle(size: 40, weight: 800, width: 112, relativeTo: .largeTitle)).frame(minWidth: 62, alignment: .leading)
+            Text(verbatim: "\(count)").type(.display(30)).frame(minWidth: 46, alignment: .leading)
             Text(text).type(.body).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -118,13 +118,13 @@ struct SearchView: View {
         Page(.back) {
             ScreenTitle("Add companies")
             HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .bold)).accessibilityHidden(true)
+                Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .medium)).accessibilityHidden(true)
                 TextField(text: $text, prompt: Text("Company or website")) { EmptyView() }
-                    .textFieldStyle(.plain).type(TypeStyle(size: 17, weight: 450)).typedExactly().accessibilityLabel("Company or website")
+                    .textFieldStyle(.plain).type(.field).typedExactly().accessibilityLabel("Company or website")
             }
             .padding(.horizontal, 16)
-            .frame(minHeight: 56)
-            .overlay { Rectangle().strokeBorder(.ink, lineWidth: Metric.rule) }
+            .frame(minHeight: 54)
+            .background(.shade, in: .rect(cornerRadius: Metric.corner))
             if text.isEmpty {
                 Block("Common in \(Locale.current.localizedString(forRegionCode: country) ?? country)") {
                     list(CompanyDirectory.bundled.starterList(country: country))
@@ -150,19 +150,19 @@ struct SearchView: View {
 
     private func list(_ companies: [DirectoryCompany]) -> some View {
         LazyVStack(spacing: 0) {
-            Rule()
+            Hairline()
             ForEach(companies) { company in
                 if company.id != companies.first?.id { Hairline() }
                 Button { if chosen.remove(company.id) == nil { chosen.insert(company.id) } } label: {
                     HStack(spacing: 12) {
                         NameRow(name: company.displayName, detail: company.email == nil ? Text("Only takes requests through its own form") : Text(verbatim: company.domains.first ?? company.name))
-                        ChoiceBox(isOn: chosen.contains(company.id), hasCheck: true)
+                        ChoiceMark(isOn: chosen.contains(company.id), hasCheck: true)
                     }
                 }
                 .buttonStyle(.row)
                 .accessibilityAddTraits(chosen.contains(company.id) ? .isSelected : [])
             }
-            Rule()
+            Hairline()
         }
     }
 

@@ -29,8 +29,7 @@ struct ComplaintFileView: View {
             if model.authority == nil { AuthorityBlock() }
             if let complaint {
                 VStack(alignment: .leading, spacing: 14) {
-                    Rule()
-                    Text(verbatim: complaint.title).type(TypeStyle(size: 20, weight: 800, relativeTo: .headline))
+                    Text(verbatim: complaint.title).type(.bigHead)
                     ForEach(Array(complaint.body.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
                         Text(verbatim: paragraph).type(.note).fixedSize(horizontal: false, vertical: true)
                     }
@@ -39,8 +38,10 @@ struct ComplaintFileView: View {
                     ForEach(Array(complaint.timeline.enumerated()), id: \.offset) { _, entry in
                         Text(verbatim: "\(entry.date): \(entry.text)").type(.note)
                     }
-                    Rule()
                 }
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.hairline, lineWidth: 1) }
                 .textSelection(.enabled)
             } else {
                 Busy(text: "Writing the letter")
@@ -60,7 +61,7 @@ struct ComplaintFileView: View {
                         navigator.back()
                     }
                 }
-                .buttonStyle(.underlined)
+                .buttonStyle(.text)
             }
         }
         .task(id: model.settings.authorityID) {

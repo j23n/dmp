@@ -1,7 +1,7 @@
 import Model
 import SwiftUI
 
-/// What each company of the queue should do. On a phone it's a list with three boxes in each row, on a
+/// What each company of the queue should do. On a phone it's a list with three choices in each row, on a
 /// wide screen it's the whole queue as a table.
 struct SortView: View {
     @Environment(\.isWide) private var isWide
@@ -24,8 +24,8 @@ private func choose(_ mark: QueueItem.Mark, for item: QueueItem, _ model: AppMod
     Task { await model.update(item) }
 }
 
-/// The three boxes of a company.
-private struct MarkBoxes: View {
+/// The three choices of a company.
+private struct MarkChoices: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
     let item: QueueItem
@@ -37,7 +37,7 @@ private struct MarkBoxes: View {
         HStack(spacing: 0) {
             ForEach(Self.marks, id: \.self) { mark in
                 Button { choose(mark, for: item, model, navigator) } label: {
-                    ChoiceBox(isOn: item.mark == mark).frame(width: width, height: 56)
+                    ChoiceMark(isOn: item.mark == mark).frame(width: width, height: 56)
                 }
                 .buttonStyle(.row)
                 .accessibilityLabel(Text(verbatim: "\(mark.shortTitle), \(item.companyName)"))
@@ -95,11 +95,11 @@ private struct SortList: View {
     @ViewBuilder private func list(_ title: LocalizedStringKey?, _ items: [QueueItem]) -> some View {
         if !items.isEmpty {
             LazyVStack(alignment: .leading, spacing: 0) {
-                if let title { Text(title).type(.sectionHead).padding(.bottom, 8).accessibilityAddTraits(.isHeader) }
+                if let title { SectionHead(title).padding(.bottom, 8) }
                 HStack(spacing: 0) {
                     Text("Company").type(.note).foregroundStyle(.quiet).frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(MarkBoxes.marks, id: \.self) { mark in
-                        Text(verbatim: mark.shortTitle).type(TypeStyle(size: 13, weight: 800, relativeTo: .footnote)).lineLimit(1).minimumScaleFactor(0.6).frame(width: 58)
+                    ForEach(MarkChoices.marks, id: \.self) { mark in
+                        Text(verbatim: mark.shortTitle).type(.columnHead).lineLimit(1).minimumScaleFactor(0.6).frame(width: 58)
                     }
                 }
                 .padding(.bottom, 8)
@@ -109,24 +109,24 @@ private struct SortList: View {
                     HStack(spacing: 0) {
                         Button { navigator.open(.company(item.id)) } label: {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: item.companyName).type(.sectionHead).lineLimit(1)
+                                Text(verbatim: item.companyName).type(.rowTitle).lineLimit(1)
                                 detail(of: item)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.row)
-                        MarkBoxes(item: item)
+                        MarkChoices(item: item)
                     }
                     .padding(.vertical, 4)
                 }
-                Rule()
+                Hairline()
             }
         }
     }
 
     @ViewBuilder private func detail(of item: QueueItem) -> some View {
         if item.isSensitive, item.mark == .erase {
-            Text(marked: String(localized: "Erasing can do real harm here")).type(.note).fixedSize(horizontal: false, vertical: true)
+            Text(marked: String(localized: "Erasing can do real harm here")).type(.note).drawsMarks().fixedSize(horizontal: false, vertical: true)
         } else {
             (item.contactEmail == nil ? Text("No privacy contact yet") : Text(verbatim: item.domain)).type(.note).foregroundStyle(.quiet).lineLimit(1)
         }
@@ -174,7 +174,7 @@ private struct QueueTable: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Queue").type(.display(56)).accessibilityAddTraits(.isHeader)
+                Text("Queue").type(.placeTitle).accessibilityAddTraits(.isHeader)
                 Note("\(model.undecided.count) still to decide, \(model.kept.count) kept for safety")
             }
             Spacer()
@@ -186,7 +186,7 @@ private struct QueueTable: View {
 
     private var table: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            Rule()
+            Hairline()
             line {
                 Text("Company")
             } address: {
@@ -195,16 +195,17 @@ private struct QueueTable: View {
                 Text("Privacy contact")
             } language: {
                 Text("Letter in")
-            } boxes: {
-                ForEach(MarkBoxes.marks, id: \.self) { Text(verbatim: $0.shortTitle).frame(width: 80) }
+            } choices: {
+                ForEach(MarkChoices.marks, id: \.self) { Text(verbatim: $0.shortTitle).foregroundStyle(.ink).frame(width: 80) }
             }
-            .type(.label)
+            .type(.columnHead)
+            .foregroundStyle(.quiet)
             .padding(.vertical, 10)
             ForEach(items) { item in
                 Hairline()
                 row(item)
             }
-            Rule()
+            Hairline()
         }
         .focusable()
         .focused($hasFocus)
@@ -217,19 +218,20 @@ private struct QueueTable: View {
 
     private func row(_ item: QueueItem) -> some View {
         line {
-            Text(verbatim: item.companyName).type(.display(20)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(verbatim: item.companyName).type(.action).foregroundStyle(.ink).lineLimit(1).minimumScaleFactor(0.6)
         } address: {
             Text(verbatim: model.sender(for: item)?.named ?? "")
         } contact: {
             Text(verbatim: item.contactEmail ?? String(localized: "None yet"))
         } language: {
             Text(verbatim: (item.language ?? model.settings.letterLanguage).title)
-        } boxes: {
-            MarkBoxes(item: item, width: 80)
+        } choices: {
+            MarkChoices(item: item, width: 80)
         }
         .type(.detail)
+        .foregroundStyle(.quiet)
         .frame(minHeight: 52)
-        .background { if selected == item.id { Rectangle().fill(.ink).opacity(0.08) } }
+        .background(selected == item.id ? Color.shade : Color.clear, in: .rect(cornerRadius: 10))
         .contentShape(.rect)
         .onTapGesture {
             selected = item.id
@@ -241,14 +243,14 @@ private struct QueueTable: View {
 
     private func line(
         @ViewBuilder name: () -> some View, @ViewBuilder address: () -> some View, @ViewBuilder contact: () -> some View,
-        @ViewBuilder language: () -> some View, @ViewBuilder boxes: () -> some View
+        @ViewBuilder language: () -> some View, @ViewBuilder choices: () -> some View
     ) -> some View {
         HStack(spacing: 14) {
             name().frame(width: 170, alignment: .leading)
             address().lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             if showsContact { contact().lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }
             if showsLanguage { language().frame(width: 80, alignment: .leading) }
-            HStack(spacing: 0) { boxes() }
+            HStack(spacing: 0) { choices() }
         }
         .padding(.leading, 14)
     }
