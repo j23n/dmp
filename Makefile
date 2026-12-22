@@ -48,21 +48,23 @@ ci-linux: check-strings test test-mail
 
 ci-macos: test build test-app
 
-# The screen tests on the Mac and on the newest iPhone and iPad simulators, booted while the Mac's run
-# builds. On the Mac the app runs without its sandbox, so the tests can write their pictures.
+# The screen tests on the Mac and on the newest iPhone and iPad simulators. The iPhone boots while the
+# Mac's run builds, and the iPad once the iPhone is off, so only one simulator runs at a time. On the
+# Mac the app runs without its sandbox, so the tests can write their pictures.
 SCREEN_TEST = $(XCODEBUILD) $(XCODEBUILD_FLAGS) test -project $(XCODEPROJ) -scheme $(SCHEME) -only-testing:$(SCREEN_TESTS) \
-	-derivedDataPath $(DERIVED_DATA)
+	-derivedDataPath $(DERIVED_DATA) -destination-timeout 180
 
 screenshots: project
 	@mkdir -p $(RESULTS)
 	@rm -rf $(RESULTS)/*.xcresult $(SCREENSHOTS)
 	@status=0; \
 	iphone=$$(python3 $(SCREENSHOT_SCRIPT) pick-iphone) && xcrun simctl boot "$$iphone" || true; \
-	ipad=$$(python3 $(SCREENSHOT_SCRIPT) pick-ipad) && xcrun simctl boot "$$ipad" || true; \
 	export TEST_RUNNER_SCREENSHOTS_DIR='$(SCREENSHOTS)'; \
 	$(SCREEN_TEST) -destination 'platform=macOS' -resultBundlePath $(RESULTS)/mac.xcresult \
 	  $(SIGNED_LOCALLY) CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO || status=1; \
 	$(SCREEN_TEST) -destination "platform=iOS Simulator,id=$$iphone" -resultBundlePath $(RESULTS)/iphone.xcresult $(UNSIGNED) || status=1; \
+	xcrun simctl shutdown "$$iphone" || true; \
+	ipad=$$(python3 $(SCREENSHOT_SCRIPT) pick-ipad) && xcrun simctl bootstatus "$$ipad" -b || true; \
 	$(SCREEN_TEST) -destination "platform=iOS Simulator,id=$$ipad" -resultBundlePath $(RESULTS)/ipad.xcresult $(UNSIGNED) || status=1; \
 	python3 $(SCREENSHOT_SCRIPT) print $(SCREENSHOTS) || status=1; \
 	python3 $(SCREENSHOT_SCRIPT) failures $(RESULTS) || status=1; \
