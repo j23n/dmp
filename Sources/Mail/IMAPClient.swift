@@ -55,11 +55,13 @@ public actor IMAPClient {
 
     // MARK: Session
 
-    /// Reads the greeting and signs in.
-    public func signIn(username: String, password: String) async throws {
-        let greeting = try await nextResponse().firstText.uppercased()
-        guard greeting.hasPrefix("* OK") || greeting.hasPrefix("* PREAUTH") else {
-            throw MailError.cannotConnect(greeting)
+    /// Reads the greeting and signs in. After an upgrade to TLS the server doesn't greet again.
+    public func signIn(username: String, password: String, expectsGreeting: Bool = true) async throws {
+        if expectsGreeting {
+            let greeting = try await nextResponse().firstText.uppercased()
+            guard greeting.hasPrefix("* OK") || greeting.hasPrefix("* PREAUTH") else {
+                throw MailError.cannotConnect(greeting)
+            }
         }
         try await readCapabilities()
         do {

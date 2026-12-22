@@ -91,6 +91,27 @@ struct IMAPTests {
     }
 }
 
+struct IMAPUpgradeTests {
+    @Test func upgradesToTLS() throws {
+        var handshake = STARTTLSHandshake(.imap)
+        #expect(try handshake.receive(Data("* OK [CAPABILITY IMAP4rev1 START".utf8)) == .needsMore)
+        #expect(try handshake.receive(Data("TLS] ready\r\n".utf8)) == .send(Data("S1 STARTTLS\r\n".utf8)))
+        #expect(try handshake.receive(Data("* CAPABILITY IMAP4rev1\r\n".utf8)) == .needsMore)
+        #expect(try handshake.receive(Data("S1 OK go\r\n".utf8)) == .startTLS)
+    }
+
+    @Test(arguments: ["S1 BAD unknown\r\n", "S1 NO\r\n", "S1 OK go\r\n* CAPABILITY injected\r\n"]) func neverGoesOnUnencrypted(answer: String) throws {
+        var handshake = STARTTLSHandshake(.imap)
+        _ = try handshake.receive(Data("* OK ready\r\n".utf8))
+        #expect(throws: MailError.notEncrypted) { try handshake.receive(Data(answer.utf8)) }
+    }
+
+    @Test func refusesASessionThatIsSignedInAlready() {
+        var handshake = STARTTLSHandshake(.imap)
+        #expect(throws: MailError.notEncrypted) { try handshake.receive(Data("* PREAUTH hello\r\n".utf8)) }
+    }
+}
+
 struct SMTPTests {
     @Test func stuffsDots() {
         #expect(SMTPClient.dotStuffed(Data(".a\r\nb\r\n.\r\n".utf8)) == Data("..a\r\nb\r\n..\r\n.\r\n".utf8))
@@ -98,7 +119,7 @@ struct SMTPTests {
     }
 
     @Test func upgradesToTLS() throws {
-        var handshake = STARTTLSHandshake()
+        var handshake = STARTTLSHandshake(.smtp)
         #expect(try handshake.receive(Data("220-hello\r\n220 rea".utf8)) == .needsMore)
         #expect(try handshake.receive(Data("dy\r\n".utf8)) == .send(Data("EHLO [127.0.0.1]\r\n".utf8)))
         #expect(try handshake.receive(Data("250-x\r\n250-STARTTLS\r\n250 SIZE\r\n".utf8)) == .send(Data("STARTTLS\r\n".utf8)))
@@ -106,11 +127,11 @@ struct SMTPTests {
     }
 
     @Test func neverGoesOnUnencrypted() throws {
-        var without = STARTTLSHandshake()
+        var without = STARTTLSHandshake(.smtp)
         _ = try without.receive(Data("220 ready\r\n".utf8))
         #expect(throws: MailError.notEncrypted) { try without.receive(Data("250 x\r\n".utf8)) }
 
-        var injected = STARTTLSHandshake()
+        var injected = STARTTLSHandshake(.smtp)
         _ = try injected.receive(Data("220 ready\r\n".utf8))
         _ = try injected.receive(Data("250 STARTTLS\r\n".utf8))
         #expect(throws: MailError.notEncrypted) { try injected.receive(Data("220 go\r\n250 injected\r\n".utf8)) }

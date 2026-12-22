@@ -157,10 +157,11 @@ public struct IMAPConnector: MailConnector {
     }
 
     private func client(username: String) async throws -> IMAPClient {
-        let stream = try await opener.open(host: account.incoming.host, port: account.incoming.port, security: .tls)
+        let server = account.incoming
+        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .startTLS(.imap))
         let client = IMAPClient(stream: stream)
         do {
-            try await client.signIn(username: username, password: password)
+            try await client.signIn(username: username, password: password, expectsGreeting: server.security == .tls)
         } catch {
             await stream.close()
             throw error
@@ -170,7 +171,7 @@ public struct IMAPConnector: MailConnector {
 
     public func openOutbox() async throws -> any Outbox {
         let server = account.outgoing
-        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .smtpStartTLS)
+        let stream = try await opener.open(host: server.host, port: server.port, security: server.security == .tls ? .tls : .startTLS(.smtp))
         let client = SMTPClient(stream: stream)
         do {
             try await client.signIn(username: server.username, password: password, expectsGreeting: server.security == .tls)

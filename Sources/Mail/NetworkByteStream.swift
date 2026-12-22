@@ -17,9 +17,9 @@ public struct NetworkStreamOpener: ByteStreamOpener {
         switch security {
         case .tls:
             parameters = NWParameters(tls: NWProtocolTLS.Options(), tcp: NWProtocolTCP.Options())
-        case .smtpStartTLS:
+        case .startTLS(let service):
             parameters = NWParameters(tls: nil, tcp: NWProtocolTCP.Options())
-            let framer = NWProtocolFramer.Options(definition: STARTTLSFramer.definition)
+            let framer = NWProtocolFramer.Options(definition: service == .imap ? IMAPSTARTTLSFramer.definition : SMTPSTARTTLSFramer.definition)
             parameters.defaultProtocolStack.applicationProtocols.insert(framer, at: 0)
         }
         let stream = NetworkByteStream(
@@ -56,6 +56,9 @@ final class NetworkByteStream: ByteStream {
             for await state in states {
                 switch state {
                 case .ready: return
+                case .failed(.posix(STARTTLSFramer.failure)), .waiting(.posix(STARTTLSFramer.failure)):
+                    self.connection.cancel()
+                    throw MailError.notEncrypted
                 case .failed(let error): throw MailError.cannotConnect(error.localizedDescription)
                 // Waiting means the system retries by itself, such as without a network. The person is
                 // told at once instead.
@@ -121,15 +124,29 @@ final class NetworkByteStream: ByteStream {
     }
 }
 
-/// Runs the plain-text start of an SMTP conversation below the connection, then puts TLS on top. The
+final class IMAPSTARTTLSFramer: STARTTLSFramer {
+    override class var label: String { "IMAP STARTTLS" }
+    override class var service: MailService { .imap }
+}
+
+final class SMTPSTARTTLSFramer: STARTTLSFramer {
+    override class var label: String { "SMTP STARTTLS" }
+    override class var service: MailService { .smtp }
+}
+
+/// Runs the plain-text start of a conversation below the connection, then puts TLS on top. The
 /// connection is ready, and hands over its first byte, only once it's encrypted.
-final class STARTTLSFramer: NWProtocolFramerImplementation {
-    static let label = "SMTP STARTTLS"
-    static var definition: NWProtocolFramer.Definition { .init(implementation: STARTTLSFramer.self) }
+class STARTTLSFramer: NWProtocolFramerImplementation {
+    /// How the connection fails when the server doesn't agree to encryption.
+    static let failure = POSIXErrorCode.EPROTO
 
-    private var handshake = STARTTLSHandshake()
+    class var label: String { "STARTTLS" }
+    class var service: MailService { .smtp }
+    class var definition: NWProtocolFramer.Definition { .init(implementation: self) }
 
-    init(framer: NWProtocolFramer.Instance) {}
+    private var handshake: STARTTLSHandshake
+
+    required init(framer: NWProtocolFramer.Instance) { handshake = STARTTLSHandshake(Self.service) }
 
     func start(framer: NWProtocolFramer.Instance) -> NWProtocolFramer.StartResult { .willMarkReady }
 
@@ -152,7 +169,7 @@ final class STARTTLSFramer: NWProtocolFramerImplementation {
                 framer.markReady()
             }
         } catch {
-            framer.markFailed(error: .posix(.EPROTO))
+            framer.markFailed(error: .posix(Self.failure))
         }
         return 0
     }
