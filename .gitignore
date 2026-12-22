@@ -1,0 +1,6 @@
+Deletemeplease.xcodeproj/
+.build/
+.swiftpm/
+Signing.xcconfig
+.DS_Store
+__pycache__/
