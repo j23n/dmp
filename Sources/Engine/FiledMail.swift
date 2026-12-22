@@ -7,8 +7,9 @@ import Model
 public struct FiledMailReader: Sendable {
     public enum Result: Hashable, Sendable {
         case company(QueueItem)
-        /// The sender isn't a company, such as a private mailbox. Carries the mail's subject.
-        case unclear(subject: String)
+        /// The sender isn't a company, such as a private mailbox. Carries the mail's subject and the
+        /// address it arrived at.
+        case unclear(subject: String, deliveredTo: String?)
     }
 
     public var builder: QueueBuilder
@@ -22,7 +23,7 @@ public struct FiledMailReader: Sendable {
 
     public func read(_ data: Data, now: Date) -> Result {
         let message = MIMEMessage(data)
-        guard let sender = company(behind: message) else { return .unclear(subject: message.subject) }
+        guard let sender = company(behind: message) else { return unclear(message) }
 
         // The address the company wrote to is the one it knows the person by, often an alias.
         let address = recipient(of: message, from: sender)
@@ -35,6 +36,11 @@ public struct FiledMailReader: Sendable {
         // Filing says "remove me". Where erasure can do harm, the person still has to choose.
         item.mark = item.isSensitive ? .undecided : .erase
         return .company(item)
+    }
+
+    private func unclear(_ message: MIMEMessage) -> Result {
+        let address = isForwarded(message) ? nil : message.from.flatMap { recipient(of: message, from: $0) }
+        return .unclear(subject: message.subject, deliveredTo: address)
     }
 
     /// Whether the person sent the mail to themselves, with the company's mail inside.

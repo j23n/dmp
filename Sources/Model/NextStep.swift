@@ -39,13 +39,14 @@ public enum NextStep: Hashable, Sendable {
 
 extension PrivacyCase {
     /// The day the company's current period ends: the deadline, or the grace period after a reminder,
-    /// a final notice or an answer, whichever is later.
+    /// a final notice or an answer, or the time the person gave it, whichever is later.
     public func currentLastDay(rules: DeadlineRules) -> Date? {
         guard let request = deliveredRequest else { return nil }
         var last = rules.lastDay(receivedAt: request.date, extensionMonths: extensionMonths)
         for kind in [CaseMail.Kind.reminder, .finalNotice, .answer] {
             if let mail = lastSent(kind) { last = max(last, rules.graceEnds(after: mail.date)) }
         }
+        if let graceUntil { last = max(last, graceUntil) }
         return last
     }
 

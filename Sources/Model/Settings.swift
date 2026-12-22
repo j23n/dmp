@@ -5,25 +5,38 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var fullName: String
     /// Every address the person has used for accounts.
     public var emails: [String]
+    /// The address a request names when neither a mail nor a saved login does. Nil means the first
+    /// mailbox's own.
+    public var defaultAddress: String?
     /// The country whose authority a complaint goes to, and whose branch of a company is preferred.
     public var countryCode: String
     /// The language of letters to companies that don't ask for one.
     public var letterLanguage: LetterLanguage
     /// Whether Apple's on-device model labels replies.
     public var labelsRepliesOnDevice: Bool
+    /// The data protection authority a complaint goes to, once the person picked one.
+    public var authorityID: String?
+    /// Whether the app tells the person about replies and deadlines.
+    public var sendsNotifications: Bool
 
     public init(
         fullName: String = "",
         emails: [String] = [],
+        defaultAddress: String? = nil,
         countryCode: String = "de",
         letterLanguage: LetterLanguage = .english,
-        labelsRepliesOnDevice: Bool = true
+        labelsRepliesOnDevice: Bool = true,
+        authorityID: String? = nil,
+        sendsNotifications: Bool = false
     ) {
         self.fullName = fullName
         self.emails = emails
+        self.defaultAddress = defaultAddress
         self.countryCode = countryCode
         self.letterLanguage = letterLanguage
         self.labelsRepliesOnDevice = labelsRepliesOnDevice
+        self.authorityID = authorityID
+        self.sendsNotifications = sendsNotifications
     }
 }
 

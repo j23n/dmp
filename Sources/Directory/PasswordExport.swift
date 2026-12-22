@@ -2,13 +2,14 @@ import Foundation
 
 /// Reads the CSV export of a password manager or browser.
 ///
-/// It keeps the site and, when the user name is a mail address, that address, since companies find an
-/// account by it. Passwords, notes and one-time codes are dropped while reading.
+/// It keeps the site and the user name, since companies find an account by it. Passwords, notes and one-time codes are dropped while reading.
 public enum PasswordExport {
     /// One company the person has a login with.
     public struct Account: Hashable, Sendable {
         public var domain: String
         public var emails: [String]
+        /// The first user name that isn't a mail address.
+        public var userName: String?
     }
 
     public enum ImportError: Error, Hashable {
@@ -31,7 +32,7 @@ public enum PasswordExport {
 
         var header: [String]?
         var addressIndexes: [Int] = [], userIndexes: [Int] = []
-        var found: [String: [String]] = [:]
+        var found: [String: Account] = [:]
         CSV.read(text, separator: separator) { row in
             guard header != nil else {
                 let names = row.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
@@ -44,15 +45,21 @@ public enum PasswordExport {
             let addresses = addressIndexes.filter(row.indices.contains).flatMap {
                 row[$0].split(whereSeparator: { $0 == "," || $0.isNewline || $0 == " " }).map(String.init)
             }
-            let emails = userIndexes.filter(row.indices.contains).map { row[$0].trimmingCharacters(in: .whitespaces) }.filter(looksLikeEmail)
+            let users = userIndexes.filter(row.indices.contains).map { row[$0].trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             for domain in Set(addresses.compactMap(DomainName.registrable(ofAddress:))) {
-                var known = found[domain] ?? []
-                for email in emails where !known.contains(where: { $0.caseInsensitiveCompare(email) == .orderedSame }) { known.append(email) }
-                found[domain] = known
+                var account = found[domain] ?? Account(domain: domain, emails: [])
+                for user in users {
+                    if !looksLikeEmail(user) {
+                        account.userName = account.userName ?? user
+                    } else if !account.emails.contains(where: { $0.caseInsensitiveCompare(user) == .orderedSame }) {
+                        account.emails.append(user)
+                    }
+                }
+                found[domain] = account
             }
         }
         guard !addressIndexes.isEmpty else { throw ImportError.notAnExport }
-        return found.map { Account(domain: $0.key, emails: $0.value) }.sorted { $0.domain < $1.domain }
+        return found.values.sorted { $0.domain < $1.domain }
     }
 
     private static func looksLikeEmail(_ text: String) -> Bool {

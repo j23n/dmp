@@ -49,7 +49,9 @@ final class Clock: @unchecked Sendable {
 
 struct FixedLabeler: ReplyLabeler {
     let kind: ReplyKind?
-    func label(subject: String, text: String, right: PrivacyRight) async -> ReplyKind? { kind }
+    func read(subject: String, text: String, right: PrivacyRight) async -> ReplyReading? {
+        kind.map { ReplyReading(kind: $0, quote: "Please send your ID.", highlight: "your ID") }
+    }
 }
 
 struct RequestCenterTests {
@@ -188,6 +190,7 @@ struct RequestCenterTests {
         let saved = try #require(try await store.privacyCase(item.id))
         let reply = try #require(saved.mails.last)
         #expect(reply.replyKind == .asksForIdentity && reply.labeledBy == .model)
+        #expect(reply.quote == "Please send your ID." && reply.highlight == "your ID")
         #expect(await center.contents(of: reply.id, in: item.id)?.text == "Please send your ID.")
 
         let draft = try await center.draft(.answer, for: item.id, answering: reply.id)
@@ -252,6 +255,48 @@ struct RequestCenterTests {
         try await center.confirm(mail.id, in: item.id, belongs: false)
         #expect(try await center.check().updatedCases.isEmpty)
         #expect(await store.original(of: mail.id, in: item.id) == nil)
+    }
+
+    @Test func stoppingPutsTheRestBackIntoTheQueue() async throws {
+        let builder = try await center.queueBuilder()
+        let items = ["one.example", "two.example", "three.example"].map { domain in
+            var item = builder.item(forDomain: domain, source: .manual, now: clock.now)
+            item.mark = .erase
+            item.contactEmail = "privacy@\(domain)"
+            return item
+        }
+        try await center.enqueue(items)
+        try await center.approve(try await center.prepare(Set(items.map(\.id))))
+        try await center.sendQueued { [center] in await center.stopSending() }
+        #expect(await mailbox.sent.count == 1)
+        #expect(try await store.cases().cases.map(\.mails[0].delivery) == [.sent])
+        #expect(try await store.cases().cases[0].queueItem == nil)
+        let queue = try await store.queue()
+        #expect(queue.count == 2 && Set(queue.map(\.id)).isSubset(of: Set(items.map(\.id))))
+    }
+
+    @Test func aCompanyCanGetAnotherWeek() async throws {
+        let item = try await sendRequest()
+        clock.advance(days: 31)
+        try await center.check()
+        #expect(try await step(item.id) == .sendReminder)
+        try await center.giveMoreTime(item.id)
+        #expect(try await step(item.id) == .wait(until: calendar.date(from: DateComponents(year: 2026, month: 10, day: 23))!))
+    }
+
+    @Test func aCopyOfTheDataCanLeadToErasure() async throws {
+        let item = try await sendRequestFromAlias()
+        let next = try await center.eraseAfterAccess(item.id)
+        #expect(try await store.privacyCase(item.id)?.outcome?.kind == .dataReceived)
+        let request = try #require(try await center.prepare([next]).first)
+        #expect(request.privacyCase.right == .erasure && request.privacyCase.senderAddress == "music@ada.example.org")
+    }
+
+    @Test func aPhotoIsSavedWithItsNote() async throws {
+        let item = try await sendRequest()
+        try await center.addNote("Letter of 4 January", photo: Data([1, 2]), to: item.id)
+        let note = try #require(try await store.privacyCase(item.id)?.notes.first)
+        #expect(try Data(contentsOf: store.photoURL(of: note.id, in: item.id)) == Data([1, 2]))
     }
 
     @Test func aMissingContactStopsTheRequest() async throws {

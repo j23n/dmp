@@ -124,6 +124,6 @@ struct FiledMailTests {
     }
 
     @Test func doesNotTakeAPersonForACompany() {
-        #expect(read("From: Bob <bob@gmail.com>\nSubject: Lunch\n\n") == .unclear(subject: "Lunch"))
+        #expect(read("From: Bob <bob@gmail.com>\nSubject: Lunch\n\n") == .unclear(subject: "Lunch", deliveredTo: nil))
     }
 }

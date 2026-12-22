@@ -85,7 +85,7 @@ struct PasswordExportTests {
     @Test func joinsLoginsWithOneCompany() throws {
         let csv = "url,username\nhttps://a.example.org,ada\nhttps://b.example.org,ada@example.net\nhttps://example.org,bob@example.net\nhttps://other.org,\n"
         #expect(try PasswordExport.accounts(from: Data(csv.utf8)) == [
-            .init(domain: "example.org", emails: ["ada@example.net", "bob@example.net"]), .init(domain: "other.org", emails: []),
+            .init(domain: "example.org", emails: ["ada@example.net", "bob@example.net"], userName: "ada"), .init(domain: "other.org", emails: []),
         ])
     }
 

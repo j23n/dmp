@@ -42,7 +42,8 @@ public struct DeadlineRules: Sendable {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day ?? 0
     }
 
-    func nextWorkingDay(onOrAfter date: Date) -> Date {
+    /// `date`, or the Monday after it when it's on a weekend.
+    public func nextWorkingDay(onOrAfter date: Date) -> Date {
         var day = date
         while calendar.isDateInWeekend(day) {
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }

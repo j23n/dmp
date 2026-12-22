@@ -147,5 +147,12 @@ public struct Authority: Codable, Hashable, Identifiable, Sendable {
     /// The authorities of a country. Germany has one per state.
     public static func of(country: String) -> [Authority] { all.filter { $0.countries.contains(country) } }
 
+    /// Germany's authorities by state, in ISO 3166-2 codes.
+    public static let germanStates: [String: Authority.ID] = [
+        "BW": "debawueldb", "BY": "debaylda", "BE": "deberlbdi", "BB": "debralda", "HB": "debrelfdi", "HH": "dehmbbfdi",
+        "HE": "dehessbdi", "MV": "demvldi", "NI": "dendslfd", "NW": "denrwldi", "RP": "derlpbdi", "SL": "desaarudz",
+        "SN": "desaechsdsb", "ST": "desalbd", "SH": "deshuld", "TH": "detlfdi",
+    ]
+
     public static var countries: [String] { Set(all.flatMap(\.countries)).sorted() }
 }
