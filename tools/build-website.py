@@ -48,6 +48,8 @@ QUALITY = {
 }
 # The kinds of company where erasure can do harm (DirectoryCompany.sensitiveCategories).
 SENSITIVE = {"finance", "insurance", "health", "public body", "school", "utility", "telecommunication"}
+# The screens in website/assets/screens come from the design until the app has it.
+SCREENS_NOTE = "The design we’re building, with made-up companies"
 # The companies the landing page shows.
 EXAMPLES = ["spotify", "netflix", "zalando"]
 
@@ -203,6 +205,7 @@ class Site:
                    fill("index.html", {
                        "status": "it’s in testing" if self.testflight else "it isn’t out yet",
                        "hero_buttons": "".join(buttons),
+                       "screens_note": SCREENS_NOTE,
                        "how_to_get": " ".join(how),
                        "company_count": f"{len(companies):,}",
                        "examples": "\n".join(

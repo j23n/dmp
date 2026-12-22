@@ -41,6 +41,7 @@ Dependencies only point the way the table says. The library modules use Foundati
 - **The companies and the letter come from the app:** `Sources/Directory/Resources` and the erasure request in `Sources/Letters`. A change to that request can stop the build, which then says what it no longer finds.
 - **The site keeps the app's promises:** no cookies, analytics or anything loaded from another address. The `Content-Security-Policy` in `website/pages/layout.html` enforces that. Say on the privacy page what changes when that changes.
 - **Say only what's true today.** Real companies get no made-up numbers or experiences. The made-up ones are labeled as an example.
+- **The landing page's screens** are in `website/assets/screens`: iPhone screens at 780 × 1688 pixels and the Mac's window at 2360 × 1240, with made-up companies. They show the design, not the app. Replace them with screenshots once the app looks like that, and change `SCREENS_NOTE` in `tools/build-website.py`.
 - `website/settings.json` holds what only the owner can fill in: the TestFlight link, the waitlist's form and the imprint. The site leaves out whatever is empty.
 
 ## Rules the app promises people
