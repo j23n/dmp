@@ -3,7 +3,7 @@
 An app for iPhone, iPad and Mac that gets your data out of companies you no longer use. It sends GDPR requests from your own mailbox and tracks the replies until each company has settled yours. *Deletemeplease* is a working title.
 
 - **Find companies.** Pick from a list of common services, import a password export, or move a company's mail into a watched folder in any mail program. The company is then in your queue.
-- **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it, and it goes out from the address the company knows, even if that's an alias.
+- **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it. It names the address the company knows, taken from its mail or your saved login, and goes out from it even if that's an alias. You can change the address and the language for each company.
 - **Track.** The app finds the replies in your mailbox, keeps a copy of each, and counts the deadline.
 - **Follow up.** It drafts answers to the usual replies, then a reminder, a final notice and a complaint to your data protection authority. You approve each one.
 - **It stays with you.** Your mail, your password and your cases are on your device. There is no server.
@@ -42,8 +42,10 @@ The bundle ID, `com.j23n.deletemeplease`, can't change once the app is in App St
 - **Builds run from Xcode** (Debug) have [FeedbackKit](https://github.com/j23n/feedbackkit): shake the iPhone or iPad, take a screenshot, or pick Help › Send Feedback…. The report goes to a private inbox, j23n/feedback. Its screenshot shows only the layout: all text and images are hidden, since most screens show mail.
 - **TestFlight builds** (Release) have none of that and send nothing. Testers send feedback through TestFlight, and the inbox imports it from App Store Connect. A tester's TestFlight screenshot isn't redacted, so ask testers to leave out screens with their mail.
 
-## Company data
+## Company data and font
 
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
+
+The headlines are set in [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License (`App/Resources/Fonts/Archivo-OFL.txt`).
 
 This app helps people exercise their rights. It doesn't give legal advice.

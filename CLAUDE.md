@@ -13,11 +13,13 @@ make test-mail       # the whole flow against a local mail server (needs dovecot
 make check-strings   # every text in the app has a German translation
 make build           # the app for the iOS Simulator and the Mac (a Mac only)
 make test-app        # the app's own tests (a Mac only)
+make screenshots     # a picture of each screen on the Mac, iPhone and iPad (a Mac only)
 ```
 
 - `make test-mail` starts Dovecot and `tools/mail-server/smtp.py` on localhost with a fresh mailbox. The tests in `MailServerTests` are skipped without it.
 - **`App/` builds only on a Mac.** Say so when a change there couldn't be compiled.
 - `-demo` as a launch argument shows made-up cases, in Debug builds only.
+- Without a Mac, label a pull request `ci:mac` for a build and `ci:screenshots` for the pictures. They are in the run's `screenshots` artifact and, smaller, in its log. Look at them after a change to a screen. A new screen gets a picture in `App/ScreenTests/ScreenshotTests.swift`.
 
 ## Module map
 
@@ -33,12 +35,21 @@ make test-app        # the app's own tests (a Mac only)
 
 Dependencies only point the way the table says. The library modules use Foundation only and have no third-party dependencies.
 
+## Design
+
+- `App/Sources/Design/` holds every color, type style and control. Screens use those, never the system's own colors, fonts or button styles.
+- Black on white, and light only. **Yellow means that something needs the person,** or marks the words of a reply that matter. Nothing is red, not even a late case.
+- Company names and headlines are Archivo at weight 900. Rules of 3 pt open and close a list, hairlines separate its rows. No cards, shadows or rounded corners.
+- A screen has at most one black button: what the person most likely wants next.
+- `Navigator` holds where the person is. Screens open others through it and never keep a path of their own.
+- `\.isWide` says whether there is room for columns: always on a Mac, and on an iPad that isn't sharing its screen.
+
 ## Rules the app promises people
 
-- **Nothing leaves the device except through the person's own mailbox.** The one exception is loading a company's own website to find its privacy contact, which the person starts. Debug builds also send the feedback someone writes in them (README.md, "Feedback"). Add no server, analytics or cloud model.
+- **Nothing leaves the device except through the person's own mailbox.** The one exception is loading a company's own website to find its privacy contact, once the person wants to write to that company. Debug builds also send the feedback someone writes in them (README.md, "Feedback"). Add no server, analytics or cloud model.
 - **Nothing is sent without approval.** Every letter comes from a fixed template that the person sees first. The on-device model only says what kind of reply a company sent, and the person can change it.
 - **Never delete mail.** Unless `MailAccount.filingFolder` is set, the app only reads the mailbox, adds sent mail to the Sent folder, and creates the watched folder when asked.
-- **Never show a company more than it knows.** A request goes out from the address the company's mail arrived at (`QueueItem.deliveredTo`), even when that's an alias. If the provider refuses the alias, only the person can switch to the mailbox's own address (`sendFromMailboxAddress`).
+- **Never show a company more than it knows.** `RequestSender` picks the address: the one the company's mail arrived at (`QueueItem.deliveredTo`) or the one in the saved login, even when that's an alias, and the default address only when nothing names another. An address of another mail provider is named in the letter, but the request goes out from the mailbox's own. If the provider refuses the alias, only the person can switch to the mailbox's own address (`sendFromMailboxAddress`).
 - **Never send a request twice by accident.** A mail whose connection broke while sending stays `sending` until the person decides (`resolveSending`).
 - **Check the mailbox before saying a company is late.** `NextStep` asks for a check after the deadline, so a reply that is already there counts.
 - **Never fall back to an unencrypted connection.**
