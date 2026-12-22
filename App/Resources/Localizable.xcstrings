@@ -34,54 +34,13 @@
         }
       }
     },
-    "%@ erased your data after %lld days." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@ hat deine Daten nach %lld Tag gelöscht."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@ hat deine Daten nach %lld Tagen gelöscht."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@ erased your data after %lld day."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@ erased your data after %lld days."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%@ erased your data." : {
+    "%@ erased your data" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat deine Daten gelöscht."
+            "value" : "%@ hat deine Daten gelöscht"
           }
         }
       }
@@ -887,6 +846,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hinnehmen und schließen"
+          }
+        }
+      }
+    },
+    "Account and all its data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto mit allen Daten"
           }
         }
       }
@@ -2263,6 +2233,17 @@
         }
       }
     },
+    "Erased %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöscht am %@"
+          }
+        }
+      }
+    },
     "Erasing can do real harm here" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2637,17 +2618,6 @@
         }
       }
     },
-    "has nothing on you any more" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hat nichts mehr über dich"
-          }
-        }
-      }
-    },
     "have a privacy contact in the app’s directory" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2974,6 +2944,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sie teilt dir mit, was daraus wird. Das kann Monate dauern. Die Datei mit allen Mails bleibt hier."
+          }
+        }
+      }
+    },
+    "It took them %lld days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Das hat %lld Tag gedauert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Das hat %lld Tage gedauert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It took them %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It took them %lld days."
+                }
+              }
+            }
           }
         }
       }
@@ -5391,6 +5402,17 @@
         }
       }
     },
+    "The black bar is your address with them. It covers what they no longer have." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der schwarze Balken ist deine Adresse dort. Er verdeckt, was sie nicht mehr haben."
+          }
+        }
+      }
+    },
     "The company still has your account. You can ask it to erase everything at any time." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6194,13 +6216,13 @@
         }
       }
     },
-    "time is up, checking your mailbox" : {
+    "Time is up. Checking your mailbox." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit ist um, dein Postfach wird geprüft"
+            "value" : "Die Zeit ist um. Dein Postfach wird geprüft."
           }
         }
       }
@@ -6425,17 +6447,6 @@
         }
       }
     },
-    "waiting to go out" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "wartet auf den Versand"
-          }
-        }
-      }
-    },
     "Wants to keep part of your data" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6520,6 +6531,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Was die App mit dem Zugriff macht"
+          }
+        }
+      }
+    },
+    "What they had" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sie hatten"
           }
         }
       }
@@ -6920,6 +6942,17 @@
         }
       }
     },
+    "Your address, erased" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Adresse, gelöscht"
+          }
+        }
+      }
+    },
     "Your authority" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6927,6 +6960,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Behörde"
+          }
+        }
+      }
+    },
+    "Your customer account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kundenkonto"
+          }
+        }
+      }
+    },
+    "Your customer account, erased" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kundenkonto, gelöscht"
           }
         }
       }
@@ -7030,6 +7085,17 @@
         }
       }
     },
+    "Your name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name"
+          }
+        }
+      }
+    },
     "Your name goes into every request. The address can be different each time." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7037,6 +7103,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Name steht in jeder Anfrage. Die Adresse kann jedes Mal eine andere sein."
+          }
+        }
+      }
+    },
+    "Your name, erased" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name, gelöscht"
           }
         }
       }

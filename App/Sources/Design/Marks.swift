@@ -54,3 +54,19 @@ extension View {
     /// Draws the marks in the texts of this view.
     func drawsMarks() -> some View { textRenderer(MarkRenderer()) }
 }
+
+/// Something about the person that a company has erased: a black bar as wide as the text it covers.
+struct Erased: View {
+    var text: String
+    /// What the bar covers, for VoiceOver, such as "Your address, erased".
+    var label: LocalizedStringKey
+
+    var body: some View {
+        Text(verbatim: text)
+            .lineLimit(1)
+            .foregroundStyle(.clear)
+            .background(.ink, in: .rect(cornerRadius: 3))
+            .accessibilityElement()
+            .accessibilityLabel(label)
+    }
+}

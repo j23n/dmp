@@ -131,7 +131,7 @@ enum GermanState {
 enum StepText {
     static func short(_ step: NextStep, _ item: PrivacyCase, rules: DeadlineRules) -> String {
         switch step {
-        case .send: String(localized: "waiting to go out")
+        case .send: String(localized: "Waiting to go out")
         case .resolveSending: String(localized: "Your mail didn’t go out")
         case .confirmMatch: String(localized: "Is this mail about your request?")
         case .correctAddress: String(localized: "The address didn’t work")
@@ -150,7 +150,7 @@ enum StepText {
             case ...0: String(localized: "last day")
             case let days: String(localized: "\(days) days left")
             }
-        case .checkMailbox: String(localized: "time is up, checking your mailbox")
+        case .checkMailbox: String(localized: "Time is up. Checking your mailbox.")
         case .sendReminder: String(localized: "Time is up. Send a reminder.")
         case .sendFinalNotice: String(localized: "Still nothing. Send the final notice.")
         case .prepareComplaint: String(localized: "Time to complain")

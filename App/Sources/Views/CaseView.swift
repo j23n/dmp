@@ -173,7 +173,7 @@ struct NextCaseButton: View {
     }
 }
 
-/// The end of a case: the company has nothing any more.
+/// The end of a case: what the company had about the person, under black bars.
 private struct ClosedView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigator.self) private var navigator
@@ -188,21 +188,35 @@ private struct ClosedView: View {
     }
 
     var body: some View {
-        Page(way: isWide ? nil : .to("Cases"), spacing: 18, refresh: nil) {
+        Page(way: isWide ? nil : .to("Cases"), refresh: nil) {
             CaseMenu(item: item)
         } content: {
-            NameTitle(name: item.company.name).padding(.top, isWide ? 0 : 40)
-            Text("has nothing on you any more").type(.display(36)).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 8) {
-                if let days { Text("\(item.company.name) erased your data after \(days) days.") } else { Text("\(item.company.name) erased your data.") }
-                if let note = item.outcome?.note, !note.isEmpty { Text(verbatim: note) }
+            VStack(alignment: .leading, spacing: 14) {
+                Text("\(item.company.name) erased your data").type(.display(46)).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let days, days > 0 { Text("It took them \(days) days.").type(.body) }
             }
-            .type(TypeStyle(size: 17, weight: 400, leading: 4))
+            Block("What they had") {
+                RuledList {
+                    had("Your name", item.requester.fullName, erased: "Your name, erased")
+                    had("Your address there", model.address(in: item), erased: "Your address, erased")
+                    had("Your customer account", item.requester.customerNumber ?? String(localized: "Account and all its data"), erased: "Your customer account, erased")
+                    if let note = item.outcome?.note, !note.isEmpty { Row(Text("Your note"), Text(verbatim: note)) }
+                }
+            }
             if let confirmation { Button("Their confirmation is saved") { navigator.open(.mail(item.id, confirmation.id)) }.buttonStyle(.underlined) }
         } footer: {
             NextCaseButton(item: item)
             if !isWide { Button("All cases") { navigator.path = [] }.buttonStyle(.text) }
         }
+    }
+
+    private func had(_ title: LocalizedStringKey, _ text: String, erased: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).type(.detail).foregroundStyle(.quiet)
+            Erased(text: text, label: erased).type(.subject)
+        }
+        .padding(.vertical, 10)
     }
 }
 

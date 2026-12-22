@@ -12,6 +12,9 @@ struct CasesView: View {
     private var filed: [PrivacyCase] { model.closedCases.filter { $0.outcome?.kind == .complaintFiled } }
     private var closed: [PrivacyCase] { model.closedCases.filter { $0.outcome?.kind != .complaintFiled } }
 
+    /// The companies that no longer have the person's data.
+    private var erased: Int { Set(closed.filter { $0.outcome?.kind == .erased }.map(\.company.domain)).count }
+
     var body: some View {
         Page(width: nil, refresh: { await model.check() }) {
             if let checked = model.accounts.compactMap(\.lastCheckedAt).min(), !model.isChecking {
@@ -26,14 +29,19 @@ struct CasesView: View {
             if !model.needingYou.isEmpty { list(nil, model.needingYou) }
             if !model.waiting.isEmpty { list("Waiting for the company", model.waiting) }
             if !filed.isEmpty { list("With the authority", filed) }
-            if !closed.isEmpty { list("Closed", closed) }
+            if !closed.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    list("Closed", closed)
+                    if erased > 0 { Note("The black bar is your address with them. It covers what they no longer have.") }
+                }
+            }
         } footer: {
             EmptyView()
         }
     }
 
     @ViewBuilder private var title: some View {
-        let needing = model.needingYou.count, waiting = model.waiting.count, erased = Set(closed.filter { $0.outcome?.kind == .erased }.map(\.company.domain)).count
+        let needing = model.needingYou.count, waiting = model.waiting.count
         if needing > 0 {
             VStack(alignment: .leading, spacing: 2) {
                 Text(marked: String(localized: "\(needing) need you"))
@@ -93,14 +101,16 @@ struct CasesView: View {
         return Button {
             if isWide { navigator.path = [.privacyCase(item.id)] } else { navigator.open(.privacyCase(item.id)) }
         } label: {
-            HStack(spacing: 12) {
+            HStack(alignment: isWide ? .firstTextBaseline : .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     CompanyName(name: item.company.name, needsYou: item.outcome == nil && model.step(of: item).needsPerson, size: isWide ? 20 : 25)
-                    Text(verbatim: detail(of: item)).type(isWide ? .note : .detail).foregroundStyle(.quiet)
+                    detail(of: item).foregroundStyle(.quiet)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if let time = time(of: item) { Text(verbatim: time).foregroundStyle(.quiet).lineLimit(1).fixedSize() }
                 if !isWide { Chevron() }
             }
+            .type(isWide ? .note : .detail)
             .padding(.vertical, isWide ? 7 : 10)
             .modifier(OpenRow(isOpen: isOpen, isWide: isWide))
         }
@@ -108,13 +118,35 @@ struct CasesView: View {
         .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 
-    private func detail(of item: PrivacyCase) -> String {
-        if let outcome = item.outcome {
-            let day = outcome.date.formatted(.dateTime.day().month(.wide))
-            return outcome.kind == .complaintFiled ? String(localized: "Complaint filed on \(day)") : "\(outcome.kind.title), \(day)"
-        }
+    /// The days left, or the day the data was erased.
+    private func time(of item: PrivacyCase) -> String? {
+        if let outcome = item.outcome { return outcome.kind == .erased ? String(localized: "Erased \(outcome.date.shortDay)") : nil }
         let step = model.step(of: item)
-        let text = StepText.short(step, item, rules: model.rules)
-        return step.needsPerson ? text : "\(item.company.domain.isEmpty ? item.company.name : item.company.domain), \(text)"
+        if case .wait = step { return StepText.short(step, item, rules: model.rules) }
+        return nil
+    }
+
+    /// The person's address with the company, covered once it's erased, or what the case needs.
+    @ViewBuilder private func detail(of item: PrivacyCase) -> some View {
+        if let outcome = item.outcome {
+            let day = outcome.date.longDay
+            switch outcome.kind {
+            case .erased:
+                Erased(text: model.address(in: item), label: "Your address, erased")
+                if let note = outcome.note, !note.isEmpty { Text(verbatim: note).lineLimit(2) }
+            case .complaintFiled: Text("Complaint filed on \(day)")
+            default: Text(verbatim: "\(outcome.kind.title), \(day)")
+            }
+        } else {
+            let step = model.step(of: item)
+            if case .wait = step { Text(verbatim: model.address(in: item)).lineLimit(1) } else { Text(verbatim: StepText.short(step, item, rules: model.rules)) }
+        }
+    }
+}
+
+extension AppModel {
+    /// The address the company knows the person by.
+    func address(in item: PrivacyCase) -> String {
+        item.requester.accountEmails.first ?? item.senderAddress ?? accounts.first { $0.id == item.mailboxID }?.address ?? ""
     }
 }

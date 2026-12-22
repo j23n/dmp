@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The time a company has. It fills as the days pass.
+/// The time a company has. It fills as the days pass, in grey: a black bar means that something is erased.
 struct DayBar: View {
     var days: Int
     var gone: Int
@@ -12,8 +12,8 @@ struct DayBar: View {
             let day = space.size.width / CGFloat(max(days, 1))
             ZStack(alignment: .leading) {
                 Rectangle().fill(.track)
-                RoundedRectangle(cornerRadius: 3).fill(.ink).frame(width: day * CGFloat(min(max(gone, 0), days)))
-                if let firstDeadline { Rectangle().fill(.outline).frame(width: 2).offset(x: day * CGFloat(firstDeadline) - 1) }
+                RoundedRectangle(cornerRadius: 3).fill(.outline).frame(width: day * CGFloat(min(max(gone, 0), days)))
+                if let firstDeadline { Rectangle().fill(.ink).frame(width: 2).offset(x: day * CGFloat(firstDeadline) - 1) }
             }
         }
         .frame(height: 12)
