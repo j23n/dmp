@@ -61,4 +61,5 @@ Dependencies only point the way the table says. The library modules use Foundati
 ## Texts
 
 - The source language is English. A new text needs its German translation in `App/Resources/Localizable.xcstrings`; German uses "du" in the app and "Sie" in letters. Add it by hand, with `"extractionState" : "manual"`: Xcode doesn't collect texts from the code here (`SWIFT_EMIT_LOC_STRINGS`), so a build doesn't change the file.
+- A text states a fact in few words: no slogans, no jokes, and no clause that explains the obvious.
 - Tests, previews and examples use made-up people and `example.org` addresses only.
