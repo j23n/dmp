@@ -93,10 +93,16 @@ struct CaseView: View {
         }
     }
 
+    /// Below a mail to act on. A mail that asks for more time shows both dates itself.
+    private func showsAnswerDue(_ item: PrivacyCase, _ step: NextStep) -> Bool {
+        if case .confirmExtension = step { return false }
+        return step.mail(in: item) != nil && item.deliveredRequest != nil
+    }
+
     private func main(_ item: PrivacyCase, _ step: NextStep, showsMailLink: Bool) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             StepView(item: item, step: step, showsMailLink: showsMailLink)
-            if step.mail(in: item) != nil, item.deliveredRequest != nil { AnswerDue(item: item) }
+            if showsAnswerDue(item, step) { AnswerDue(item: item) }
             if hasRoom, case .wait = step {
                 HStack(alignment: .top, spacing: 20) {
                     HistoryList(item: item).frame(maxWidth: .infinity)
@@ -236,6 +242,11 @@ private struct AnswerDue: View {
 extension Date {
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
     var longDay: String { formatted(.dateTime.day().month(.wide)) }
+
+    /// How long ago it was, without counting seconds.
+    var sinceNow: String {
+        timeIntervalSinceNow > -60 ? String(localized: "just now") : formatted(.relative(presentation: .named))
+    }
 }
 
 // MARK: Below the step
@@ -262,7 +273,11 @@ struct HistoryList: View {
         let notes = item.notes.map { note in
             Event(id: note.id, date: note.date, title: note.text.isEmpty ? String(localized: "Your note") : note.text, detail: note.date.longDay, photo: note.hasPhoto ? model.photoURL(of: note, in: item) : nil)
         }
-        return (mails + notes).sorted { $0.date > $1.date }
+        // A mail's date has no fraction of a second. Of two in the same second, the later in the list came later.
+        let sorted = (mails + notes).enumerated().sorted {
+            (floor($0.element.date.timeIntervalSince1970), $0.offset) > (floor($1.element.date.timeIntervalSince1970), $1.offset)
+        }
+        return sorted.map(\.element)
     }
 
     var body: some View {
@@ -293,7 +308,7 @@ private struct DetailList: View {
                 ValueRow(label: "Your address there", value: item.requester.accountEmails.formatted(.list(type: .and)))
                 ValueRow(label: "Language", value: item.language.title)
                 ValueRow(label: "Reference", value: item.reference)
-                if let checked = item.lastCheckedAt { ValueRow(label: "Mailbox checked", value: checked.formatted(.relative(presentation: .named))) }
+                if let checked = item.lastCheckedAt { ValueRow(label: "Mailbox checked", value: checked.sinceNow) }
             }
         }
     }

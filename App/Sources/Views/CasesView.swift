@@ -16,7 +16,7 @@ struct CasesView: View {
     var body: some View {
         Page(width: nil, refresh: { await model.check() }) {
             if let checked = model.accounts.compactMap(\.lastCheckedAt).min(), !model.isChecking {
-                Note("Checked \(checked.formatted(.relative(presentation: .named)))").lineLimit(1)
+                Note("Checked \(checked.sinceNow)").lineLimit(1)
             }
             CheckButton()
         } content: {
@@ -61,7 +61,7 @@ struct CasesView: View {
     private func lockedOut(_ account: MailAccount) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Rule()
-            Text(marked: String(localized: "The app can’t read your mailbox")).type(.display(isWide ? 22 : 30))
+            Text(marked: String(localized: "The app can’t read your mailbox")).type(.display(isWide ? 22 : 30)).fixedSize(horizontal: false, vertical: true)
             Prose("The mail server turned down the saved password for \(account.address). New replies don’t show up, but the deadlines keep running.")
             Button("Sign in again") { navigator.open(.signIn(provider: nil, account: account.id)) }.buttonStyle(.main)
             if let checked = account.lastCheckedAt { Note("Last checked on \(checked.formatted(.dateTime.weekday(.wide).day().month(.wide)))") }

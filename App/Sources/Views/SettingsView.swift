@@ -74,7 +74,7 @@ struct SettingsView: View {
     }
 
     static func checked(_ account: MailAccount) -> Text {
-        account.lastCheckedAt.map { Text("Checked \($0.formatted(.relative(presentation: .named)))") } ?? Text("Not checked yet")
+        account.lastCheckedAt.map { Text("Checked \($0.sinceNow)") } ?? Text("Not checked yet")
     }
 
     private func change(_ change: (inout AppSettings) -> Void) {
@@ -108,7 +108,7 @@ struct MailboxView: View {
                             Button("Create a folder for it") { navigator.open(.watchedFolder(account.id)) }.buttonStyle(.underlined).padding(.vertical, 4)
                         }
                     }
-                    if let failure { Text(marked: failure).type(.note) }
+                    if let failure { Text(marked: failure).type(.note).fixedSize(horizontal: false, vertical: true) }
                     Note("Move any company’s mail there, and it shows up in your queue.")
                 }
                 Block("Tidy up") {
@@ -132,6 +132,7 @@ struct MailboxView: View {
                 Button("Disconnect this mailbox") { navigator.question = .disconnect(account.id) }.buttonStyle(.underlined)
             }
             .task {
+                guard !model.isDemo else { return }
                 do { folders = try await model.folders(of: account) } catch { failure = ErrorText.describe(error) }
             }
         } else {

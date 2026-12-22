@@ -35,7 +35,7 @@ extension LetterLanguage {
 extension ReplyKind {
     var title: String {
         switch self {
-        case .confirmed: String(localized: "It's done")
+        case .confirmed: String(localized: "It’s done")
         case .acknowledgement: String(localized: "Automatic acknowledgement")
         case .asksForIdentity: String(localized: "Asks for ID or details")
         case .pointsToForm: String(localized: "Points to a form")

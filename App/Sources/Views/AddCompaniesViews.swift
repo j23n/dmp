@@ -25,7 +25,7 @@ struct AddCompaniesView: View {
                 }
                 Text("Export a CSV file from your password manager or browser. The app keeps the websites and your user names, and skips passwords and notes.")
                     .type(.detail).foregroundStyle(.quiet)
-                if let failure { Text(marked: failure).type(.body) }
+                if let failure { Text(marked: failure).type(.body).fixedSize(horizontal: false, vertical: true) }
                 Button("Choose the file") { isImporting = true }.buttonStyle(.main)
                 Button("How do I export it?") { navigator.question = .howToExport }.buttonStyle(.underlined)
             }

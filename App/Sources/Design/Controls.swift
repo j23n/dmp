@@ -27,7 +27,7 @@ struct BlockStyle: ButtonStyle {
             .padding(.vertical, 12)
             .frame(maxWidth: fills ? .infinity : nil, minHeight: 56, alignment: .leading)
             .foregroundStyle(kind == .main || kind == .bare ? Color.paper : Color.ink)
-            .background(background)
+            .background(background, ignoresSafeAreaEdges: [])
             .overlay { if kind == .second || kind == .main { Rectangle().strokeBorder(.ink, lineWidth: Metric.rule) } }
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
             .contentShape(.rect)

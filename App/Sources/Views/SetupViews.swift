@@ -117,7 +117,7 @@ struct SignInView: View {
     private func problem(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Rule()
-            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) said no") : String(localized: "That didn’t work")).type(.display(30))
+            Text(marked: wasRefused ? String(localized: "\(provider?.name ?? address) said no") : String(localized: "That didn’t work")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
             if wasRefused {
                 Prose("The address or the password is wrong. The usual reasons:")
                 if usesAppPassword {
@@ -417,7 +417,7 @@ struct WatchedFolderView: View {
                     FieldBox(label: "Folder name") { TextField(text: $name) { EmptyView() } }
                 }
                 Note("In Gmail this is a label. Moving mail there sends nothing: you decide in the app first.")
-                if let failure { Text(marked: failure).type(.body) }
+                if let failure { Text(marked: failure).type(.body).fixedSize(horizontal: false, vertical: true) }
                 if !existing.isEmpty {
                     RuledList {
                         MenuRow(title: Text("Or use a folder you have"), value: String(localized: "Choose")) {

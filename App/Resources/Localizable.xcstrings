@@ -2978,17 +2978,6 @@
         }
       }
     },
-    "It's done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ist erledigt"
-          }
-        }
-      }
-    },
     "Its answer: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2996,6 +2985,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seine Antwort: %@"
+          }
+        }
+      }
+    },
+    "It’s done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist erledigt"
           }
         }
       }
@@ -3062,6 +3062,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich habe sie eingereicht"
+          }
+        }
+      }
+    },
+    "just now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gerade eben"
           }
         }
       }

@@ -126,7 +126,7 @@ private struct SortList: View {
 
     @ViewBuilder private func detail(of item: QueueItem) -> some View {
         if item.isSensitive, item.mark == .erase {
-            Text(marked: String(localized: "Erasing can do real harm here")).type(.note)
+            Text(marked: String(localized: "Erasing can do real harm here")).type(.note).fixedSize(horizontal: false, vertical: true)
         } else {
             (item.contactEmail == nil ? Text("No privacy contact yet") : Text(verbatim: item.domain)).type(.note).foregroundStyle(.quiet).lineLimit(1)
         }

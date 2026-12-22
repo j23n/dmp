@@ -196,7 +196,7 @@ struct StepView: View {
     @ViewBuilder private var checked: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).accessibilityHidden(true)
-            Text("Mailbox checked \(item.lastCheckedAt?.formatted(.relative(presentation: .named)) ?? ""), with spam and trash. Nothing new from \(name).").type(.detail)
+            Text("Mailbox checked \(item.lastCheckedAt?.sinceNow ?? ""), with spam and trash. Nothing new from \(name).").type(.detail).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -267,14 +267,14 @@ private struct SendingProblem: View {
 
     var body: some View {
         if mail.delivery == .sending {
-            Text(marked: String(localized: "The connection broke while sending")).type(.display(30))
+            Text(marked: String(localized: "The connection broke while sending")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
             Prose("Your mail may have gone out. Look in your Sent folder for “\(mail.subject)”.")
             Button("It’s there") { decide(.itWasSent) }.buttonStyle(.main)
             Button("It’s not there, send it again") { decide(.sendAgain) }.buttonStyle(.second)
             Button("Don’t send it") { decide(.discard) }.buttonStyle(.underlined)
             Note("The app never sends a request twice by itself.")
         } else if let alias = item.senderAddress {
-            Text(marked: String(localized: "This mail wasn’t sent")).type(.display(30))
+            Text(marked: String(localized: "This mail wasn’t sent")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
             Prose("Your mail provider turned it down. It went out from \(alias), so the reason is most likely that address.")
             reason
             VStack(alignment: .leading, spacing: 14) {
@@ -293,7 +293,7 @@ private struct SendingProblem: View {
             }
             Button("Discard this mail") { decide(.discard) }.buttonStyle(.underlined)
         } else {
-            Text(marked: String(localized: "This mail wasn’t sent")).type(.display(30))
+            Text(marked: String(localized: "This mail wasn’t sent")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
             Prose("Your mail provider turned it down.")
             reason
             Button("Try again") { decide(.sendAgain) }.buttonStyle(.main)
@@ -327,7 +327,7 @@ private struct BounceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(marked: String(localized: "Your mail came back")).type(.display(30))
+            Text(marked: String(localized: "Your mail came back")).type(.display(30)).fixedSize(horizontal: false, vertical: true)
             Prose("\(item.company.email) doesn’t take mail. Your request never arrived, so the month hasn’t started.")
             Block("Other addresses on their website") {
                 RuledList {
