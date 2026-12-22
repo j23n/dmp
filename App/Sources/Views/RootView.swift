@@ -29,6 +29,9 @@ struct RootView: View {
         } message: {
             Text(model.problem?.message ?? "")
         }
+        #if FEEDBACK
+        .onChange(of: place, initial: true) { _, place in Feedback.center.currentScreen = { String(describing: place) } }
+        #endif
         #if os(macOS)
         .frame(minWidth: 720, minHeight: 480)
         #endif

@@ -1,4 +1,7 @@
 import Directory
+#if FEEDBACK
+import FeedbackKit
+#endif
 import Mail
 import Model
 import SwiftUI
@@ -51,6 +54,9 @@ struct SettingsView: View {
                 } footer: {
                     Text("This app helps you exercise your rights. It doesn't give legal advice.")
                 }
+                #if FEEDBACK
+                FeedbackSettingsSection(center: Feedback.center)
+                #endif
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

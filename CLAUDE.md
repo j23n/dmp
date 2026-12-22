@@ -35,7 +35,7 @@ Dependencies only point the way the table says. The library modules use Foundati
 
 ## Rules the app promises people
 
-- **Nothing leaves the device except through the person's own mailbox.** The one exception is loading a company's own website to find its privacy contact, which the person starts. Add no server, analytics or cloud model.
+- **Nothing leaves the device except through the person's own mailbox.** The one exception is loading a company's own website to find its privacy contact, which the person starts. Debug builds also send the feedback someone writes in them (README.md, "Feedback"). Add no server, analytics or cloud model.
 - **Nothing is sent without approval.** Every letter comes from a fixed template that the person sees first. The on-device model only says what kind of reply a company sent, and the person can change it.
 - **Never delete mail.** Unless `MailAccount.filingFolder` is set, the app only reads the mailbox, adds sent mail to the Sent folder, and creates the watched folder when asked.
 - **Never show a company more than it knows.** A request goes out from the address the company's mail arrived at (`QueueItem.deliveredTo`), even when that's an alias. If the provider refuses the alias, only the person can switch to the mailbox's own address (`sendFromMailboxAddress`).

@@ -37,6 +37,11 @@ Pushing a tag such as `v0.1.0` on a commit on `main` builds the app for the iPho
 
 The bundle ID, `com.j23n.deletemeplease`, can't change once the app is in App Store Connect. The icon is a placeholder.
 
+## Feedback
+
+- **Builds run from Xcode** (Debug) have [FeedbackKit](https://github.com/j23n/feedbackkit): shake the iPhone or iPad, take a screenshot, or pick Help › Send Feedback…. The report goes to a private inbox, j23n/feedback. Its screenshot shows only the layout: all text and images are hidden, since most screens show mail.
+- **TestFlight builds** (Release) have none of that and send nothing. Testers send feedback through TestFlight, and the inbox imports it from App Store Connect. A tester's TestFlight screenshot isn't redacted, so ask testers to leave out screens with their mail.
+
 ## Company data
 
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
