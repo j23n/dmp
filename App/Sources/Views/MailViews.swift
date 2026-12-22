@@ -3,6 +3,7 @@ import Letters
 import Mail
 import Model
 import PhotosUI
+import QuickLook
 import SwiftUI
 
 /// One saved mail.
@@ -230,6 +231,7 @@ struct MarkByHandView: View {
     @Environment(Navigator.self) private var navigator
     let caseID: PrivacyCase.ID
     @State private var note = ""
+    @State private var isPicking = false
     @State private var picked: PhotosPickerItem?
     @State private var photo: Data?
 
@@ -251,12 +253,13 @@ struct MarkByHandView: View {
                 }
                 RuledList {
                     FieldBox(label: "Note for yourself") { TextField(text: $note, prompt: Text("Letter of 4 January")) { EmptyView() } }
-                    PhotosPicker(selection: $picked, matching: .images) {
+                    Button { isPicking = true } label: {
                         Row(photo == nil ? Text("Add a photo of the letter") : Text("Photo added"), Text("It’s saved with the case"), opens: true)
                     }
                     .buttonStyle(.row)
                 }
             }
+            .photosPicker(isPresented: $isPicking, selection: $picked, matching: .images)
             .task(id: picked) { if let picked { photo = try? await picked.loadTransferable(type: Data.self) } }
         } else {
             Page(.cancel) { Headline("This case is gone.") }
