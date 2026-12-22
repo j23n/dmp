@@ -34,7 +34,13 @@ struct ScreenshotTests {
         }
     }
 
-    @Test(arguments: setup + queue + touchQueue + cases + deadlines + settings)
+    /// One list with its type written out: the compiler gives up on a sum of six in the test's arguments.
+    private nonisolated static let shots: [Shot] = {
+        let groups: [[Shot]] = [setup, queue, touchQueue, cases, deadlines, settings]
+        return groups.flatMap { $0 }
+    }()
+
+    @Test(arguments: shots)
     private func screen(_ shot: Shot) async throws {
         let model = try DemoLibrary.model(shot.moment), navigator = Navigator()
         await model.reload()
