@@ -49,6 +49,10 @@ struct ScreenshotTests {
             navigator.startSetup()
             navigator.open(.signIn(provider: "gmail", account: nil))
         },
+        Shot("sign-in-own-server", .start) { navigator, _ in
+            navigator.startSetup()
+            navigator.open(.signIn(provider: nil, account: nil))
+        },
         Shot("your-details") { navigator, _ in
             navigator.startSetup()
             navigator.path = [.yourDetails]

@@ -1071,6 +1071,16 @@
         }
       }
     },
+    "Any port works. TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Port geht. TLS verschlüsselt von Anfang an, STARTTLS gleich nach dem Verbinden. Die App meldet sich nie unverschlüsselt an."
+          }
+        }
+      }
+    },
     "App password": {
       "localizations": {
         "de": {
@@ -1291,12 +1301,12 @@
         }
       }
     },
-    "Change the password": {
+    "Change servers and ports": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passwort ändern"
+            "value": "Server und Ports ändern"
           }
         }
       }
@@ -1357,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Postfach prüfen"
+          }
+        }
+      }
+    },
+    "Check the names of the servers, their ports and the encryption.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüf die Namen der Server, ihre Ports und die Verschlüsselung."
           }
         }
       }
@@ -2461,12 +2481,32 @@
         }
       }
     },
+    "IMAP encryption": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IMAP-Verschlüsselung"
+          }
+        }
+      }
+    },
     "IMAP is switched off in your account’s mail settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "IMAP ist in den Maileinstellungen deines Kontos ausgeschaltet."
+          }
+        }
+      }
+    },
+    "IMAP port": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IMAP-Port"
           }
         }
       }
@@ -3511,6 +3551,16 @@
         }
       }
     },
+    "Password, servers and ports": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort, Server und Ports"
+          }
+        }
+      }
+    },
     "Photo added": {
       "localizations": {
         "de": {
@@ -3811,22 +3861,22 @@
         }
       }
     },
+    "SMTP port": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMTP-Port"
+          }
+        }
+      }
+    },
     "SMTP server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "SMTP-Server"
-          }
-        }
-      }
-    },
-    "STARTTLS, port 587": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "STARTTLS, Port 587"
           }
         }
       }
@@ -4437,16 +4487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schalte zuerst auf der Website von %@ in den Maileinstellungen IMAP ein. Mit Zwei-Faktor-Anmeldung brauchst du auch ein App-Passwort."
-          }
-        }
-      }
-    },
-    "TLS, port 465": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TLS, Port 465"
           }
         }
       }
@@ -5751,12 +5791,12 @@
         }
       }
     },
-    "When your provider doesn’t take the old one any more": {
+    "When your provider changed something, or doesn’t take the password any more": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn dein Anbieter das alte nicht mehr annimmt"
+            "value": "Wenn dein Anbieter etwas geändert hat oder das Passwort nicht mehr annimmt"
           }
         }
       }

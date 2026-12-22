@@ -47,9 +47,10 @@ struct SignInView: View {
     let accountID: MailAccount.ID?
     @State private var address = ""
     @State private var password = ""
-    @State private var incomingHost = ""
-    @State private var outgoingHost = ""
-    @State private var outgoingPort = 465
+    @State private var incoming = ServerDraft(service: .imap)
+    @State private var outgoing = ServerDraft(service: .smtp)
+    /// Whether the person sets the servers of a mailbox whose servers the app knows.
+    @State private var changesServers = false
     @State private var isConnecting = false
     @State private var failure: String?
     @State private var wasRefused = false
@@ -59,10 +60,10 @@ struct SignInView: View {
     private var known: MailAccount? { model.accounts.first { $0.id == accountID } }
     private var usesAppPassword: Bool { if case .appPassword = provider?.password { true } else { false } }
     private var passwordPage: URL? { if case .appPassword(let url) = provider?.password { url } else { nil } }
-    private var needsServers: Bool { provider == nil && known == nil }
+    private var showsServers: Bool { changesServers || (provider == nil && known == nil) }
     private var isComplete: Bool {
         EmailAddress.isValid(address) && !password.isEmpty && provider?.password != .unsupported
-            && (!needsServers || (!incomingHost.isEmpty && !outgoingHost.isEmpty))
+            && (!showsServers || (incoming.isComplete && outgoing.isComplete))
     }
 
     var body: some View {
@@ -129,6 +130,7 @@ struct SignInView: View {
                 if let passwordPage { Link(destination: passwordPage) { Text("Make a new app password") }.buttonStyle(.second) }
             } else {
                 Prose(Text(verbatim: text))
+                if showsServers { Prose("Check the names of the servers, their ports and the encryption.") }
             }
         }
     }
@@ -144,19 +146,38 @@ struct SignInView: View {
             FieldBox(label: usesAppPassword ? "App password" : "Password") {
                 SecureField(text: $password) { EmptyView() }.onSubmit { if isComplete { connect() } }
             }
-            if needsServers {
-                FieldBox(label: "IMAP server") {
-                    TextField(text: $incomingHost, prompt: Text(verbatim: "imap.example.org")) { EmptyView() }.typedExactly()
-                }
-                FieldBox(label: "SMTP server") {
-                    TextField(text: $outgoingHost, prompt: Text(verbatim: "smtp.example.org")) { EmptyView() }.typedExactly()
-                }
-                MenuRow(title: Text("SMTP encryption"), value: outgoingPort == 465 ? String(localized: "TLS, port 465") : String(localized: "STARTTLS, port 587")) {
-                    Button("TLS, port 465") { outgoingPort = 465 }
-                    Button("STARTTLS, port 587") { outgoingPort = 587 }
-                }
+            if showsServers {
+                ServerFields(host: "IMAP server", port: "IMAP port", encryption: "IMAP encryption", example: "imap.example.org", draft: $incoming)
+                ServerFields(host: "SMTP server", port: "SMTP port", encryption: "SMTP encryption", example: "smtp.example.org", draft: $outgoing)
+                Note("Any port works. TLS encrypts from the start, STARTTLS right after connecting. The app never signs in without encryption.").padding(.vertical, 12)
+            } else {
+                Button("Change servers and ports") { changeServers() }.buttonStyle(.underlined).padding(.vertical, 4)
             }
         }
+    }
+
+    /// Shows the servers, starting with the ones the app would use.
+    private func changeServers() {
+        if let account = known ?? provider?.account(for: address) {
+            incoming.fill(from: account.incoming)
+            outgoing.fill(from: account.outgoing)
+        }
+        changesServers = true
+    }
+
+    /// The mailbox as the person described it.
+    private var account: MailAccount {
+        let typed = MailAccount(address: address, incoming: incoming.server(username: address), outgoing: outgoing.server(username: address), savesSentMail: false)
+        guard var account = known ?? provider?.account(for: address) else { return typed }
+        guard showsServers else { return account }
+        if account.incoming.host != typed.incoming.host {
+            // Another server counts its mails differently.
+            account.replyCursors = [:]
+            account.watchedCursor = nil
+        }
+        account.incoming = incoming.server(username: account.incoming.username)
+        account.outgoing = outgoing.server(username: account.outgoing.username)
+        return account
     }
 
     private var promise: some View {
@@ -181,12 +202,7 @@ struct SignInView: View {
 
     private func connect() {
         isConnecting = true
-        let account = known ?? provider?.account(for: address) ?? MailAccount(
-            address: address,
-            incoming: .init(host: incomingHost, port: 993, security: .tls, username: address),
-            outgoing: .init(host: outgoingHost, port: outgoingPort, security: outgoingPort == 587 ? .startTLS : .tls, username: address),
-            savesSentMail: false
-        )
+        let account = account
         Task {
             defer { isConnecting = false }
             do {
@@ -206,6 +222,71 @@ struct SignInView: View {
             }
         }
     }
+}
+
+/// A mail server while the person types it.
+private struct ServerDraft {
+    let service: MailService
+    var host = ""
+    var port: String
+    var security = MailAccount.Security.tls {
+        didSet {
+            // Only the usual port follows the encryption. One the person typed stays.
+            if port.isEmpty || port == standardPort(oldValue) { port = standardPort(security) }
+        }
+    }
+
+    init(service: MailService) {
+        self.service = service
+        port = String(service.standardPort(startTLS: false))
+    }
+
+    private var name: String { host.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var number: Int? { Int(port.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { (1...65535).contains($0) ? $0 : nil } }
+    var isComplete: Bool { !name.isEmpty && number != nil }
+
+    private func standardPort(_ security: MailAccount.Security) -> String { String(service.standardPort(startTLS: security == .startTLS)) }
+
+    mutating func fill(from server: MailAccount.Server) {
+        host = server.host
+        security = server.security
+        port = String(server.port)
+    }
+
+    func server(username: String) -> MailAccount.Server {
+        .init(host: name, port: number ?? 0, security: security, username: username)
+    }
+}
+
+/// The name, the port and the encryption of a mail server.
+private struct ServerFields: View {
+    let host: LocalizedStringKey
+    let port: LocalizedStringKey
+    let encryption: LocalizedStringKey
+    let example: String
+    @Binding var draft: ServerDraft
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                FieldBox(label: host) { TextField(text: $draft.host, prompt: Text(verbatim: example)) { EmptyView() }.typedExactly() }
+                FieldBox(label: port) {
+                    TextField(text: $draft.port) { EmptyView() }
+                        #if os(iOS)
+                        .keyboardType(.numberPad)
+                        #endif
+                }
+                .frame(width: 104)
+            }
+            MenuRow(title: Text(encryption), value: Self.name(draft.security)) {
+                ForEach([MailAccount.Security.tls, .startTLS], id: \.self) { security in
+                    Button(Self.name(security)) { draft.security = security }
+                }
+            }
+        }
+    }
+
+    private static func name(_ security: MailAccount.Security) -> String { security == .tls ? "TLS" : "STARTTLS" }
 }
 
 /// The person's name and what fills in when a request names nothing else.

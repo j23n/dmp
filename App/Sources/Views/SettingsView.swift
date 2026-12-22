@@ -125,7 +125,7 @@ struct MailboxView: View {
                 RuledList {
                     Button { Task { await model.check() } } label: { Row(Text("Check now"), SettingsView.checked(account)) }.buttonStyle(.row).disabled(model.isChecking)
                     Button { navigator.open(.signIn(provider: nil, account: account.id)) } label: {
-                        Row(Text("Change the password"), Text("When your provider doesn’t take the old one any more"), opens: true)
+                        Row(Text("Password, servers and ports"), Text("When your provider changed something, or doesn’t take the password any more"), opens: true)
                     }
                     .buttonStyle(.row)
                 }
