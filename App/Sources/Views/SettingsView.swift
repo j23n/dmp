@@ -61,7 +61,7 @@ struct SettingsView: View {
                 Note("Cases are only on this device, so an export is also your backup. It holds no passwords.")
             }
             #if FEEDBACK
-            FeedbackSettingsSection(center: Feedback.center).type(.body)
+            Card { FeedbackSettingsSection(center: Feedback.center).type(.body) }
             #endif
             VStack(alignment: .leading, spacing: 8) {
                 Note("This app helps you use your rights. It doesn’t give legal advice.")

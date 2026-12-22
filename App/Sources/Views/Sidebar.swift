@@ -198,7 +198,7 @@ private struct Sidebar: View {
                 .foregroundStyle(.quiet)
                 .padding(.horizontal, SidebarRow.margin)
                 .padding(.top, 16)
-                .padding(.bottom, 5)
+                .padding(.bottom, 8)
             }
             .buttonStyle(.row)
             .accessibilityAddTraits(.isHeader)

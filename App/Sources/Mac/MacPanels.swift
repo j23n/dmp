@@ -152,7 +152,7 @@ private struct ImportedPanel: View {
     var body: some View {
         Panel(close: close) {
             PanelTitle("\(summary.total) companies found")
-            ImportCounts(summary: summary).padding(-Metric.inset)
+            ImportCounts(summary: summary)
             SymbolLine(symbol: "trash", text: Text("Delete the export file now. It holds your passwords in plain text."))
             PanelButtons { Button("Sort the list", action: close).buttonStyle(.main) }
         }

@@ -88,7 +88,7 @@ struct ImportedView: View {
     var body: some View {
         Page(.back) {
             ScreenTitle("\(summary.total) companies found")
-            ImportCounts(summary: summary)
+            Card { ImportCounts(summary: summary) }
             Card { SymbolLine(symbol: "trash", text: Text("Delete the export file now. It holds your passwords in plain text.")) }
             Prose("Next, choose what each company should do. Nothing is sent yet.", isQuiet: true)
         } footer: {
@@ -177,7 +177,7 @@ struct ImportCounts: View {
     let summary: ImportSummary
 
     var body: some View {
-        Card(spacing: 14) {
+        VStack(alignment: .leading, spacing: 14) {
             line(summary.withContact, "have a privacy contact in the app’s directory")
             line(summary.withoutContact, "need a contact. The app looks for it on their website when you want to write to them.")
             line(summary.kept, "are marked Keep, such as your bank, insurer and mail provider")
