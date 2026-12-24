@@ -60,7 +60,8 @@ targets:
         INFOPLIST_FILE: App/Config/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
-        # Only the system's own encryption: TLS to the mail server and the company's website.
+        # Only the system's own encryption: TLS to the mail server and the company's website, and CryptoKit
+        # for the app's files.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

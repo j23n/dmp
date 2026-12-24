@@ -10,7 +10,7 @@ struct TimelineStep: Identifiable {
     var detail: String?
     /// What opens, such as "Read the mail". Without it the whole step opens.
     var link: LocalizedStringKey?
-    var photo: URL?
+    var photo: SharedPhoto?
     var open: (() -> Void)?
 }
 
@@ -59,7 +59,7 @@ private struct StepRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 if step.link == nil, let open = step.open { Button(action: open) { text }.buttonStyle(.row) } else { text }
                 if let photo = step.photo {
-                    ShareLink(item: photo) { Text("The photo") }.buttonStyle(.underlined).padding(.vertical, -6)
+                    ShareLink(item: photo, preview: SharePreview("The photo")) { Text("The photo") }.buttonStyle(.underlined).padding(.vertical, -6)
                 }
                 if let link = step.link, let open = step.open {
                     Button(action: open) {

@@ -1,8 +1,8 @@
 import Foundation
 import Security
 
-/// Mailbox passwords. They stay on this device: they aren't synced and aren't part of backups that are
-/// restored on another one.
+/// The mailbox passwords and the key for the library's files. The passwords stay on this device: they aren't
+/// synced and aren't part of backups that are restored on another one.
 enum Keychain {
     struct KeychainError: LocalizedError {
         let status: OSStatus
@@ -37,5 +37,35 @@ enum Keychain {
 
     static func remove(_ account: UUID) {
         SecItemDelete(query(account) as CFDictionary)
+    }
+
+    private static var libraryKeyQuery: [CFString: Any] {
+        [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: "library",
+            kSecAttrAccount: "key",
+        ]
+    }
+
+    /// Nil only when there is none. A keychain that can't be read yet is an error, so nobody makes a second key.
+    static func libraryKey() throws -> Data? {
+        var request = libraryKeyQuery
+        request[kSecReturnData] = true
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(request as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = result as? Data else { throw KeychainError(status: status) }
+        return data
+    }
+
+    /// Never replaces a key.
+    static func save(libraryKey: Data) throws {
+        var item = libraryKeyQuery
+        item[kSecValueData] = libraryKey
+        // Moves to a new device with the files, unlike the passwords, or they couldn't be read there. A
+        // background check has to work while the phone is locked.
+        item[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
+        let status = SecItemAdd(item as CFDictionary, nil)
+        guard status == errSecSuccess else { throw KeychainError(status: status) }
     }
 }

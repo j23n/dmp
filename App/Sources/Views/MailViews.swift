@@ -56,7 +56,7 @@ struct TheirMail: View {
     private func buttons(_ message: MIMEMessage) -> some View {
         HStack(spacing: 16) {
             if message.newText != message.text { Button(showsQuote ? "Hide quoted text" : "Show quoted text") { showsQuote.toggle() } }
-            Button("Open the original") { openURL(model.originalURL(of: mail, in: item)) }
+            Button("Open the original") { Task { if let copy = await model.copyOfOriginal(of: mail, in: item) { openURL(copy) } } }
         }
         .buttonStyle(.underlined)
         .padding(.vertical, -4)
@@ -80,7 +80,7 @@ struct MailView: View {
     var body: some View {
         if let item = model.cases.first(where: { $0.id == caseID }), let mail = item[mail: mailID] {
             Page(way: WayBack(title: "\(item.company.name)")) {
-                ShareLink(item: model.originalURL(of: mail, in: item)) { IconLabel(symbol: "square.and.arrow.up") }
+                ShareLink(item: model.original(of: mail, in: item), preview: SharePreview(mail.subject)) { IconLabel(symbol: "square.and.arrow.up") }
                     .buttonStyle(.row).accessibilityLabel("Share the original").help("Share the original")
             } content: {
                 MailText(item: item, mail: mail)
@@ -229,16 +229,12 @@ struct AttachmentCard<Fallback: View>: View {
     }
 
     private func remove(_ copy: URL?) {
-        if let copy { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
+        if let copy { TemporaryCopies.remove(copy) }
     }
 
     private func show(_ attachment: MIMEMessage.Attachment) {
         do {
-            let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let url = folder.appending(path: attachment.filename)
-            try attachment.data.write(to: url)
-            preview = url
+            preview = try TemporaryCopies.add(attachment.data, named: attachment.filename)
         } catch {
             model.report(error)
         }
