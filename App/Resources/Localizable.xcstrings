@@ -155,6 +155,47 @@
         }
       }
     },
+    "%lld cases added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fall hinzugefügt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fälle hinzugefügt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld case added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cases added"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld cases could not be read." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1001,6 +1042,17 @@
         }
       }
     },
+    "Adds the cases that aren’t here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt die Fälle hinzu, die hier fehlen"
+          }
+        }
+      }
+    },
     "Aliases come from each mail or login" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1471,6 +1523,17 @@
         }
       }
     },
+    "Cases that were here already stay as they are." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fälle, die schon da waren, bleiben, wie sie sind."
+          }
+        }
+      }
+    },
     "Change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1929,6 +1992,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiteres Postfach verbinden"
+          }
+        }
+      }
+    },
+    "Connect their mailbox in the settings, so the app finds the replies." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde ihr Postfach in den Einstellungen, damit die App die Antworten findet."
           }
         }
       }
@@ -3062,6 +3136,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IMAP-Server"
+          }
+        }
+      }
+    },
+    "Import an export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export importieren"
+          }
+        }
+      }
+    },
+    "Import an export…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export importieren …"
           }
         }
       }
@@ -6924,6 +7020,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Datei hat keine Spalte mit Webadressen. Exportiere deine Passwörter als CSV-Datei und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "This folder isn’t an export of this app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist kein Export dieser App."
           }
         }
       }

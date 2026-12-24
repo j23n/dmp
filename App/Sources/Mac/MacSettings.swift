@@ -204,7 +204,10 @@ private struct RepliesTab: View {
 private struct DataTab: View {
     var body: some View {
         FormRow("Your cases", note: Text("The app’s files are encrypted. An export is readable and also your backup. It holds no passwords.")) {
-            ExportButton { Text("Export everything…") }.buttonStyle(.second)
+            HStack(spacing: 8) {
+                ExportButton { Text("Export everything…") }.buttonStyle(.second)
+                ImportButton { Text("Import an export…") }.buttonStyle(.second)
+            }
         }
         FormRow("Legal advice", note: Text("This app helps you use your rights. It doesn’t give legal advice.")) { EmptyView() }
         if let source = URL(string: "https://www.datarequests.org/open-source") {
