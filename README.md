@@ -20,14 +20,19 @@ Not built yet:
 
 ## Getting started
 
-You need a Mac with Xcode 26.
+You need a Mac with Xcode 26 and XcodeGen (`brew install xcodegen`). To run the app on your own devices, also put your Apple Developer team into your shell's profile, once per Mac: `export J23N_TEAM=ABCDE12345`.
+
+After a fresh clone, and after every pull:
 
 ```sh
-make bootstrap
+git pull
+xcodegen
 open Deletemeplease.xcodeproj
 ```
 
-To run it on your own devices, set your team first with `make signing TEAM=ABCDE12345`. To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
+Then build in Xcode. `make` is only for tests and development; `make help` lists its targets.
+
+To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
 
 [CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
 
