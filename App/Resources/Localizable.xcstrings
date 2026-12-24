@@ -4020,6 +4020,17 @@
         }
       }
     },
+    "Only if it isn’t the mail address." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wenn er nicht die Mailadresse ist."
+          }
+        }
+      }
+    },
     "Only says your mail arrived" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7155,6 +7166,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gilt, wenn eine Mail oder ein Login keine andere nennt. Aliase musst du nicht auflisten."
+          }
+        }
+      }
+    },
+    "User name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername"
+          }
+        }
+      }
+    },
+    "User name, if it isn’t the address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername, falls er nicht die Adresse ist"
           }
         }
       }

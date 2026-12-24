@@ -14,6 +14,8 @@ final class SignInForm {
     let known: MailAccount?
     var address: String
     var password = ""
+    /// What the servers know the person by. Empty when that's the mail address.
+    var userName = ""
     var incoming = ServerDraft(service: .imap)
     var outgoing = ServerDraft(service: .smtp)
     /// Whether the person sets the servers of a mailbox whose servers the app knows.
@@ -44,22 +46,24 @@ final class SignInForm {
         if let account = known ?? provider?.account(for: address) {
             incoming.fill(from: account.incoming)
             outgoing.fill(from: account.outgoing)
+            userName = account.incoming.username == address ? "" : account.incoming.username
         }
         changesServers = true
     }
 
     /// The mailbox as the person described it.
-    private var account: MailAccount {
-        let typed = MailAccount(address: address, incoming: incoming.server(username: address), outgoing: outgoing.server(username: address), savesSentMail: false)
+    var account: MailAccount {
+        let typedName = userName.trimmingCharacters(in: .whitespacesAndNewlines), name = typedName.isEmpty ? address : typedName
+        let typed = MailAccount(address: address, incoming: incoming.server(username: name), outgoing: outgoing.server(username: name), savesSentMail: false)
         guard var account = known ?? provider?.account(for: address) else { return typed }
         guard showsServers else { return account }
-        if account.incoming.host != typed.incoming.host {
-            // Another server counts its mails differently.
+        if (account.incoming.host, account.incoming.username) != (typed.incoming.host, typed.incoming.username) {
+            // Another mailbox counts its mails differently.
             account.replyCursors = [:]
             account.watchedCursor = nil
         }
-        account.incoming = incoming.server(username: account.incoming.username)
-        account.outgoing = outgoing.server(username: account.outgoing.username)
+        account.incoming = typed.incoming
+        account.outgoing = typed.outgoing
         return account
     }
 
@@ -215,6 +219,11 @@ struct SignInView: View {
             }
             FieldBox(label: form.usesAppPassword ? "App password" : "Password") {
                 SecureField(text: $form.password) { EmptyView() }.onSubmit { if form.isComplete { connect() } }
+            }
+            if form.showsServers {
+                FieldBox(label: "User name, if it isn’t the address") {
+                    TextField(text: $form.userName, prompt: Text(verbatim: form.address)) { EmptyView() }.textContentType(.username).typedExactly()
+                }
             }
             if !form.showsServers { Button("Change servers and ports") { form.changeServers() }.buttonStyle(.underlined).padding(.vertical, 4) }
         }
