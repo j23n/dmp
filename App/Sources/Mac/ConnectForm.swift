@@ -40,6 +40,10 @@ struct ConnectForm: View {
             }
             hint
             if form.showsServers {
+                FormRow("User name", note: Text("Only if it isn’t the mail address.")) {
+                    TextField(text: $form.userName, prompt: Text(verbatim: form.address)) { Text("User name") }
+                        .labelsHidden().typedExactly().boxed().frame(width: 280)
+                }
                 FormRow("Receiving mail (IMAP)", note: Text("Server, port and encryption. Any port works.")) { ServerRow(example: "imap.example.org", draft: $form.incoming) }
                 FormRow("Sending mail (SMTP)") { ServerRow(example: "smtp.example.org", draft: $form.outgoing) }
             } else {
