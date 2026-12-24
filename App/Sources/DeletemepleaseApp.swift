@@ -21,7 +21,10 @@ struct DeletemepleaseApp: App {
     private static func open() -> Result<AppModel, any Error> {
         Result {
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-demo") { return try DemoLibrary.model() }
+            let process = ProcessInfo.processInfo
+            // The tests run inside the app, which mustn't open the library of whoever runs them.
+            let isTesting = process.environment.keys.contains { $0.hasPrefix("XCTest") }
+            if isTesting || process.arguments.contains("-demo") { return try DemoLibrary.model() }
             #endif
             let folder = AppModel.libraryFolder
             return try AppModel(folder: folder, cipher: LibraryCipher(forLibraryIn: folder))
