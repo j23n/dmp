@@ -12,6 +12,8 @@ enum ErrorText {
         case let error as RequestError: describe(error)
         case LibraryError.wrongKey:
             String(localized: "Your cases are encrypted, and the key for them isn’t in this device’s keychain.")
+        case LibraryError.notAnExport:
+            String(localized: "This folder isn’t an export of this app.")
         case is PasswordExport.ImportError:
             String(localized: "This file has no column with web addresses. Export your passwords as a CSV file and try again.")
         default: error.localizedDescription

@@ -100,6 +100,81 @@ struct LibraryStoreTests {
         #expect(try !LibraryStore.hasEncryptedFiles(in: folder))
     }
 
+    /// An empty library next to the one that `fill` made, and what that one exports.
+    func export(changing change: (inout PrivacyCase) -> Void = { _ in }) async throws -> (files: [String: Data], item: PrivacyCase, note: CaseNote) {
+        let old = try LibraryStore(folder: folder.appending(path: "old"), cipher: ShiftCipher(key: 1))
+        let note = CaseNote(date: date, text: "", hasPhoto: true)
+        var item = make()
+        item.notes = [note]
+        change(&item)
+        let server = MailAccount.Server(host: "imap.example.org", port: 993, security: .tls, username: "a")
+        try await old.save([MailAccount(id: item.mailboxID, address: "Ada@example.org", incoming: server, outgoing: server, savesSentMail: false)])
+        try await old.save(AppSettings(fullName: "Ada", emails: ["a@b.cd"], countryCode: "ie"))
+        try await old.save([QueueItem(companyName: "B", domain: "b.example", source: .manual, addedAt: date), QueueItem(companyName: "Ä", domain: "example.org", source: .manual, addedAt: date)])
+        try await old.save(item)
+        try await old.save(original: Data("mail".utf8), of: item.mails[0].id, in: item.id)
+        try await old.save(photo: Data("photo".utf8), of: note.id, in: item.id)
+        return (try await old.export().files, item, note)
+    }
+
+    @Test func anExportFillsAnEmptyLibrary() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (files, item, note) = try await export()
+        let store = try LibraryStore(folder: folder.appending(path: "new"), cipher: ShiftCipher(key: 2))
+        #expect(try await store.add(files) == LibraryImport(added: 1, needsMailbox: true))
+        #expect(try await store.cases().cases == [item])
+        #expect(await store.original(of: item.mails[0].id, in: item.id) == Data("mail".utf8))
+        #expect(await store.photo(of: note.id, in: item.id) == Data("photo".utf8))
+        // The company with an open case doesn't go into the queue.
+        #expect(try await store.queue().map(\.domain) == ["b.example"])
+        // The mailbox waits for its password.
+        #expect(try await store.accounts().isEmpty)
+        let settings = try await store.settings()
+        #expect(settings.fullName == "Ada" && settings.formerMailboxes == ["ada@example.org": item.mailboxID])
+        // Again, nothing is new, and nothing doubles.
+        #expect(try await store.add(files) == LibraryImport(known: 1))
+        #expect(try await store.queue().count == 1)
+    }
+
+    @Test func anImportKeepsWhatIsHere() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (files, item, _) = try await export()
+        let store = try LibraryStore(folder: folder.appending(path: "new"), cipher: ShiftCipher(key: 2))
+        let server = MailAccount.Server(host: "x", port: 1, security: .tls, username: "a")
+        let mailbox = MailAccount(address: "ada@example.org", incoming: server, outgoing: server, savesSentMail: true)
+        try await store.save([mailbox])
+        try await store.save(AppSettings(fullName: "Ada Lovelace", emails: []))
+        #expect(try await store.add(files) == LibraryImport(added: 1))
+        #expect(try await store.privacyCase(item.id)?.mailboxID == mailbox.id)
+        #expect(try await store.accounts() == [mailbox])
+        #expect(try await store.settings().fullName == "Ada Lovelace")
+
+        try await store.update(item.id) { $0.extensionMonths = 2 }
+        #expect(try await store.add(files) == LibraryImport(known: 1))
+        #expect(try await store.privacyCase(item.id)?.extensionMonths == 2)
+    }
+
+    @Test func anImportedMailIsNeverSentByItself() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (files, item, _) = try await export { item in
+            item.mails.append(.init(kind: .request, delivery: .queued, messageID: "2", from: "ada@example.org", to: "b", subject: "s", date: date))
+        }
+        let store = try LibraryStore(folder: folder.appending(path: "new"), cipher: ShiftCipher(key: 2))
+        // An export of one case has no "cases" folder.
+        let prefix = "cases/\(item.id.uuidString)/"
+        let one = Dictionary(uniqueKeysWithValues: files.filter { $0.key.hasPrefix(prefix) }.map { (String($0.key.dropFirst(prefix.count)), $0.value) })
+        #expect(try await store.add(one).added == 1)
+        #expect(try await store.privacyCase(item.id)?.mails.map(\.delivery) == [.received, .sending])
+    }
+
+    @Test func anotherFolderIsNotImported() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try LibraryStore(folder: folder, cipher: ShiftCipher(key: 1))
+        await #expect(throws: LibraryError.notAnExport) { try await store.add(["holiday.jpg": Data([1])]) }
+        await #expect(throws: LibraryError.notAnExport) { try await store.add(["settings.json": Data("{}".utf8)]) }
+        #expect(try files().isEmpty)
+    }
+
     @Test func keepsEverythingAcrossLaunches() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let item = make()

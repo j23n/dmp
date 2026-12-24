@@ -17,7 +17,7 @@ public actor LibraryStore {
     private let folder: URL
     private let cipher: any FileCipher
     private let encoder: JSONEncoder
-    private let decoder: JSONDecoder
+    let decoder: JSONDecoder
 
     /// Encrypts the files that earlier versions of the app saved without encryption.
     ///
@@ -213,7 +213,7 @@ public actor LibraryStore {
     }
 
     /// The paths of the library's own files in a folder. Others, such as the Finder's, are left alone.
-    private static func fileNames(in folder: URL) throws -> [String] {
+    static func fileNames(in folder: URL) throws -> [String] {
         let path = folder.path(percentEncoded: false)
         guard FileManager.default.fileExists(atPath: path) else { return [] }
         return try FileManager.default.subpathsOfDirectory(atPath: path).filter { ["json", "eml", "jpg"].contains(($0 as NSString).pathExtension) }.sorted()

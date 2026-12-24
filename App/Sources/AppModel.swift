@@ -349,6 +349,18 @@ final class AppModel {
         do { return try TemporaryCopies.add(data, named: "\(mail.id.uuidString).eml") } catch { report(error); return nil }
     }
 
+    /// Adds the cases of an exported folder.
+    func importLibrary(from folder: URL) async throws -> LibraryImport {
+        let isScoped = folder.startAccessingSecurityScopedResource()
+        defer { if isScoped { folder.stopAccessingSecurityScopedResource() } }
+        let result = try await store.add(try await Self.files(in: folder))
+        await reload()
+        await scheduleNotices()
+        return result
+    }
+
+    @concurrent private static func files(in folder: URL) async throws -> [String: Data] { try LibraryStore.exportedFiles(in: folder) }
+
     /// One case, or everything. Nil when that failed, which the person is told.
     func export(_ item: PrivacyCase?) async -> ExportedFolder? {
         do {

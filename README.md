@@ -15,7 +15,7 @@ The app changes nothing in your mailbox except adding what it sent to the Sent f
 Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
-- iCloud sync. Cases live on one device. *Export everything* in the settings saves a readable copy, which the app can't read back in yet.
+- iCloud sync. Cases live on one device. *Export everything* in the settings saves a readable copy, and *Import an export* brings its cases to another device.
 - Public holidays that not every EU country has. Deadlines skip weekends, 25 December and 1 January.
 - A final app icon, and payment.
 

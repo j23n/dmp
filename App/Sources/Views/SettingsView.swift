@@ -57,6 +57,7 @@ struct SettingsView: View {
             Block("Your data") {
                 ListCard {
                     ExportButton { Row(Text("Export everything"), Text("All cases and mails in one folder")) }.buttonStyle(.row)
+                    ImportButton { Row(Text("Import an export"), Text("Adds the cases that aren’t here")) }.buttonStyle(.row)
                 }
                 Note("The app’s files are encrypted. An export is readable and also your backup. It holds no passwords.")
             }

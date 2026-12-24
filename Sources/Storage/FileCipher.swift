@@ -13,4 +13,6 @@ public enum LibraryError: Error, Equatable {
     case wrongKey
     /// The file isn't one that the library wrote.
     case notEncrypted
+    /// The folder to import isn't one that the app exported.
+    case notAnExport
 }
