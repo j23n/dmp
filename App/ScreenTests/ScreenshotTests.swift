@@ -1,4 +1,5 @@
 import Model
+import Storage
 import SwiftUI
 import Testing
 @testable import Deletemeplease
@@ -49,6 +50,12 @@ struct ScreenshotTests {
             model.isLoaded
         }
         #expect(model.problem == nil)
+    }
+
+    /// What stands in for the app when the key for its files is missing.
+    @Test func missingKey() async throws {
+        let view = StartProblemView(error: LibraryError.wrongKey, retry: {}, startOver: {})
+        try await ScreenCapture.keep(view, named: "missing-key", size: CGSize(width: 1100, height: 760), settle: .seconds(1)) { true }
     }
 
     private nonisolated static let setup: [Shot] = [
