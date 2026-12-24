@@ -70,8 +70,7 @@ final class SignInForm {
         let account = account
         do {
             // App passwords are shown in groups, and people copy the spaces too.
-            try await model.connect(account, password: usesAppPassword ? password.filter { !$0.isWhitespace } : password)
-            return account
+            return try await model.connect(account, password: usesAppPassword ? password.filter { !$0.isWhitespace } : password)
         } catch {
             if case MailError.signInRefused = error { wasRefused = true } else { wasRefused = false }
             failure = ErrorText.describe(error)
