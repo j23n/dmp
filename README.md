@@ -6,7 +6,7 @@ An app for iPhone, iPad and Mac that gets your data out of companies you no long
 - **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it. It names the address the company knows, taken from its mail or your saved login, and goes out from it even if that's an alias. You can change the address and the language for each company.
 - **Track.** The app finds the replies in your mailbox, keeps a copy of each, and counts the deadline.
 - **Follow up.** It drafts answers to the usual replies, then a reminder, a final notice and a complaint to your data protection authority. You approve each one.
-- **It stays with you.** Your mail, your password and your cases are on your device. There is no server.
+- **It stays with you.** Your mail, your password and your cases are on your device. The app encrypts its files with a key in the keychain. There is no server.
 
 The app changes nothing in your mailbox except adding what it sent to the Sent folder. Moving replies out of the inbox is off until you turn it on. It never deletes mail.
 
@@ -15,7 +15,7 @@ The app changes nothing in your mailbox except adding what it sent to the Sent f
 Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
-- iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
+- iCloud sync. Cases live on one device. *Export everything* in the settings saves a readable copy, which the app can't read back in yet.
 - Public holidays that not every EU country has. Deadlines skip weekends, 25 December and 1 January.
 - A final app icon, and payment.
 

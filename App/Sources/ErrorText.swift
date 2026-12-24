@@ -2,6 +2,7 @@ import Directory
 import Engine
 import Foundation
 import Mail
+import Storage
 
 /// Errors in words that say what to do.
 enum ErrorText {
@@ -9,6 +10,8 @@ enum ErrorText {
         switch error {
         case let error as MailError: describe(error)
         case let error as RequestError: describe(error)
+        case LibraryError.wrongKey:
+            String(localized: "Your cases are encrypted, and the key for them isn’t in this device’s keychain.")
         case is PasswordExport.ImportError:
             String(localized: "This file has no column with web addresses. Export your passwords as a CSV file and try again.")
         default: error.localizedDescription

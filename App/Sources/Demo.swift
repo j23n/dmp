@@ -7,7 +7,8 @@ import Mail
 import Model
 import Storage
 
-/// Made-up cases to look around with, without a mailbox: run the app with `-demo`. Nothing is sent.
+/// Made-up cases to look around with, without a mailbox: run the app with `-demo`. Nothing is sent. They are
+/// written as plain files, which the library encrypts when it opens them.
 enum DemoLibrary {
     /// How far the person is.
     enum Moment {
@@ -25,7 +26,7 @@ enum DemoLibrary {
     static func model(_ moment: Moment = .firstAnswers) throws -> AppModel {
         let folder = URL.temporaryDirectory.appending(path: "Demo-\(UUID().uuidString)")
         try DemoWriter(folder: folder).write(moment)
-        return try AppModel(folder: folder, isDemo: true)
+        return try AppModel(folder: folder, cipher: LibraryCipher(), isDemo: true)
     }
 
     /// What the search on a company's website finds.

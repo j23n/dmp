@@ -6,6 +6,12 @@ import Model
 import Storage
 import Testing
 
+/// What these tests save doesn't need encryption.
+private struct NoCipher: FileCipher {
+    func encrypt(_ data: Data) -> Data { data }
+    func decrypt(_ data: Data) -> Data { data }
+}
+
 /// A mailbox in memory that can be told to fail.
 actor FakeMailbox: MailConnector, Outbox {
     enum Failure { case refuse, cutBeforeText, cutAfterText }
@@ -65,7 +71,7 @@ struct RequestCenterTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         self.calendar = calendar
-        store = try LibraryStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+        store = try LibraryStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), cipher: NoCipher())
         center = RequestCenter(
             store: store, rules: .init(calendar: calendar), labeler: FixedLabeler(kind: .asksForIdentity), pause: .zero,
             now: { [clock] in clock.now }, connect: { [mailbox] _ in mailbox }
@@ -354,7 +360,7 @@ struct RequestCenterTests {
         let item = try await sendRequest()
         try await center.addNote("Letter of 4 January", photo: Data([1, 2]), to: item.id)
         let note = try #require(try await store.privacyCase(item.id)?.notes.first)
-        #expect(try Data(contentsOf: store.photoURL(of: note.id, in: item.id)) == Data([1, 2]))
+        #expect(await store.photo(of: note.id, in: item.id) == Data([1, 2]))
     }
 
     @Test func aMissingContactStopsTheRequest() async throws {

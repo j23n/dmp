@@ -11,7 +11,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "App/Resources/Localizable.xcstrings"
 # Strings that look like a text but aren't shown, or aren't translated, such as a mailbox folder's name.
-NOT_TEXT = {"Library", "Helvetica", "Privacy requests", "%@: %@", "%@: %@\n", "%@.refresh", "%@ %@.pdf", "%@ %@", "SSL/TLS", "STARTTLS", "%lld", "%@", "%@, %@", "%@: %@, %@"}
+NOT_TEXT = {"Library", "Library locked %@", "Copies", "Deletemeplease", "%@.eml", "%@.jpg", "Helvetica", "Privacy requests", "%@: %@", "%@: %@\n", "%@.refresh", "%@ %@.pdf", "%@ %@", "SSL/TLS", "STARTTLS", "%lld", "%@", "%@, %@", "%@: %@, %@"}
 # The interpolations that are numbers, whose keys say %lld instead of %@.
 NUMBER = re.compile(r"(-?model\.rules\.daysLeft\(.*|min\(.*|.*\.count( \{.*\})?|(model\.)?(erased|company)Count|(clock\.|summary\.)?(1|days( \+ 1)?|daysLate|gone|total|left|count|needing|waiting|mails))$", re.DOTALL)
 # Made-up names, and what the model reads.
