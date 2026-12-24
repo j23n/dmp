@@ -24,6 +24,9 @@ struct DeadlineTests {
         // 15 August 2026 is a Saturday.
         ("2026-07-15", 0, "2026-08-17"),
         ("2026-09-15", 2, "2026-12-15"),
+        // 25 December 2026 is a Friday, and 1 January 2025 a Wednesday.
+        ("2026-11-25", 0, "2026-12-28"),
+        ("2024-12-01", 0, "2025-01-02"),
         // A company can't take more than two extra months.
         ("2026-09-15", 9, "2026-12-15"),
     ])

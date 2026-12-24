@@ -5,8 +5,9 @@ import Foundation
 /// A company answers within one month of receiving a request and can add up to two (Article 12(3)
 /// GDPR). Regulation 1182/71, Article 3, says how EU law counts: the day of the event isn't counted, a
 /// period of months ends on the day with the same number, or on the month's last day, and one that
-/// would end on a weekend or public holiday ends with the next working day. Public holidays differ by
-/// country and aren't counted here, so a company can be a day or two less late than shown.
+/// would end on a weekend or public holiday ends with the next working day. Which holidays count depends
+/// on the company's country, which the app often doesn't know. So only the two that every EU country has
+/// are counted, 25 December and 1 January, and around others a company can be less late than shown.
 public struct DeadlineRules: Sendable {
     public var calendar: Calendar
     /// Days between the reminder and the final notice, and between that and a complaint. The app's
@@ -42,13 +43,18 @@ public struct DeadlineRules: Sendable {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day ?? 0
     }
 
-    /// `date`, or the Monday after it when it's on a weekend.
+    /// `date`, or the first day after it that is neither on a weekend nor a public holiday everywhere.
     public func nextWorkingDay(onOrAfter date: Date) -> Date {
         var day = date
-        while calendar.isDateInWeekend(day) {
+        while calendar.isDateInWeekend(day) || isHoliday(day) {
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
         return day
+    }
+
+    private func isHoliday(_ date: Date) -> Bool {
+        let day = calendar.dateComponents([.month, .day], from: date)
+        return (day.month, day.day) == (12, 25) || (day.month, day.day) == (1, 1)
     }
 }
