@@ -64,3 +64,10 @@ A push to `main` that changes the site deploys it to GitHub Pages (`.github/work
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
 
 This app helps people exercise their rights. It doesn't give legal advice.
+
+## License
+
+[MPL 2.0](LICENSE). It doesn't cover:
+
+- The companies and authorities in `Sources/Directory/Resources/companies.json` and `authorities.json`. That data is in the public domain ([CC0](https://github.com/datenanfragen/data/blob/master/LICENSE)).
+- The website's font, Archivo, in `website/assets/archivo.woff2`. It has the [SIL Open Font License 1.1](website/assets/archivo-license.txt).
