@@ -9,6 +9,12 @@ import Testing
 private let imapPort = ProcessInfo.processInfo.environment["MAIL_TEST_IMAP_PORT"].flatMap(Int.init)
 private let smtpPort = ProcessInfo.processInfo.environment["MAIL_TEST_SMTP_PORT"].flatMap(Int.init)
 
+/// What these tests save doesn't need encryption.
+private struct NoCipher: FileCipher {
+    func encrypt(_ data: Data) -> Data { data }
+    func decrypt(_ data: Data) -> Data { data }
+}
+
 /// The app's way from the queue to the closed case, against a real IMAP server
 /// (tools/mail-server/run.sh). They share one mailbox, so they run one after the other.
 @Suite(.serialized, .enabled(if: imapPort != nil && smtpPort != nil, "needs tools/mail-server/run.sh"))
@@ -19,7 +25,7 @@ struct WholeFlowTests {
     let connector: IMAPConnector
 
     init() async throws {
-        store = try LibraryStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+        store = try LibraryStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString), cipher: NoCipher())
         account = MailAccount(
             address: Self.address,
             incoming: .init(host: "localhost", port: imapPort!, security: .tls, username: Self.address),

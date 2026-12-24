@@ -40,9 +40,9 @@ struct CaseTimeline {
     }
 
     /// All steps, from the request to the end. `open` shows a mail.
-    func steps(photo: (CaseNote) -> URL, open: @escaping (CaseMail.ID) -> Void) -> [TimelineStep] {
+    func steps(photo: (CaseNote) -> SharedPhoto, open: @escaping (CaseMail.ID) -> Void) -> [TimelineStep] {
         var steps: [TimelineStep] = []
-        func add(_ state: TimelineStep.State, _ title: String, _ detail: String?, _ link: LocalizedStringKey? = nil, photo: URL? = nil, _ open: (() -> Void)? = nil) {
+        func add(_ state: TimelineStep.State, _ title: String, _ detail: String?, _ link: LocalizedStringKey? = nil, photo: SharedPhoto? = nil, _ open: (() -> Void)? = nil) {
             steps.append(TimelineStep(id: steps.count, state: state, title: title, detail: detail, link: link, photo: photo, open: open))
         }
         for event in past {

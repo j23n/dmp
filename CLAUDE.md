@@ -30,7 +30,7 @@ make screenshots     # a picture of each screen on the Mac, iPhone and iPad (a M
 | `Mail` | IMAP, SMTP and MIME, written by hand. Everything talks to a `ByteStream`; `NetworkByteStream` is the only Apple-only file | Model |
 | `Directory` | The shipped company directory and authorities, domain names, password exports, and finding a privacy contact on a web page | Model |
 | `Letters` | Every letter in English and German, and the complaint | Model |
-| `Storage` | The library folder: plain JSON files, and the original of each mail as `.eml` | Model |
+| `Storage` | The library folder: JSON files, and the original of each mail as `.eml`, all encrypted by the `FileCipher` it gets | Model |
 | `Engine` | `RequestCenter`, which the app talks to: queue, sending, checking the mailbox, matching replies, the watched folder, filing | all of the above |
 | `App/` | The SwiftUI app: screens, keychain, on-device model, notifications, the PDF | all of the above |
 
@@ -70,6 +70,7 @@ Dependencies only point the way the table says. The library modules use Foundati
 - **Check the mailbox before saying a company is late.** `NextStep` asks for a check after the deadline, so a reply that is already there counts.
 - **Never fall back to an unencrypted connection.**
 - **Passwords are only in the keychain,** never in the library folder, an export or a log.
+- **The library's files are encrypted.** `LibraryCipher` uses AES-GCM with a key from the keychain. Read and write them only through `LibraryStore`. Never make a new key while there are encrypted files: without their key nobody can read them. Only an export, something the person shares, and a `TemporaryCopies` file for a preview or another app are readable.
 
 ## Texts
 

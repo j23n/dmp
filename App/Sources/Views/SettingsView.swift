@@ -56,9 +56,10 @@ struct SettingsView: View {
             }
             Block("Your data") {
                 ListCard {
-                    ShareLink(item: AppModel.libraryFolder) { Row(Text("Export everything"), Text("All cases and mails in one folder")) }.buttonStyle(.row)
+                    ExportButton { Row(Text("Export everything"), Text("All cases and mails in one folder")) }.buttonStyle(.row)
+                    ImportButton { Row(Text("Import an export"), Text("Adds the cases that aren’t here")) }.buttonStyle(.row)
                 }
-                Note("Cases are only on this device, so an export is also your backup. It holds no passwords.")
+                Note("The app’s files are encrypted. An export is readable and also your backup. It holds no passwords.")
             }
             #if FEEDBACK
             Card { FeedbackSettingsSection(center: Feedback.center).type(.body) }

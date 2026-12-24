@@ -6,28 +6,34 @@ An app for iPhone, iPad and Mac that gets your data out of companies you no long
 - **Send.** The app writes an erasure request (Article 17) or an access request (Article 15) in English or German. You read and approve it. It names the address the company knows, taken from its mail or your saved login, and goes out from it even if that's an alias. You can change the address and the language for each company.
 - **Track.** The app finds the replies in your mailbox, keeps a copy of each, and counts the deadline.
 - **Follow up.** It drafts answers to the usual replies, then a reminder, a final notice and a complaint to your data protection authority. You approve each one.
-- **It stays with you.** Your mail, your password and your cases are on your device. There is no server.
+- **It stays with you.** Your mail, your password and your cases are on your device. The app encrypts its files with a key in the keychain. There is no server.
 
 The app changes nothing in your mailbox except adding what it sent to the Sent folder. Moving replies out of the inbox is off until you turn it on. It never deletes mail.
 
-**Status: first version, never run on a device.** It builds for the iPhone, iPad and Mac, and its tests pass, including the whole course of a request against a real IMAP server. Nobody has used the app or connected it to a real mailbox yet.
+**Status: first version.** It builds for the iPhone, iPad and Mac, and its tests take a request through its whole course against a real IMAP server. It has also been tried with a real mailbox. The app isn't on TestFlight or in the App Store yet.
 
 Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
-- iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
-- Public holidays in deadlines, a final app icon, and payment.
+- iCloud sync. Cases live on one device. *Export everything* in the settings saves a readable copy, and *Import an export* brings its cases to another device.
+- Public holidays that not every EU country has. Deadlines skip weekends, 25 December and 1 January.
+- A final app icon, and payment.
 
 ## Getting started
 
-You need a Mac with Xcode 26.
+You need a Mac with Xcode 26 and XcodeGen (`brew install xcodegen`). To run the app on your own devices, also put your Apple Developer team into your shell's profile, once per Mac: `export J23N_TEAM=ABCDE12345`.
+
+After a fresh clone, and after every pull:
 
 ```sh
-make bootstrap
+git pull
+xcodegen
 open Deletemeplease.xcodeproj
 ```
 
-To run it on your own devices, set your team first with `make signing TEAM=ABCDE12345`. To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
+Then build in Xcode. `make` is only for tests and development; `make help` lists its targets.
+
+To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
 
 [CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
 

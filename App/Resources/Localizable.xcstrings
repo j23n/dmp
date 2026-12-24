@@ -155,6 +155,47 @@
         }
       }
     },
+    "%lld cases added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fall hinzugefügt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fälle hinzugefügt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld case added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cases added"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld cases could not be read." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1001,6 +1042,17 @@
         }
       }
     },
+    "Adds the cases that aren’t here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt die Fälle hinzu, die hier fehlen"
+          }
+        }
+      }
+    },
     "Aliases come from each mail or login" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1471,13 +1523,13 @@
         }
       }
     },
-    "Cases are only on this device, so an export is also your backup. It holds no passwords." : {
+    "Cases that were here already stay as they are." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Fälle sind nur auf diesem Gerät. Ein Export ist also auch deine Sicherung. Passwörter sind nicht darin."
+            "value" : "Fälle, die schon da waren, bleiben, wie sie sind."
           }
         }
       }
@@ -1940,6 +1992,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiteres Postfach verbinden"
+          }
+        }
+      }
+    },
+    "Connect their mailbox in the settings, so the app finds the replies." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde ihr Postfach in den Einstellungen, damit die App die Antworten findet."
           }
         }
       }
@@ -2538,6 +2601,17 @@
         }
       }
     },
+    "Export this case" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fall exportieren"
+          }
+        }
+      }
+    },
     "File, Export, as CSV" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3062,6 +3136,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IMAP-Server"
+          }
+        }
+      }
+    },
+    "Import an export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export importieren"
+          }
+        }
+      }
+    },
+    "Import an export…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export importieren …"
           }
         }
       }
@@ -5218,17 +5314,6 @@
         }
       }
     },
-    "Share this case" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fall teilen"
-          }
-        }
-      }
-    },
     "Show quoted text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5313,6 +5398,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manche Firmen fragen erst nach. Die App entwirft deine Antwort, und du gibst sie frei."
+          }
+        }
+      }
+    },
+    "Some files can’t be read. They are missing from the export." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien sind nicht lesbar. Sie fehlen im Export."
           }
         }
       }
@@ -5412,6 +5508,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fang mit dem ersten Weg an. Er findet die meisten Konten."
+          }
+        }
+      }
+    },
+    "Start without them" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne sie starten"
+          }
+        }
+      }
+    },
+    "Start without your cases?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne deine Fälle starten?"
           }
         }
       }
@@ -5872,6 +5990,17 @@
         }
       }
     },
+    "The app starts empty. The encrypted files stay on this device, but the app no longer opens them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App startet leer. Die verschlüsselten Dateien bleiben auf diesem Gerät, aber die App öffnet sie nicht mehr."
+          }
+        }
+      }
+    },
     "The app tried to send your mail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5901,6 +6030,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Kopie der App von dieser Mail fehlt."
+          }
+        }
+      }
+    },
+    "The app’s files are encrypted. An export is readable and also your backup. It holds no passwords." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien der App sind verschlüsselt. Ein Export ist lesbar und auch deine Sicherung. Passwörter sind nicht darin."
           }
         }
       }
@@ -6891,6 +7031,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Datei hat keine Spalte mit Webadressen. Exportiere deine Passwörter als CSV-Datei und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "This folder isn’t an export of this app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist kein Export dieser App."
           }
         }
       }
@@ -7947,6 +8098,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Fälle"
+          }
+        }
+      }
+    },
+    "Your cases are encrypted, and the key for them isn’t in this device’s keychain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Fälle sind verschlüsselt, und der Schlüssel dafür fehlt im Schlüsselbund dieses Geräts."
           }
         }
       }

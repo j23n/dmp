@@ -14,11 +14,26 @@ struct DeletemepleaseApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        model = Result {
+        TemporaryCopies.removeAll()
+        model = Self.open()
+    }
+
+    private static func open() -> Result<AppModel, any Error> {
+        Result {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-demo") { return try DemoLibrary.model() }
             #endif
-            return try AppModel(folder: AppModel.libraryFolder)
+            let folder = AppModel.libraryFolder
+            return try AppModel(folder: folder, cipher: LibraryCipher(forLibraryIn: folder))
+        }
+    }
+
+    private func startOver() {
+        do {
+            try AppModel.setLibraryAside()
+            model = Self.open()
+        } catch {
+            model = .failure(error)
         }
     }
 
@@ -30,15 +45,11 @@ struct DeletemepleaseApp: App {
                     #if FEEDBACK
                     .feedbackRedaction(Feedback.center)
                     #endif
+                    #if os(macOS)
+                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in TemporaryCopies.removeAll() }
+                    #endif
             case .failure(let error):
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("The app can’t open its files").type(.title)
-                    Text(verbatim: error.localizedDescription).type(.body)
-                }
-                .padding(Metric.margin)
-                .foregroundStyle(.ink)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.page)
+                StartProblemView(error: error, retry: { model = Self.open() }, startOver: startOver)
             }
         }
         #if os(macOS)
@@ -46,6 +57,9 @@ struct DeletemepleaseApp: App {
         .defaultSize(width: 1100, height: 760)
         #endif
         .onChange(of: scenePhase) { _, phase in
+            #if os(iOS)
+            if phase == .active { openAgain() }
+            #endif
             guard case .success(let model) = model else { return }
             if phase == .active, model.isLoaded { Task { await model.checkIfDue() } }
             #if os(iOS)
@@ -87,6 +101,11 @@ struct DeletemepleaseApp: App {
     }
 
     #if os(iOS)
+    /// The system can start the app before the phone is first unlocked, when the key can't be read yet.
+    private func openAgain() {
+        if case .failure = model { model = Self.open() }
+    }
+
     private static let refreshID = "\(Bundle.main.bundleIdentifier ?? "").refresh"
 
     /// Asks for time in the background. The system decides when, and whether.
@@ -98,6 +117,7 @@ struct DeletemepleaseApp: App {
 
     private func refresh() async {
         Self.scheduleRefresh()
+        openAgain()
         guard case .success(let model) = model else { return }
         await model.reload()
         await announce(await model.check(), model)

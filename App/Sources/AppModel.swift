@@ -56,9 +56,9 @@ final class AppModel {
     private var store: LibraryStore { center.store }
     var rules: DeadlineRules { center.rules }
 
-    init(folder: URL, isDemo: Bool = false) throws {
+    init(folder: URL, cipher: LibraryCipher, isDemo: Bool = false) throws {
         self.isDemo = isDemo
-        let store = try LibraryStore(folder: folder)
+        let store = try LibraryStore(folder: folder, cipher: cipher)
         center = RequestCenter(store: store, labeler: OnDeviceLabeler()) { account in
             #if DEBUG
             if isDemo { return DemoConnector() }
@@ -70,6 +70,12 @@ final class AppModel {
 
     static var libraryFolder: URL {
         URL.applicationSupportDirectory.appending(path: "Library", directoryHint: .isDirectory)
+    }
+
+    /// Makes room for an empty library when nothing opens the files of this one.
+    static func setLibraryAside() throws {
+        let place = URL.applicationSupportDirectory.appending(path: "Library locked \(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.moveItem(at: libraryFolder, to: place)
     }
 
     // MARK: Loading
@@ -105,25 +111,21 @@ final class AppModel {
 
     /// Checks the sign-in before anything is saved. A mailbox that is known already gets the new password
     /// and keeps the rest.
-    func connect(_ account: MailAccount, password: String) async throws {
+    func connect(_ account: MailAccount, password: String) async throws -> MailAccount {
         try await IMAPConnector(account: account, password: password, opener: NetworkStreamOpener()).verify()
+        let account = try await center.continuing(account)
         try Keychain.save(password, for: account.id)
-        var accounts = try await store.accounts()
-        accounts.removeAll { $0.id == account.id }
-        accounts.append(account)
-        try await store.save(accounts)
-        var settings = try await store.settings()
-        if !settings.emails.contains(account.address) { settings.emails.append(account.address) }
+        try await center.connect(account)
         lockedOut = nil
         checkProblem = nil
-        try await store.save(settings)
         await reload()
+        return account
     }
 
     /// Forgets a mailbox and its password. Its cases stay.
     func disconnect(_ account: MailAccount) async {
         Keychain.remove(account.id)
-        await perform { try await store.save(try await store.accounts().filter { $0.id != account.id }) }
+        await perform { try await center.disconnect(account) }
     }
 
     func folders(of account: MailAccount) async throws -> [MailFolder] {
@@ -337,11 +339,38 @@ final class AppModel {
 
     func deleteCase(_ item: PrivacyCase) async { await perform { try await store.deleteCase(item.id) } }
 
-    func originalURL(of mail: CaseMail, in item: PrivacyCase) -> URL { store.originalURL(of: mail.id, in: item.id) }
+    func original(of mail: CaseMail, in item: PrivacyCase) -> SharedMail { SharedMail(store: store, caseID: item.id, mailID: mail.id) }
 
-    func folder(of item: PrivacyCase) -> URL { store.caseURL(item.id) }
+    func photo(of note: CaseNote, in item: PrivacyCase) -> SharedPhoto { SharedPhoto(store: store, caseID: item.id, noteID: note.id) }
 
-    func photoURL(of note: CaseNote, in item: PrivacyCase) -> URL { store.photoURL(of: note.id, in: item.id) }
+    /// A readable copy of a mail for another app. Nil when the app's own copy is missing.
+    func copyOfOriginal(of mail: CaseMail, in item: PrivacyCase) async -> URL? {
+        guard let data = await store.original(of: mail.id, in: item.id) else { return nil }
+        do { return try TemporaryCopies.add(data, named: "\(mail.id.uuidString).eml") } catch { report(error); return nil }
+    }
+
+    /// Adds the cases of an exported folder.
+    func importLibrary(from folder: URL) async throws -> LibraryImport {
+        let isScoped = folder.startAccessingSecurityScopedResource()
+        defer { if isScoped { folder.stopAccessingSecurityScopedResource() } }
+        let result = try await store.add(try await Self.files(in: folder))
+        await reload()
+        await scheduleNotices()
+        return result
+    }
+
+    @concurrent private static func files(in folder: URL) async throws -> [String: Data] { try LibraryStore.exportedFiles(in: folder) }
+
+    /// One case, or everything. Nil when that failed, which the person is told.
+    func export(_ item: PrivacyCase?) async -> ExportedFolder? {
+        do {
+            let export = try await store.export(item?.id)
+            return ExportedFolder(files: export.files, isComplete: export.unreadable.isEmpty)
+        } catch {
+            report(error)
+            return nil
+        }
+    }
 
     func step(of item: PrivacyCase) -> NextStep { item.nextStep(now: .now, rules: rules) }
 

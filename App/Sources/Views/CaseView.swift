@@ -14,8 +14,8 @@ struct CaseView: View {
             let step = model.step(of: item)
             Page(way: isWide ? nil : .to("Cases"), title: barTitle(item), refresh: { await model.check() }) {
                 if isWide {
-                    ShareLink(item: model.folder(of: item)) { IconLabel(symbol: "square.and.arrow.up") }
-                        .buttonStyle(.row).accessibilityLabel("Share this case").help("Share this case")
+                    ExportButton(item: item) { IconLabel(symbol: "square.and.arrow.up") }
+                        .buttonStyle(.row).accessibilityLabel("Export this case").help("Export this case")
                 }
                 CaseMenu(item: item, step: step)
             } content: {
@@ -128,7 +128,7 @@ private struct HappenedCard: View {
         let timeline = CaseTimeline(item: item, step: step, rules: model.rules)
         TimelineCard(
             title: "What happened", detail: timeline.summary,
-            steps: timeline.steps(photo: { model.photoURL(of: $0, in: item) }, open: { navigator.open(.mail(item.id, $0)) }),
+            steps: timeline.steps(photo: { model.photo(of: $0, in: item) }, open: { navigator.open(.mail(item.id, $0)) }),
             isOpen: Binding { navigator.openTimeline == item.id } set: { navigator.openTimeline = $0 ? item.id : nil }
         ) {
             ValueRow(label: "Your address there", value: model.address(in: item), isCompact: true)

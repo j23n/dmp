@@ -130,7 +130,7 @@ public struct CaseNote: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID
     public var date: Date
     public var text: String
-    /// Whether a photo is saved with the case (`LibraryStore.photoURL`).
+    /// Whether a photo is saved with the case (`LibraryStore.photo`).
     public var hasPhoto: Bool
 
     public init(id: UUID = UUID(), date: Date, text: String, hasPhoto: Bool = false) {
