@@ -10,13 +10,14 @@ An app for iPhone, iPad and Mac that gets your data out of companies you no long
 
 The app changes nothing in your mailbox except adding what it sent to the Sent folder. Moving replies out of the inbox is off until you turn it on. It never deletes mail.
 
-**Status: first version, never run on a device.** It builds for the iPhone, iPad and Mac, and its tests pass, including the whole course of a request against a real IMAP server. Nobody has used the app or connected it to a real mailbox yet.
+**Status: first version.** It builds for the iPhone, iPad and Mac, and its tests take a request through its whole course against a real IMAP server. It has also been tried with a real mailbox. The app isn't on TestFlight or in the App Store yet.
 
 Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
 - iCloud sync. Cases live on one device, and *Export everything* in the settings is the backup.
-- Public holidays in deadlines, a final app icon, and payment.
+- Public holidays that not every EU country has. Deadlines skip weekends, 25 December and 1 January.
+- A final app icon, and payment.
 
 ## Getting started
 
