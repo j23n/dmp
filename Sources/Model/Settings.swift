@@ -18,6 +18,9 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var authorityID: String?
     /// Whether the app tells the person about replies and deadlines.
     public var sendsNotifications: Bool
+    /// The mailboxes that were disconnected, by address in lowercase. Their cases stay and name them, so one
+    /// that is connected again gets its old ID.
+    public var formerMailboxes: [String: UUID]?
 
     public init(
         fullName: String = "",
@@ -27,7 +30,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         letterLanguage: LetterLanguage = .english,
         labelsRepliesOnDevice: Bool = true,
         authorityID: String? = nil,
-        sendsNotifications: Bool = false
+        sendsNotifications: Bool = false,
+        formerMailboxes: [String: UUID]? = nil
     ) {
         self.fullName = fullName
         self.emails = emails
@@ -37,6 +41,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         self.labelsRepliesOnDevice = labelsRepliesOnDevice
         self.authorityID = authorityID
         self.sendsNotifications = sendsNotifications
+        self.formerMailboxes = formerMailboxes
     }
 }
 

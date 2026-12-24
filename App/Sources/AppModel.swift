@@ -105,25 +105,21 @@ final class AppModel {
 
     /// Checks the sign-in before anything is saved. A mailbox that is known already gets the new password
     /// and keeps the rest.
-    func connect(_ account: MailAccount, password: String) async throws {
+    func connect(_ account: MailAccount, password: String) async throws -> MailAccount {
         try await IMAPConnector(account: account, password: password, opener: NetworkStreamOpener()).verify()
+        let account = try await center.continuing(account)
         try Keychain.save(password, for: account.id)
-        var accounts = try await store.accounts()
-        accounts.removeAll { $0.id == account.id }
-        accounts.append(account)
-        try await store.save(accounts)
-        var settings = try await store.settings()
-        if !settings.emails.contains(account.address) { settings.emails.append(account.address) }
+        try await center.connect(account)
         lockedOut = nil
         checkProblem = nil
-        try await store.save(settings)
         await reload()
+        return account
     }
 
     /// Forgets a mailbox and its password. Its cases stay.
     func disconnect(_ account: MailAccount) async {
         Keychain.remove(account.id)
-        await perform { try await store.save(try await store.accounts().filter { $0.id != account.id }) }
+        await perform { try await center.disconnect(account) }
     }
 
     func folders(of account: MailAccount) async throws -> [MailFolder] {

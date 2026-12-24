@@ -89,6 +89,55 @@ public actor RequestCenter {
         writer = LetterWriter(calendar: rules.calendar)
     }
 
+    // MARK: Mailboxes
+
+    /// The mailbox to save for one the person signed in to. When its address is connected already, or was
+    /// before, it's the same mailbox, so its cases find their replies again.
+    public func continuing(_ account: MailAccount) async throws -> MailAccount {
+        let accounts = try await store.accounts(), address = account.address.lowercased()
+        if accounts.contains(where: { $0.id == account.id }) { return account }
+        if var known = accounts.first(where: { $0.address.lowercased() == address }) {
+            known.incoming = account.incoming
+            known.outgoing = account.outgoing
+            // The servers may be others, which count the mails differently.
+            known.replyCursors = [:]
+            known.watchedCursor = nil
+            return known
+        }
+        var account = account
+        if let former = try await store.settings().formerMailboxes?[address] {
+            account.id = former
+        } else {
+            // A mailbox disconnected before the settings kept its ID.
+            let connected = Set(accounts.map(\.id))
+            let left = try await store.cases().cases.first { item in
+                !connected.contains(item.mailboxID) && item.mails.contains { $0.isOutgoing && $0.from.lowercased() == address }
+            }
+            if let left { account.id = left.mailboxID }
+        }
+        return account
+    }
+
+    /// Saves a mailbox whose sign-in worked.
+    public func connect(_ account: MailAccount) async throws {
+        var accounts = try await store.accounts()
+        accounts.removeAll { $0.id == account.id }
+        accounts.append(account)
+        try await store.save(accounts)
+        var settings = try await store.settings()
+        if !settings.emails.contains(account.address) { settings.emails.append(account.address) }
+        settings.formerMailboxes?[account.address.lowercased()] = nil
+        try await store.save(settings)
+    }
+
+    /// Forgets a mailbox. Its cases stay.
+    public func disconnect(_ account: MailAccount) async throws {
+        var settings = try await store.settings()
+        settings.formerMailboxes = (settings.formerMailboxes ?? [:]).merging([account.address.lowercased(): account.id]) { $1 }
+        try await store.save(settings)
+        try await store.save(try await store.accounts().filter { $0.id != account.id })
+    }
+
     // MARK: Queue
 
     public func queueBuilder() async throws -> QueueBuilder {
