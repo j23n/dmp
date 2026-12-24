@@ -10,24 +10,30 @@ An app for iPhone, iPad and Mac that gets your data out of companies you no long
 
 The app changes nothing in your mailbox except adding what it sent to the Sent folder. Moving replies out of the inbox is off until you turn it on. It never deletes mail.
 
-**Status: first version, never run on a device.** It builds for the iPhone, iPad and Mac, and its tests pass, including the whole course of a request against a real IMAP server. Nobody has used the app or connected it to a real mailbox yet.
+**Status: first version.** It builds for the iPhone, iPad and Mac, and its tests take a request through its whole course against a real IMAP server. It has also been tried with a real mailbox. The app isn't on TestFlight or in the App Store yet.
 
 Not built yet:
 
 - Sign-in with Google or Microsoft. Gmail works with an app password. Any other provider works with its IMAP and SMTP servers, on any port, with SSL/TLS or STARTTLS. Outlook.com doesn't work at all, because it takes no passwords.
 - iCloud sync. Cases live on one device. *Export everything* in the settings saves a readable copy, which the app can't read back in yet.
-- Public holidays in deadlines, a final app icon, and payment.
+- Public holidays that not every EU country has. Deadlines skip weekends, 25 December and 1 January.
+- A final app icon, and payment.
 
 ## Getting started
 
-You need a Mac with Xcode 26.
+You need a Mac with Xcode 26 and XcodeGen (`brew install xcodegen`). To run the app on your own devices, also put your Apple Developer team into your shell's profile, once per Mac: `export J23N_TEAM=ABCDE12345`.
+
+After a fresh clone, and after every pull:
 
 ```sh
-make bootstrap
+git pull
+xcodegen
 open Deletemeplease.xcodeproj
 ```
 
-To run it on your own devices, set your team first with `make signing TEAM=ABCDE12345`. To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
+Then build in Xcode. `make` is only for tests and development; `make help` lists its targets.
+
+To look around without a mailbox, tick `-demo` under the scheme's launch arguments: the app then shows made-up cases and sends nothing.
 
 [CLAUDE.md](CLAUDE.md) says how the code is laid out and which rules it follows.
 
@@ -64,3 +70,10 @@ A push to `main` that changes the site deploys it to GitHub Pages (`.github/work
 The companies and authorities come from [datenanfragen/data](https://github.com/datenanfragen/data), which is in the public domain (CC0). `tools/build-directory.py` builds the app's copy.
 
 This app helps people exercise their rights. It doesn't give legal advice.
+
+## License
+
+[MPL 2.0](LICENSE). It doesn't cover:
+
+- The companies and authorities in `Sources/Directory/Resources/companies.json` and `authorities.json`. That data is in the public domain ([CC0](https://github.com/datenanfragen/data/blob/master/LICENSE)).
+- The website's font, Archivo, in `website/assets/archivo.woff2`. It has the [SIL Open Font License 1.1](website/assets/archivo-license.txt).

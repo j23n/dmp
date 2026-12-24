@@ -334,6 +334,28 @@ struct RequestCenterTests {
         #expect(request.privacyCase.right == .erasure && request.privacyCase.senderAddress == "music@ada.example.org")
     }
 
+    @Test func aMailboxThatIsConnectedAgainKeepsItsCases() async throws {
+        let item = try await sendRequest(), old = try await store.accounts()[0]
+        let new = MailAccount(address: "Ada@me.net", incoming: old.incoming, outgoing: old.outgoing, savesSentMail: true)
+        // A second sign-in to the same mailbox isn't a second mailbox.
+        #expect(try await center.continuing(new).id == old.id)
+
+        try await center.disconnect(old)
+        #expect(try await store.accounts().isEmpty)
+        let again = try await center.continuing(new)
+        #expect(again.id == item.mailboxID)
+        try await center.connect(again)
+        #expect(try await store.accounts().map(\.id) == [item.mailboxID])
+        #expect(try await store.settings().formerMailboxes?.isEmpty == true)
+
+        // As an earlier version left it: disconnected, without its ID in the settings.
+        try await store.save([MailAccount]())
+        #expect(try await center.continuing(new).id == item.mailboxID)
+        var other = new
+        other.address = "bob@me.net"
+        #expect(try await center.continuing(other).id == other.id)
+    }
+
     @Test func aPhotoIsSavedWithItsNote() async throws {
         let item = try await sendRequest()
         try await center.addNote("Letter of 4 January", photo: Data([1, 2]), to: item.id)

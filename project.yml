@@ -1,11 +1,11 @@
-# XcodeGen spec for the Deletemeplease app (iPhone, iPad and Mac). `make project` writes the Xcode
-# project from it; git ignores the project, so edit this file instead.
-#
-# Before you run it on your own devices, put your team into Signing.xcconfig: make signing TEAM=ABCDE12345.
+# XcodeGen spec for the Deletemeplease app (iPhone, iPad and Mac). `xcodegen` writes the Xcode project
+# from it; git ignores the project, so edit this file instead.
 
 name: Deletemeplease
 
 options:
+  # Your team, from J23N_TEAM, into Signing.xcconfig when that file is missing (README.md, "Getting started").
+  preGenCommand: make --no-print-directory signing-default
   bundleIdPrefix: com.j23n
   createIntermediateGroups: true
   developmentLanguage: en
